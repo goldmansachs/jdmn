@@ -41,7 +41,6 @@ public class FunctionInvocationUtils {
 
         setInvocationType(element, functionType);
         element.getArguments().setArgumentConversions(declarationMatch.getParameterConversions());
-        element.getArguments().setConvertedArgumentTypes(declarationMatch.getParameterTypes());
     }
 
     static void derivePathType(FunctionInvocation<Type> element, String functionName, Arguments<Type> arguments, Type originalFunctionType) {
@@ -56,7 +55,6 @@ public class FunctionInvocationUtils {
             argumentConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
         }
         arguments.setArgumentConversions(argumentConversions);
-        arguments.setConvertedArgumentTypes(arguments.getSignature());
     }
 
     static Type refineFunctionType(FunctionInvocation<Type> element, Declaration functionDeclaration) {

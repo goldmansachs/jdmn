@@ -766,7 +766,6 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
                 argumentConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
             }
             arguments.setArgumentConversions(argumentConversions);
-            arguments.setConvertedArgumentTypes(arguments.getSignature());
         }
 
         return element;

@@ -21,18 +21,16 @@ public abstract class Arguments<T> extends Element<T> {
     // API for initial status
     public abstract boolean isEmpty();
 
-    public abstract ArgumentTypes<T> getSignature();
-
-    public abstract void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments);
-
-    // API during and after conversion
-    public abstract void setArgumentConversions(ArgumentConversions<T> argumentConversions);
-
-    public abstract void setConvertedArgumentTypes(ArgumentTypes<T> argumentTypes);
-
-    public abstract TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates);
+    public abstract Expression<T> getArgument(int position, String name);
 
     public abstract T getArgumentType(int position, String name);
 
-    public abstract Expression<T> getArgument(int position, String name);
+    public abstract ArgumentTypes<T> getSignature();
+
+    // API during and after conversion
+    public abstract void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments);
+
+    public abstract void setArgumentConversions(ArgumentConversions<T> argumentConversions);
+
+    public abstract TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates);
 }

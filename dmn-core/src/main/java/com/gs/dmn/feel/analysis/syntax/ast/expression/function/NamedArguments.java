@@ -25,9 +25,9 @@ import java.util.stream.Collectors;
 
 public class NamedArguments<T> extends Arguments<T> {
     private final Map<String, Expression<T>> arguments;
+
     private NamedTranslatedArguments<T> originalArguments;
     private NamedArgumentConversions<T> parameterConversions;
-    private NamedArgumentTypes<T> argumentTypes;
     private NamedTranslatedArguments<T> convertedArguments;
 
     public NamedArguments(Map<String, Expression<T>> params) {
@@ -44,6 +44,20 @@ public class NamedArguments<T> extends Arguments<T> {
     @Override
     public boolean isEmpty() {
         return this.arguments.isEmpty();
+    }
+
+    @Override
+    public Expression<T> getArgument(int position, String name) {
+        return this.arguments.get(name);
+    }
+
+    @Override
+    public T getArgumentType(int position, String name) {
+        Expression<T> expression = this.getArguments().get(name);
+        if (expression == null) {
+            throw new DMNRuntimeException(String.format("Cannot find parameter '%s'", name));
+        }
+        return expression.getType();
     }
 
     @Override
@@ -64,11 +78,6 @@ public class NamedArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public void setConvertedArgumentTypes(ArgumentTypes<T> argumentTypes) {
-        this.argumentTypes = (NamedArgumentTypes<T>) argumentTypes;
-    }
-
-    @Override
     public TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
         if (requiresConversion()) {
             this.convertedArguments = new NamedTranslatedArguments<>();
@@ -83,20 +92,6 @@ public class NamedArguments<T> extends Arguments<T> {
             this.convertedArguments = this.originalArguments;
         }
         return this.convertedArguments;
-    }
-
-    @Override
-    public Expression<T> getArgument(int position, String name) {
-        return this.arguments.get(name);
-    }
-
-    @Override
-    public T getArgumentType(int position, String name) {
-        Expression<T> expression = this.getArguments().get(name);
-        if (expression == null) {
-            throw new DMNRuntimeException(String.format("Cannot find parameter '%s'", name));
-        }
-        return expression.getType();
     }
 
     private boolean requiresConversion() {

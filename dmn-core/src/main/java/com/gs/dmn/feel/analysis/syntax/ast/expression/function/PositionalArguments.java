@@ -25,9 +25,9 @@ import java.util.stream.Collectors;
 
 public class PositionalArguments<T> extends Arguments<T> {
     private final List<Expression<T>> arguments;
+
     private PositionalTranslatedArguments<T> originalArguments;
     private PositionalArgumentConversions<T> parameterConversions;
-    private PositionalArgumentTypes<T> argumentTypes;
     private PositionalTranslatedArguments<T> convertedArguments;
 
     public PositionalArguments(List<Expression<T>> params) {
@@ -44,42 +44,6 @@ public class PositionalArguments<T> extends Arguments<T> {
     @Override
     public boolean isEmpty() {
         return this.arguments.isEmpty();
-    }
-
-    @Override
-    public ArgumentTypes<T> getSignature() {
-        return new PositionalArgumentTypes<>(this.arguments.stream().map(Expression::getType).collect(Collectors.toList()));
-    }
-
-    @Override
-    public void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments) {
-        this.originalArguments = (PositionalTranslatedArguments<T>) originalTranslatedArguments;
-    }
-
-    @Override
-    public void setArgumentConversions(ArgumentConversions<T> argumentConversions) {
-        this.parameterConversions = (PositionalArgumentConversions<T>) argumentConversions;
-    }
-
-    @Override
-    public void setConvertedArgumentTypes(ArgumentTypes<T> argumentTypes) {
-        this.argumentTypes = (PositionalArgumentTypes<T>) argumentTypes;
-    }
-
-    @Override
-    public TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
-        if (requiresConversion()) {
-            this.convertedArguments = new PositionalTranslatedArguments<>();
-            for (int i = 0; i < this.parameterConversions.getConversions().size(); i++) {
-                Object arg = this.originalArguments.getArguments().get(i);
-                Conversion<T> conversion = this.parameterConversions.getConversions().get(i);
-                Object convertedArg = convertArgument.apply(arg, conversion, coordinates);
-                this.convertedArguments.add(convertedArg);
-            }
-        } else {
-            this.convertedArguments = this.originalArguments;
-        }
-        return this.convertedArguments;
     }
 
     @Override
@@ -102,6 +66,37 @@ public class PositionalArguments<T> extends Arguments<T> {
             }
             return expression.getType();
         }
+    }
+
+    @Override
+    public ArgumentTypes<T> getSignature() {
+        return new PositionalArgumentTypes<>(this.arguments.stream().map(Expression::getType).collect(Collectors.toList()));
+    }
+
+    @Override
+    public void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments) {
+        this.originalArguments = (PositionalTranslatedArguments<T>) originalTranslatedArguments;
+    }
+
+    @Override
+    public void setArgumentConversions(ArgumentConversions<T> argumentConversions) {
+        this.parameterConversions = (PositionalArgumentConversions<T>) argumentConversions;
+    }
+
+    @Override
+    public TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
+        if (requiresConversion()) {
+            this.convertedArguments = new PositionalTranslatedArguments<>();
+            for (int i = 0; i < this.parameterConversions.getConversions().size(); i++) {
+                Object arg = this.originalArguments.getArguments().get(i);
+                Conversion<T> conversion = this.parameterConversions.getConversions().get(i);
+                Object convertedArg = convertArgument.apply(arg, conversion, coordinates);
+                this.convertedArguments.add(convertedArg);
+            }
+        } else {
+            this.convertedArguments = this.originalArguments;
+        }
+        return this.convertedArguments;
     }
 
     private boolean requiresConversion() {
