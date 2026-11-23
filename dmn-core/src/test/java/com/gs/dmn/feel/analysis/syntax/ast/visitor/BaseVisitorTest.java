@@ -289,14 +289,14 @@ public abstract class BaseVisitorTest extends AbstractTest {
 
     @Test
     public void testVisitNamedParameters() {
-        assertNull(getVisitor().visit((NamedParameters<Type>) null, null));
-        assertNotNull(getVisitor().visit(factory.toNamedParameters(null), null));
+        assertNull(getVisitor().visit((NamedArguments<Type>) null, null));
+        assertNotNull(getVisitor().visit(factory.toNamedArguments(null), null));
     }
 
     @Test
     public void testVisitPositionalParameters() {
-        assertNull(getVisitor().visit((PositionalParameters<Type>) null, null));
-        assertNotNull(getVisitor().visit(factory.toPositionalParameters(null), null));
+        assertNull(getVisitor().visit((PositionalArguments<Type>) null, null));
+        assertNotNull(getVisitor().visit(factory.toPositionalArguments(null), null));
     }
 
     //

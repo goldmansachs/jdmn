@@ -14,7 +14,7 @@ package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public abstract class ParameterTypesTest {
+public abstract class ArgumentTypesTest {
     private int count;
 
     @Test
@@ -54,5 +54,5 @@ public abstract class ParameterTypesTest {
         return String.format("name_%d", count++);
     }
 
-    protected abstract ParameterTypes<Type> makeParameterTypes(List<FormalParameter<Type>> parameterTypes);
+    protected abstract ArgumentTypes<Type> makeParameterTypes(List<FormalParameter<Type>> parameterTypes);
 }

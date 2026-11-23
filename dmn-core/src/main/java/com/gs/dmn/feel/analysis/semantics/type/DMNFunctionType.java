@@ -18,8 +18,8 @@ import com.gs.dmn.ast.TFunctionDefinition;
 import com.gs.dmn.ast.TFunctionKind;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterConversions;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
 import com.gs.dmn.runtime.Pair;
 
 import java.util.ArrayList;
@@ -80,16 +80,16 @@ public class DMNFunctionType extends FunctionType implements com.gs.dmn.el.analy
     }
 
     @Override
-    public boolean match(ParameterTypes<Type> parameterTypes) {
+    public boolean match(ArgumentTypes<Type> argumentTypes) {
         List<FormalParameter<Type>> parameters = getParameters();
-        if (parameters.size() != parameterTypes.size()) {
+        if (parameters.size() != argumentTypes.size()) {
             return false;
         }
-        return compatible(parameterTypes, parameters);
+        return compatible(argumentTypes, parameters);
     }
 
     @Override
-    protected List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+    protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
         // check size constraint
         if (argumentTypes.size() != this.parameterTypes.size()) {
             return new ArrayList<>();

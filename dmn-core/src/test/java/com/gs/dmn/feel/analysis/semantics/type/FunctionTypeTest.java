@@ -13,8 +13,8 @@
 package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterConversions;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
 import com.gs.dmn.runtime.Pair;
 import org.junit.jupiter.api.Test;
 
@@ -37,23 +37,23 @@ public abstract class FunctionTypeTest {
         doTest(Collections.emptyList(), Collections.emptyList(), "[]");
         doTest(Collections.singletonList(NUMBER), Collections.singletonList(NUMBER), "[]");
         doTest(Collections.singletonList(NUMBER), Collections.singletonList(NUMBER_LIST), "[" +
-                 "Pair(PositionalParameterTypes(number), PositionalParameterConversions([Conversion(SINGLETON_LIST_TO_ELEMENT, number)]))" +
+                 "Pair(PositionalArgumentTypes(number), PositionalArgumentConversions([Conversion(SINGLETON_LIST_TO_ELEMENT, number)]))" +
                  "]");
         doTest(Collections.singletonList(NUMBER_LIST), Collections.singletonList(NUMBER), "[" +
-                "Pair(PositionalParameterTypes(ListType(number)), PositionalParameterConversions([Conversion(ELEMENT_TO_SINGLETON_LIST, ListType(number))]))" +
+                "Pair(PositionalArgumentTypes(ListType(number)), PositionalArgumentConversions([Conversion(ELEMENT_TO_SINGLETON_LIST, ListType(number))]))" +
                 "]");
         doTest(Collections.singletonList(NUMBER), Collections.singletonList(STRING), "[" +
                 "]");
         doTest(Arrays.asList(NUMBER, DATE_AND_TIME), Arrays.asList(NUMBER, DATE), "[" +
-                "Pair(PositionalParameterTypes(number, date and time), PositionalParameterConversions([Conversion(NONE, number), Conversion(DATE_TO_UTC_MIDNIGHT, date and time)]))" +
+                "Pair(PositionalArgumentTypes(number, date and time), PositionalArgumentConversions([Conversion(NONE, number), Conversion(DATE_TO_UTC_MIDNIGHT, date and time)]))" +
                 "]");
         doTest(Arrays.asList(DATE_AND_TIME), Arrays.asList(DATE, DATE), "[" +
-                "Pair(PositionalParameterTypes(date and time, date and time), PositionalParameterConversions([Conversion(DATE_TO_UTC_MIDNIGHT, date and time), Conversion(DATE_TO_UTC_MIDNIGHT, date and time)]))" +
+                "Pair(PositionalArgumentTypes(date and time, date and time), PositionalArgumentConversions([Conversion(DATE_TO_UTC_MIDNIGHT, date and time), Conversion(DATE_TO_UTC_MIDNIGHT, date and time)]))" +
                 "]");
     }
 
     private void doTest(List<Type> parameterTypes, List<Type> argumentTypes, String expectedCandidates) {
-        List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> candidates = makeFunctionType().calculateCandidates(parameterTypes, argumentTypes);
+        List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> candidates = makeFunctionType().calculateCandidates(parameterTypes, argumentTypes);
         assertEquals(expectedCandidates, candidates.toString());
     }
 }

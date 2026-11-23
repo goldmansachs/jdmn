@@ -190,7 +190,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                 this.lib.numericLessThan(number, this.lib.numericAdd(this.lib.number("2"), this.lib.number("3"))),
                 true);
         doUnaryTestsTest(entries, "list", "count(?) > 2",
-                "PositiveUnaryTests(ExpressionTest(Relational(>,FunctionInvocation(Name(count) -> PositionalParameters(Name(?))),NumericLiteral(2))))",
+                "PositiveUnaryTests(ExpressionTest(Relational(>,FunctionInvocation(Name(count) -> PositionalArguments(Name(?))),NumericLiteral(2))))",
                 "TupleType(boolean)",
                 "numericGreaterThan(count(list), number(\"2\"))",
                 this.lib.numericGreaterThan(this.lib.count(list), this.lib.number("2")),
@@ -1338,13 +1338,13 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
         String daysAndTimeDurationExp = "duration(\"P\" + \"10D\")";
         String yearsAndMonthsDurationExp = "duration(\"P\" + \"1Y\")";
         doExpressionTest(entries, "", "duration(\"P10D\") = " + daysAndTimeDurationExp,
-                "Relational(=,DateTimeLiteral(duration, \"P10D\"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"10D\")))))",
+                "Relational(=,DateTimeLiteral(duration, \"P10D\"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"10D\")))))",
                 "boolean",
                 "durationEqual(duration(\"P10D\"), duration(stringAdd(\"P\", \"10D\")))",
                 this.lib.durationEqual(this.lib.duration("P10D"), this.lib.duration(this.lib.stringAdd("P", "10D"))),
                 true);
         doExpressionTest(entries, "", "duration(\"P10D\") = " + yearsAndMonthsDurationExp,
-                "Relational(=,DateTimeLiteral(duration, \"P10D\"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
+                "Relational(=,DateTimeLiteral(duration, \"P10D\"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
                 "boolean",
                 "durationEqual(duration(\"P10D\"), duration(stringAdd(\"P\", \"1Y\")))",
                 this.lib.durationEqual(this.lib.duration("P10D"), this.lib.duration(this.lib.stringAdd("P", "1Y"))),
@@ -2139,19 +2139,19 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
         String daysAndTimeDurationExp = "duration(\"P\" + \"10D\")";
         String yearsAndMonthsDurationExp = "duration(\"P\" + \"1Y\")";
         doExpressionTest(entries, "", String.format("%s %s %s", daysAndTimeDurationExp, "+", daysAndTimeDuration),
-                "Addition(+,FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"10D\")))),DateTimeLiteral(duration, \"P1DT1H\"))",
+                "Addition(+,FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"10D\")))),DateTimeLiteral(duration, \"P1DT1H\"))",
                 "days and time duration",
                 "durationAdd(duration(stringAdd(\"P\", \"10D\")), duration(\"P1DT1H\"))",
                 this.lib.durationAdd(this.lib.duration(this.lib.stringAdd("P", "10D")), this.lib.duration("P1DT1H")),
                 this.lib.duration("P11DT1H"));
         doExpressionTest(entries, "", String.format("%s %s %s", yearsAndMonthsDurationExp, "+", yearsAndMonthsDuration),
-                "Addition(+,FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))),DateTimeLiteral(duration, \"P1Y1M\"))",
+                "Addition(+,FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))),DateTimeLiteral(duration, \"P1Y1M\"))",
                 "years and months duration",
                 "durationAdd(duration(stringAdd(\"P\", \"1Y\")), duration(\"P1Y1M\"))",
                 this.lib.durationAdd(this.lib.duration(this.lib.stringAdd("P", "1Y")), this.lib.duration("P1Y1M")),
                 this.lib.duration("P2Y1M"));
         doExpressionTest(entries, "", String.format("%s %s %s", yearsAndMonthsDurationExp, "+", yearsAndMonthsDurationExp),
-                "Addition(+,FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
+                "Addition(+,FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
                 "duration",
                 "durationAdd(duration(stringAdd(\"P\", \"1Y\")), duration(stringAdd(\"P\", \"1Y\")))",
                 this.lib.durationAdd(this.lib.duration(this.lib.stringAdd("P", "1Y")), this.lib.duration(this.lib.stringAdd("P", "1Y"))),
@@ -2185,13 +2185,13 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                 this.lib.dateTimeSubtractDuration(this.lib.dateAndTime("2016-08-01T11:00:00Z"), this.lib.duration("P1Y1M")),
                 this.lib.dateAndTime("2015-07-01T11:00:00Z"));
         doExpressionTest(entries, "", String.format("%s %s %s", dateAndTime, "+", yearsAndMonthsDurationExp),
-                "Addition(+,DateTimeLiteral(date and time, \"2016-08-01T11:00:00Z\"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
+                "Addition(+,DateTimeLiteral(date and time, \"2016-08-01T11:00:00Z\"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
                 "date and time",
                 "dateTimeAddDuration(dateAndTime(\"2016-08-01T11:00:00Z\"), duration(stringAdd(\"P\", \"1Y\")))",
                 this.lib.dateTimeAddDuration(this.lib.dateAndTime("2016-08-01T11:00:00Z"), this.lib.duration(this.lib.stringAdd("P", "1Y"))),
                 this.lib.dateAndTime("2017-08-01T11:00:00Z"));
         doExpressionTest(entries, "", String.format("%s %s %s", dateAndTime, "-", yearsAndMonthsDurationExp),
-                "Addition(-,DateTimeLiteral(date and time, \"2016-08-01T11:00:00Z\"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
+                "Addition(-,DateTimeLiteral(date and time, \"2016-08-01T11:00:00Z\"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral(\"P\"),StringLiteral(\"1Y\")))))",
                 "date and time",
                 "dateTimeSubtractDuration(dateAndTime(\"2016-08-01T11:00:00Z\"), duration(stringAdd(\"P\", \"1Y\")))",
                 this.lib.dateTimeSubtractDuration(this.lib.dateAndTime("2016-08-01T11:00:00Z"), this.lib.duration(this.lib.stringAdd("P", "1Y"))),
@@ -2282,7 +2282,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                 this.lib.stringAdd("abc", "abc"),
                 "abcabc");
         doExpressionTest(entries, "", "string(\"Today is the \") + string(\"day\") + string(\".\") + string(\"month\") + string(\".\") + string(\"year\") + string(\"!\")",
-                "Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\"Today is the \"))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\"day\")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\".\")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\"month\")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\".\")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\"year\")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(\"!\"))))",
+                "Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\"Today is the \"))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\"day\")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\".\")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\"month\")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\".\")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\"year\")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(\"!\"))))",
                 "string",
                 "stringAdd(stringAdd(stringAdd(stringAdd(stringAdd(stringAdd(string(\"Today is the \"), string(\"day\")), string(\".\")), string(\"month\")), string(\".\")), string(\"year\")), string(\"!\"))",
                 this.lib.stringAdd(this.lib.stringAdd(this.lib.stringAdd(this.lib.stringAdd(this.lib.stringAdd(this.lib.stringAdd(
@@ -2489,7 +2489,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                 this.lib.number("-6"));
         ExecutionContext context_ = ExecutionContextBuilder.executionContext().build();
         doExpressionTest(entries, "", "-(function(a) a)(10)",
-                "ArithmeticNegation(FunctionInvocation(FunctionDefinition(FormalParameter(a, number, false, false), Name(a), false) -> PositionalParameters(NumericLiteral(10))))",
+                "ArithmeticNegation(FunctionInvocation(FunctionDefinition(FormalParameter(a, number, false, false), Name(a), false) -> PositionalArguments(NumericLiteral(10))))",
                 "number",
                 "numericUnaryMinus(new com.gs.dmn.runtime.LambdaExpression<" + numberType() + ">() {public " + numberType() + " apply(Object... args_) {" + numberType() + " a = (" + numberType() + ")args_[0];return a;}}.apply(number(\"10\"), context_))",
                 this.lib.numericUnaryMinus(new com.gs.dmn.runtime.LambdaExpression<NUMBER>() {
@@ -2771,7 +2771,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
 
         // Multiple matches for date(null)
         doExpressionTest(entries, "", "date(null)",
-                "FunctionInvocation(Name(date) -> PositionalParameters(NullLiteral()))",
+                "FunctionInvocation(Name(date) -> PositionalArguments(NullLiteral()))",
                 "date",
                 "contains(null)",
                 this.lib.date(null),
@@ -3043,7 +3043,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                 null,
                 null);
         doExpressionTest(entries, "", "{type : \"string\", value : string(dateInput)}",
-                "Context(ContextEntry(ContextEntryKey(type) = StringLiteral(\"string\")),ContextEntry(ContextEntryKey(value) = FunctionInvocation(Name(string) -> PositionalParameters(Name(dateInput)))))",
+                "Context(ContextEntry(ContextEntryKey(type) = StringLiteral(\"string\")),ContextEntry(ContextEntryKey(value) = FunctionInvocation(Name(string) -> PositionalArguments(Name(dateInput)))))",
                 "ContextType(type = string, value = string)",
                 "new com.gs.dmn.runtime.Context().add(\"type\", \"string\").add(\"value\", string(dateInput))",
                 new com.gs.dmn.runtime.Context().add("type", "string").add("value", this.lib.string(dateInput)),

@@ -775,19 +775,19 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     public Object visit(FunctionInvocation<Type> element, DMNContext context) {
         log(element);
 
-        // Evaluate actual parameters
-        Parameters<Type> parameters = element.getParameters();
-        parameters.accept(this, context);
+        // Evaluate actual arguments
+        Arguments<Type> arguments = element.getArguments();
+        arguments.accept(this, context);
 
-        // Convert actual parameters
+        // Convert actual arguments
         ModelCoordinates coordinates = makeExpressionCoordinates(context, element);
-        Arguments<Type> arguments = parameters.convertArguments(this::checkBindingArgument, coordinates);
+        TranslatedArguments<Type> translatedArguments = arguments.convertArguments(this::checkBindingArgument, coordinates);
 
         // Evaluate function
         Expression<Type> function = element.getFunction();
         FunctionType functionType = (FunctionType) function.getType();
         List<FormalParameter<Type>> formalParameters = functionType.getParameters();
-        List<Object> argList = arguments.argumentList(formalParameters);
+        List<Object> argList = translatedArguments.argumentList(formalParameters);
         return evaluateFunction(function, functionType, argList, context);
     }
 
@@ -903,7 +903,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
             FormalParameter<Type> parameter = formalParameters.get(i);
             String name = parameter.getName();
             Type type = parameter.getType();
-            // check for optional and varArgs parameters (builtin functions)
+            // check for optional and varArgs arguments (builtin functions)
             if (parameter.isOptional()) {
                 if (i < argList.size()) {
                     Object value = checkBindingArgument(argList.get(i), type);
@@ -1071,29 +1071,29 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(NamedParameters<Type> element, DMNContext context) {
+    public Object visit(NamedArguments<Type> element, DMNContext context) {
         log(element);
 
-        Map<String, Object> arguments = new LinkedHashMap<>();
-        Map<String, Expression<Type>> parameters = element.getParameters();
+        Map<String, Object> translatedArguments = new LinkedHashMap<>();
+        Map<String, Expression<Type>> arguments = element.getArguments();
 
-        for (Map.Entry<String, Expression<Type>> entry : parameters.entrySet()) {
+        for (Map.Entry<String, Expression<Type>> entry : arguments.entrySet()) {
             String key = entry.getKey();
             Expression<Type> expression = entry.getValue();
             Object value = expression.accept(this, context);
-            arguments.put(key, value);
+            translatedArguments.put(key, value);
         }
-        element.setOriginalArguments(new NamedArguments<>(arguments));
+        element.setOriginalArguments(new NamedTranslatedArguments<>(translatedArguments));
         return element;
     }
 
     @Override
-    public Object visit(PositionalParameters<Type> element, DMNContext context) {
+    public Object visit(PositionalArguments<Type> element, DMNContext context) {
         log(element);
 
-        List<Object> arguments = new ArrayList<>();
-        element.getParameters().forEach(p -> arguments.add(p.accept(this, context)));
-        element.setOriginalArguments(new PositionalArguments<>(arguments));
+        List<Object> translatedArguments = new ArrayList<>();
+        element.getArguments().forEach(p -> translatedArguments.add(p.accept(this, context)));
+        element.setOriginalArguments(new PositionalTranslatedArguments<>(translatedArguments));
         return element;
     }
 

@@ -40,23 +40,23 @@ public class FunctionInvocationUtils {
         element.getFunction().setType(functionType);
 
         setInvocationType(element, functionType);
-        element.getParameters().setParameterConversions(declarationMatch.getParameterConversions());
-        element.getParameters().setConvertedParameterTypes(declarationMatch.getParameterTypes());
+        element.getArguments().setArgumentConversions(declarationMatch.getParameterConversions());
+        element.getArguments().setConvertedArgumentTypes(declarationMatch.getParameterTypes());
     }
 
-    static void derivePathType(FunctionInvocation<Type> element, String functionName, Parameters<Type> parameters, Type originalFunctionType) {
-        FunctionType functionType = (FunctionType) refineFunctionType(functionName, ((FunctionType) originalFunctionType).getParameters(), parameters, originalFunctionType);
+    static void derivePathType(FunctionInvocation<Type> element, String functionName, Arguments<Type> arguments, Type originalFunctionType) {
+        FunctionType functionType = (FunctionType) refineFunctionType(functionName, ((FunctionType) originalFunctionType).getParameters(), arguments, originalFunctionType);
         element.getFunction().setType(functionType);
 
         setInvocationType(element, functionType);
-        ParameterConversions<Type> parameterConversions;
-        if (parameters instanceof NamedParameters) {
-            parameterConversions = new NamedParameterConversions<>(functionType.getParameters());
+        ArgumentConversions<Type> argumentConversions;
+        if (arguments instanceof NamedArguments) {
+            argumentConversions = new NamedArgumentConversions<>(functionType.getParameters());
         } else {
-            parameterConversions = new PositionalParameterConversions<>(functionType.getParameterTypes());
+            argumentConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
         }
-        parameters.setParameterConversions(parameterConversions);
-        parameters.setConvertedParameterTypes(parameters.getSignature());
+        arguments.setArgumentConversions(argumentConversions);
+        arguments.setConvertedArgumentTypes(arguments.getSignature());
     }
 
     static Type refineFunctionType(FunctionInvocation<Type> element, Declaration functionDeclaration) {
@@ -67,23 +67,23 @@ public class FunctionInvocationUtils {
         }
 
         String functionName = functionDeclaration.getName();
-        Parameters<Type> parameters = element.getParameters();
+        Arguments<Type> arguments = element.getArguments();
         List<FormalParameter<Type>> formalParameters = ((FunctionType) originalFunctionType).getParameters();
-        return refineFunctionType(functionName, formalParameters, parameters, originalFunctionType);
+        return refineFunctionType(functionName, formalParameters, arguments, originalFunctionType);
     }
 
-    static Type refineFunctionType(String functionName, List<FormalParameter<Type>> formalParameters, Parameters<Type> parameters, Type originalFunctionType) {
+    static Type refineFunctionType(String functionName, List<FormalParameter<Type>> formalParameters, Arguments<Type> arguments, Type originalFunctionType) {
         if ("max".equals(functionName) || "min".equals(functionName)) {
             if (!formalParameters.isEmpty()) {
                 FormalParameter<Type> formalParameter = formalParameters.get(0);
                 String name = formalParameter.getName();
                 if ("list".equals(name)) {
-                    Type inputType = parameters.getParameterType(0, "list");
+                    Type inputType = arguments.getArgumentType(0, "list");
                     if (inputType instanceof ListType) {
                         return StandardEnvironmentFactory.makeMaxMinBuiltInFunctionTypeForList(inputType);
                     }
                 } else {
-                    Type inputType = parameters.getParameterType(0, "c1");
+                    Type inputType = arguments.getArgumentType(0, "c1");
                     if (inputType instanceof ComparableDataType) {
                         return StandardEnvironmentFactory.makeMaxMinBuiltInFunctionTypeForSequence(inputType);
                     }
@@ -91,77 +91,77 @@ public class FunctionInvocationUtils {
             }
             return originalFunctionType;
         } else if("sublist".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
+            Type listType = arguments.getArgumentType(0, "list");
             return StandardEnvironmentFactory.makeSublistBuiltInFunctionType(listType);
         } else if("append".equals(functionName)) {
             FormalParameter<Type> formalParameter = formalParameters.get(1);
             String name = formalParameter.getName();
             if ("item".equals(name)) {
-                Type listType = parameters.getParameterType(0, "list");
-                Type itemType = parameters.getParameterType(1, "item");
+                Type listType = arguments.getArgumentType(0, "list");
+                Type itemType = arguments.getArgumentType(1, "item");
                 return StandardEnvironmentFactory.makeAppendBuiltinFunctionType(listType, itemType);
             } else {
-                Type listType = parameters.getParameterType(0, "list");
-                Type elementType = parameters.getParameterType(1, "element");
+                Type listType = arguments.getArgumentType(0, "list");
+                Type elementType = arguments.getArgumentType(1, "element");
                 return StandardEnvironmentFactory.makeSignavioAppendBuiltinFunctionType(originalFunctionType, listType, elementType);
             }
         } else if("concatenate".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
+            Type listType = arguments.getArgumentType(0, "list");
             return StandardEnvironmentFactory.makeConcatenateBuiltinFunctionType(listType);
         } else if("insert before".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
-            Type newItemType = parameters.getParameterType(2, "newItem");
+            Type listType = arguments.getArgumentType(0, "list");
+            Type newItemType = arguments.getArgumentType(2, "newItem");
             return StandardEnvironmentFactory.makeInsertBeforeBuiltinFunctionType(listType, newItemType);
         } else if("remove".equals(functionName)) {
             FormalParameter<Type> formalParameter = formalParameters.get(1);
             String name = formalParameter.getName();
-            Type listType = parameters.getParameterType(0, "list");
+            Type listType = arguments.getArgumentType(0, "list");
             if ("position".equals(name)) {
                 return StandardEnvironmentFactory.makeRemoveBuiltinFunctionType(listType);
             } else {
-                Type elementType = parameters.getParameterType(1, "element");
+                Type elementType = arguments.getArgumentType(1, "element");
                 return StandardEnvironmentFactory.makeSignavioRemoveBuiltinFunctionType(originalFunctionType, listType, elementType);
             }
         } else if("list replace".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
+            Type listType = arguments.getArgumentType(0, "list");
             if (!(listType instanceof ListType)) {
                 // Implicit conversion
                 listType = new ListType(listType);
             }
-            Expression<Type> secondParam = parameters.getParameter(1, "position");
-            if (secondParam != null && parameters.getParameterType(1, "position") instanceof NumberType) {
+            Expression<Type> secondParam = arguments.getArgument(1, "position");
+            if (secondParam != null && arguments.getArgumentType(1, "position") instanceof NumberType) {
                 return StandardEnvironmentFactory.makeListReplacePositionBuiltinFunctionType(listType);
             } else {
-                Type functionType = parameters.getParameterType(1, "match");
+                Type functionType = arguments.getArgumentType(1, "match");
                 return StandardEnvironmentFactory.makeListReplaceMatchBuiltinFunctionType(listType, functionType);
             }
         } else if("reverse".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
+            Type listType = arguments.getArgumentType(0, "list");
             return StandardEnvironmentFactory.makeReverseBuiltinFunctionType(listType);
         } else if("index of".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
-            Type matchType = parameters.getParameterType(1, "match");
+            Type listType = arguments.getArgumentType(0, "list");
+            Type matchType = arguments.getArgumentType(1, "match");
             return StandardEnvironmentFactory.makeIndexOfBuiltinFunctionType(listType, matchType);
         } else if("distinct values".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
+            Type listType = arguments.getArgumentType(0, "list");
             return StandardEnvironmentFactory.makeDistinctValuesBuiltinFunctionType(listType);
         } else if("union".equals(functionName)) {
-            if (parameters.isEmpty()) {
+            if (arguments.isEmpty()) {
                 return StandardEnvironmentFactory.makeUnionBuiltinFunctionType(ANY_LIST);
             } else {
-                Type listType = parameters.getParameterType(0, "list");
+                Type listType = arguments.getArgumentType(0, "list");
                 return StandardEnvironmentFactory.makeUnionBuiltinFunctionType(listType);
             }
         } else if("flatten".equals(functionName)) {
-            Expression<Type> inputListParameter = parameters.getParameter(0, "list");
+            Expression<Type> inputListParameter = arguments.getArgument(0, "list");
             Type elementType = nestedElementType(inputListParameter);
             return StandardEnvironmentFactory.makeFlattenBuiltinFunctionType(new ListType(elementType));
         } else if ("sort".equals(functionName)) {
-            Type listType = parameters.getParameterType(0, "list");
-            Type functionType = parameters.getParameterType(1, "function");
+            Type listType = arguments.getArgumentType(0, "list");
+            Type functionType = arguments.getArgumentType(1, "function");
             return StandardEnvironmentFactory.makeSortBuiltinFunctionType(listType, functionType);
         } else if ("range".equals(functionName)) {
-            Expression<Type> from = parameters.getParameter(0, "from");
+            Expression<Type> from = arguments.getArgument(0, "from");
             Type returnType = ANY;
             if (from instanceof StringLiteral) {
                 String lexeme = ((StringLiteral<Type>) from).getLexeme();
@@ -170,10 +170,10 @@ public class FunctionInvocationUtils {
             }
             return StandardEnvironmentFactory.makeRangeBuiltinFunctionType(returnType);
         } else if("appendAll".equals(functionName)) {
-            Type list1Type = parameters.getParameterType(0, "list1");
+            Type list1Type = arguments.getArgumentType(0, "list1");
             return StandardEnvironmentFactory.makeSignavioAppendAllBuiltinFunctionType(originalFunctionType, list1Type);
         } else if("removeAll".equals(functionName)) {
-            Type list1Type = parameters.getParameterType(0, "list1");
+            Type list1Type = arguments.getArgumentType(0, "list1");
             return StandardEnvironmentFactory.makeSignavioRemoveAllBuiltinFunctionType(originalFunctionType, list1Type);
         } else {
             return originalFunctionType;
@@ -248,14 +248,14 @@ public class FunctionInvocationUtils {
     }
 
     private static DeclarationMatch functionResolution(FunctionInvocation<Type> element, DMNContext context, String name) {
-        ParameterTypes<Type> parameterTypes = element.getParameters().getSignature();
-        List<DeclarationMatch> functionMatches = findFunctionMatches(element, context, name, parameterTypes);
+        ArgumentTypes<Type> argumentTypes = element.getArguments().getSignature();
+        List<DeclarationMatch> functionMatches = findFunctionMatches(element, context, name, argumentTypes);
         if (functionMatches.isEmpty()) {
-            throw new DMNRuntimeException(String.format("Cannot resolve function '%s(%s)'. No match found in element '%s'", name, parameterTypes, context.getElementName()));
+            throw new DMNRuntimeException(String.format("Cannot resolve function '%s(%s)'. No match found in element '%s'", name, argumentTypes, context.getElementName()));
         } else if (functionMatches.size() == 1) {
             return functionMatches.get(0);
         } else {
-            throw new DMNRuntimeException(String.format("Cannot resolve function '%s(%s)'. Found %d matches %s in element '%s'", name, parameterTypes, functionMatches.size(), functionMatches, context.getElementName()));
+            throw new DMNRuntimeException(String.format("Cannot resolve function '%s(%s)'. Found %d matches %s in element '%s'", name, argumentTypes, functionMatches.size(), functionMatches, context.getElementName()));
         }
     }
 
@@ -267,13 +267,13 @@ public class FunctionInvocationUtils {
         }
     }
 
-    private static List<DeclarationMatch> findFunctionMatches(FunctionInvocation<Type> element, DMNContext context, String name, ParameterTypes<Type> parameterTypes) {
+    private static List<DeclarationMatch> findFunctionMatches(FunctionInvocation<Type> element, DMNContext context, String name, ArgumentTypes<Type> argumentTypes) {
         List<Declaration> declarations = context.lookupFunctionDeclaration(name);
         // Phase 1: Look for candidates without conversions
         List<DeclarationMatch> matches = new ArrayList<>();
         for (Declaration declaration : declarations) {
             FunctionType functionType = (FunctionType) declaration.getType();
-            if (functionType.match(parameterTypes)) {
+            if (functionType.match(argumentTypes)) {
                 // Exact match. no conversion required
                 DeclarationMatch declarationMatch = makeDeclarationMatch(element, declaration);
                 matches.add(declarationMatch);
@@ -283,18 +283,18 @@ public class FunctionInvocationUtils {
         // Phase 2: Check for candidates after applying implicit conversions when types do not conform
         for (Declaration declaration : declarations) {
             FunctionType functionType = (FunctionType) declaration.getType();
-            List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> candidates = functionType.matchCandidates(parameterTypes);
-            for (Pair<ParameterTypes<Type>, ParameterConversions<Type>> candidate: candidates) {
-                ParameterTypes<Type> candidateParameterTypes = candidate.getLeft();
-                ParameterConversions<Type> candidateParameterConversions = candidate.getRight();
-                if (element.getParameters() instanceof NamedParameters) {
+            List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> candidates = functionType.matchCandidates(argumentTypes);
+            for (Pair<ArgumentTypes<Type>, ArgumentConversions<Type>> candidate: candidates) {
+                ArgumentTypes<Type> candidateArgumentTypes = candidate.getLeft();
+                ArgumentConversions<Type> candidateArgumentConversions = candidate.getRight();
+                if (element.getArguments() instanceof NamedArguments) {
                     // candidates are always positional
                     List<FormalParameter<Type>> formalParameters = functionType.getParameters();
-                    ParameterTypes<Type> matchParameterTypes = NamedParameterTypes.toNamedParameterTypes((PositionalParameterTypes<Type>) candidateParameterTypes, formalParameters);
-                    NamedParameterConversions<Type> matchParameterConversions = NamedParameterConversions.toNamedParameterConversions((PositionalParameterConversions<Type>) candidateParameterConversions, formalParameters);
-                    matches.add(makeDeclarationMatch(declaration, matchParameterTypes, matchParameterConversions));
+                    ArgumentTypes<Type> matchArgumentTypes = NamedArgumentTypes.toNamedParameterTypes((PositionalArgumentTypes<Type>) candidateArgumentTypes, formalParameters);
+                    NamedArgumentConversions<Type> matchParameterConversions = NamedArgumentConversions.toNamedParameterConversions((PositionalArgumentConversions<Type>) candidateArgumentConversions, formalParameters);
+                    matches.add(makeDeclarationMatch(declaration, matchArgumentTypes, matchParameterConversions));
                 } else {
-                    matches.add(makeDeclarationMatch(declaration, candidateParameterTypes, candidateParameterConversions));
+                    matches.add(makeDeclarationMatch(declaration, candidateArgumentTypes, candidateArgumentConversions));
                 }
             }
         }
@@ -303,18 +303,18 @@ public class FunctionInvocationUtils {
 
     private static DeclarationMatch makeDeclarationMatch(FunctionInvocation<Type> element, Declaration functionDeclaration) {
         FunctionType functionType = (FunctionType) functionDeclaration.getType();
-        Parameters<Type> parameters = element.getParameters();
-        ParameterTypes<Type> newParameterTypes = parameters.getSignature();
-        if (parameters instanceof NamedParameters) {
-            NamedParameterConversions<Type> parameterConversions = new NamedParameterConversions<>(functionType.getParameters());
-            return makeDeclarationMatch(functionDeclaration, newParameterTypes, parameterConversions);
+        Arguments<Type> arguments = element.getArguments();
+        ArgumentTypes<Type> newArgumentTypes = arguments.getSignature();
+        if (arguments instanceof NamedArguments) {
+            NamedArgumentConversions<Type> parameterConversions = new NamedArgumentConversions<>(functionType.getParameters());
+            return makeDeclarationMatch(functionDeclaration, newArgumentTypes, parameterConversions);
         } else {
-            PositionalParameterConversions<Type> parameterConversions = new PositionalParameterConversions<>(functionType.getParameterTypes());
-            return makeDeclarationMatch(functionDeclaration, newParameterTypes, parameterConversions);
+            PositionalArgumentConversions<Type> parameterConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
+            return makeDeclarationMatch(functionDeclaration, newArgumentTypes, parameterConversions);
         }
     }
 
-    private static DeclarationMatch makeDeclarationMatch(Declaration declaration, ParameterTypes<Type> newParameterTypes, ParameterConversions<Type> parameterConversions) {
-        return new DeclarationMatch(declaration, newParameterTypes, parameterConversions);
+    private static DeclarationMatch makeDeclarationMatch(Declaration declaration, ArgumentTypes<Type> newArgumentTypes, ArgumentConversions<Type> argumentConversions) {
+        return new DeclarationMatch(declaration, newArgumentTypes, argumentConversions);
     }
 }

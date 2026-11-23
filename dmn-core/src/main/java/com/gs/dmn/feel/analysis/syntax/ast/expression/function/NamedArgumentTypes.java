@@ -15,19 +15,19 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class NamedParameterTypes<T> extends ParameterTypes<T> {
-    public static <T> ParameterTypes<T> toNamedParameterTypes(PositionalParameterTypes<T> candidateParameterTypes, List<FormalParameter<T>> formalParameters) {
+public class NamedArgumentTypes<T> extends ArgumentTypes<T> {
+    public static <T> ArgumentTypes<T> toNamedParameterTypes(PositionalArgumentTypes<T> candidateParameterTypes, List<FormalParameter<T>> formalParameters) {
         Map<String, T> map = new LinkedHashMap<>();
         for (int i = 0; i< formalParameters.size(); i++) {
             FormalParameter<T> p = formalParameters.get(i);
             map.put(p.getName(), candidateParameterTypes.getTypes().get(i));
         }
-        return new NamedParameterTypes<>(map);
+        return new NamedArgumentTypes<>(map);
     }
 
     private Map<String, T> namedTypes = new LinkedHashMap<>();
 
-    public NamedParameterTypes(Map<String, T> namedTypes) {
+    public NamedArgumentTypes(Map<String, T> namedTypes) {
         if (namedTypes != null) {
             this.namedTypes = namedTypes;
         }
@@ -50,7 +50,7 @@ public class NamedParameterTypes<T> extends ParameterTypes<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        NamedParameterTypes<?> that = (NamedParameterTypes<?>) o;
+        NamedArgumentTypes<?> that = (NamedArgumentTypes<?>) o;
         return Objects.equals(this.namedTypes, that.namedTypes);
     }
 

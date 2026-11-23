@@ -41,12 +41,12 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         }
 
         @Override
-        public boolean match(ParameterTypes<Type> parameterTypes) {
+        public boolean match(ArgumentTypes<Type> argumentTypes) {
             return false;
         }
 
         @Override
-        protected List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+        protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
             return null;
         }
 
@@ -103,12 +103,12 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         return String.format("function<%s> -> %s", types, this.returnType.typeExpression());
     }
 
-    public List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> matchCandidates(ParameterTypes<Type> parameterTypes) {
-        if (parameterTypes instanceof PositionalParameterTypes) {
-            List<Type> argumentTypes = ((PositionalParameterTypes<Type>) parameterTypes).getTypes();
+    public List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(ArgumentTypes<Type> parameterTypes) {
+        if (parameterTypes instanceof PositionalArgumentTypes) {
+            List<Type> argumentTypes = ((PositionalArgumentTypes<Type>) parameterTypes).getTypes();
             return matchCandidates(argumentTypes);
         } else {
-            NamedParameterTypes<Type> namedSignature = (NamedParameterTypes<Type>) parameterTypes;
+            NamedArgumentTypes<Type> namedSignature = (NamedArgumentTypes<Type>) parameterTypes;
             List<Type> argumentTypes = new ArrayList<>();
             for(FormalParameter<Type> parameter: this.parameters) {
                 Type type = namedSignature.getType(parameter.getName());
@@ -122,13 +122,13 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         }
     }
 
-    protected ArrayList<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> calculateCandidates(List<Type> parameterTypes, List<Type> argumentTypes) {
+    protected ArrayList<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> calculateCandidates(List<Type> parameterTypes, List<Type> argumentTypes) {
         // calculate candidates
-        Set<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> candidates = new LinkedHashSet<>();
+        Set<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> candidates = new LinkedHashSet<>();
 
         // Calculate the new types and conversions for every argument
         List<Type> newTypes = new ArrayList<>();
-        PositionalParameterConversions<Type> conversions = new PositionalParameterConversions<>();
+        PositionalArgumentConversions<Type> conversions = new PositionalArgumentConversions<>();
         boolean different = false;
         boolean failed = false;
         ConversionKind kind = NONE;
@@ -174,22 +174,22 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
 
         // Add new candidate
         if (different && !failed) {
-            PositionalParameterTypes<Type> newSignature = new PositionalParameterTypes<>(newTypes);
+            PositionalArgumentTypes<Type> newSignature = new PositionalArgumentTypes<>(newTypes);
             candidates.add(new Pair<>(newSignature, conversions));
         }
 
         return new ArrayList<>(candidates);
     }
 
-    protected boolean compatible(ParameterTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
-        if (parameterTypes instanceof PositionalParameterTypes) {
-            return compatible((PositionalParameterTypes<Type>) parameterTypes, parameters);
+    protected boolean compatible(ArgumentTypes<Type> argumentTypes, List<FormalParameter<Type>> parameters) {
+        if (argumentTypes instanceof PositionalArgumentTypes) {
+            return compatible((PositionalArgumentTypes<Type>) argumentTypes, parameters);
         } else {
-            return compatible((NamedParameterTypes<Type>) parameterTypes, parameters);
+            return compatible((NamedArgumentTypes<Type>) argumentTypes, parameters);
         }
     }
 
-    private boolean compatible(PositionalParameterTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
+    private boolean compatible(PositionalArgumentTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
         if (parameterTypes.size() != parameters.size()) {
             return false;
         }
@@ -203,7 +203,7 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         return true;
     }
 
-    private boolean compatible(NamedParameterTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
+    private boolean compatible(NamedArgumentTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
         if (parameterTypes.size() != parameters.size()) {
             return false;
         }
@@ -217,7 +217,7 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         return true;
     }
 
-    public abstract boolean match(ParameterTypes<Type> parameterTypes);
+    public abstract boolean match(ArgumentTypes<Type> argumentTypes);
 
-    protected abstract List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> matchCandidates(List<Type> argumentTypes);
+    protected abstract List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes);
 }

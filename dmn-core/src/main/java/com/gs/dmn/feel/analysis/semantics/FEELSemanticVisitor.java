@@ -734,18 +734,18 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     public Element<Type> visit(FunctionInvocation<Type> element, DMNContext context) {
         // Visit children
         Expression<Type> function = element.getFunction();
-        Parameters<Type> parameters = element.getParameters();
+        Arguments<Type> arguments = element.getArguments();
         if (function instanceof Name && "sort".equals(((Name<Type>) function).getName())) {
-            visitSortParameters(element, context, parameters);
+            visitSortParameters(element, context, arguments);
         } else if (function instanceof Name && "list replace".equals(((Name<Type>) function).getName())) {
-            visitListReplaceParameters(element, context, parameters);
+            visitListReplaceParameters(element, context, arguments);
         } else {
-            parameters.accept(this, context);
+            arguments.accept(this, context);
         }
         function.accept(this, context);
 
         // Derive type
-        inferMissingTypesInFEELFunction(element.getFunction(), element.getParameters(), context);
+        inferMissingTypesInFEELFunction(element.getFunction(), element.getArguments(), context);
         if (function instanceof Name) {
             String functionName = ((Name<Type>) function).getName();
             FunctionInvocationUtils.deriveType(element, context, functionName);
@@ -754,35 +754,35 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
             FunctionInvocationUtils.deriveType(element, context, functionName);
         } else if (function instanceof PathExpression<Type>) {
             String functionName = ((PathExpression<Type>) function).getMember();
-            FunctionInvocationUtils.derivePathType(element, functionName, parameters, element.getFunction().getType());
+            FunctionInvocationUtils.derivePathType(element, functionName, arguments, element.getFunction().getType());
         } else {
             FunctionType functionType = (FunctionType) function.getType();
 
             FunctionInvocationUtils.setInvocationType(element, functionType);
-            ParameterConversions<Type> parameterConversions;
-            if (parameters instanceof NamedParameters) {
-                parameterConversions = new NamedParameterConversions<>(functionType.getParameters());
+            ArgumentConversions<Type> argumentConversions;
+            if (arguments instanceof NamedArguments) {
+                argumentConversions = new NamedArgumentConversions<>(functionType.getParameters());
             } else {
-                parameterConversions = new PositionalParameterConversions<>(functionType.getParameterTypes());
+                argumentConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
             }
-            parameters.setParameterConversions(parameterConversions);
-            parameters.setConvertedParameterTypes(parameters.getSignature());
+            arguments.setArgumentConversions(argumentConversions);
+            arguments.setConvertedArgumentTypes(arguments.getSignature());
         }
 
         return element;
     }
 
-    private void visitSortParameters(FunctionInvocation<Type> element, DMNContext context, Parameters<Type> parameters) {
+    private void visitSortParameters(FunctionInvocation<Type> element, DMNContext context, Arguments<Type> arguments) {
         boolean success = false;
-        if (parameters.getSignature().size() == 2) {
+        if (arguments.getSignature().size() == 2) {
             Expression<Type> listExpression;
             Expression<Type> lambdaExpression;
-            if (parameters instanceof PositionalParameters) {
-                listExpression = ((PositionalParameters<Type>) parameters).getParameters().get(0);
-                lambdaExpression = ((PositionalParameters<Type>) parameters).getParameters().get(1);
+            if (arguments instanceof PositionalArguments) {
+                listExpression = ((PositionalArguments<Type>) arguments).getArguments().get(0);
+                lambdaExpression = ((PositionalArguments<Type>) arguments).getArguments().get(1);
             } else {
-                listExpression = ((NamedParameters<Type>) parameters).getParameters().get("list");
-                lambdaExpression = ((NamedParameters<Type>) parameters).getParameters().get("function");
+                listExpression = ((NamedArguments<Type>) arguments).getArguments().get("list");
+                lambdaExpression = ((NamedArguments<Type>) arguments).getArguments().get("function");
             }
             listExpression.accept(this, context);
             Type listType = listExpression.getType();
@@ -810,25 +810,25 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         }
     }
 
-    private void visitListReplaceParameters(FunctionInvocation<Type> element, DMNContext context, Parameters<Type> parameters) {
-        ParameterTypes<Type> signature = parameters.getSignature();
+    private void visitListReplaceParameters(FunctionInvocation<Type> element, DMNContext context, Arguments<Type> arguments) {
+        ArgumentTypes<Type> signature = arguments.getSignature();
         if (signature.size() == 3) {
             Expression<Type> listExpression;
             Expression<Type> secondParameter;
             boolean hasPosition = false;
             Expression<Type> newItemExpression;
-            if (parameters instanceof PositionalParameters) {
-                listExpression = ((PositionalParameters<Type>) parameters).getParameters().get(0);
-                secondParameter = ((PositionalParameters<Type>) parameters).getParameters().get(1);
-                newItemExpression = ((PositionalParameters<Type>) parameters).getParameters().get(2);
+            if (arguments instanceof PositionalArguments) {
+                listExpression = ((PositionalArguments<Type>) arguments).getArguments().get(0);
+                secondParameter = ((PositionalArguments<Type>) arguments).getArguments().get(1);
+                newItemExpression = ((PositionalArguments<Type>) arguments).getArguments().get(2);
             } else {
-                listExpression = ((NamedParameters<Type>) parameters).getParameters().get("list");
-                secondParameter = ((NamedParameters<Type>) parameters).getParameters().get("position");
+                listExpression = ((NamedArguments<Type>) arguments).getArguments().get("list");
+                secondParameter = ((NamedArguments<Type>) arguments).getArguments().get("position");
                 if (secondParameter == null) {
                     hasPosition = true;
-                    secondParameter = ((NamedParameters<Type>) parameters).getParameters().get("match");
+                    secondParameter = ((NamedArguments<Type>) arguments).getArguments().get("match");
                 }
-                newItemExpression = ((NamedParameters<Type>) parameters).getParameters().get("newItem");
+                newItemExpression = ((NamedArguments<Type>) arguments).getArguments().get("newItem");
             }
             listExpression.accept(this, context);
             Type listType = listExpression.getType();
@@ -873,7 +873,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         }
     }
 
-    private void inferMissingTypesInFEELFunction(Expression<Type> function, Parameters<Type> arguments, DMNContext context) {
+    private void inferMissingTypesInFEELFunction(Expression<Type> function, Arguments<Type> arguments, DMNContext context) {
         Type functionType = function.getType();
         if (functionType instanceof FEELFunctionType feelFunctionType) {
             if (!feelFunctionType.isFullySpecified()) {
@@ -898,21 +898,21 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         }
     }
 
-    private void bindNameToTypes(List<FormalParameter<Type>> parameters, Parameters<Type> arguments) {
-        if (arguments instanceof NamedParameters) {
+    private void bindNameToTypes(List<FormalParameter<Type>> parameters, Arguments<Type> arguments) {
+        if (arguments instanceof NamedArguments) {
             for (FormalParameter<Type> p : parameters) {
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
-                    Type newType = ((NamedParameters<Type>) arguments).getParameters().get(p.getName()).getType();
+                    Type newType = ((NamedArguments<Type>) arguments).getArguments().get(p.getName()).getType();
                     p.setType(newType);
                 }
             }
-        } else if (arguments instanceof PositionalParameters) {
+        } else if (arguments instanceof PositionalArguments) {
             for (int i = 0; i < parameters.size(); i++) {
                 FormalParameter<Type> p = parameters.get(i);
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
-                    Type newType = ((PositionalParameters<Type>) arguments).getParameters().get(i).getType();
+                    Type newType = ((PositionalArguments<Type>) arguments).getArguments().get(i).getType();
                     p.setType(newType);
                 }
             }
@@ -920,17 +920,17 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(NamedParameters<Type> element, DMNContext context) {
+    public Element<Type> visit(NamedArguments<Type> element, DMNContext context) {
         // Visit children
-        element.getParameters().values().forEach(p -> p.accept(this, context));
+        element.getArguments().values().forEach(p -> p.accept(this, context));
 
         return element;
     }
 
     @Override
-    public Element<Type> visit(PositionalParameters<Type> element, DMNContext context) {
+    public Element<Type> visit(PositionalArguments<Type> element, DMNContext context) {
         // Visit children
-        element.getParameters().forEach(p -> p.accept(this, context));
+        element.getArguments().forEach(p -> p.accept(this, context));
 
         return element;
     }

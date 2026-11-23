@@ -50,4 +50,4 @@ null                                    |PositiveUnaryTests(OperatorRange(null,N
 not (1, 2)                              |NegatedPositiveUnaryTests(PositiveUnaryTests(OperatorRange(null,NumericLiteral(1)),OperatorRange(null,NumericLiteral(2))))|
 
 # Function Call Test
-contains(?, "abc")|PositiveUnaryTests(ExpressionTest(FunctionInvocation(Name(contains) -> PositionalParameters(Name(?), StringLiteral("abc")))))
+contains(?, "abc")|PositiveUnaryTests(ExpressionTest(FunctionInvocation(Name(contains) -> PositionalArguments(Name(?), StringLiteral("abc")))))

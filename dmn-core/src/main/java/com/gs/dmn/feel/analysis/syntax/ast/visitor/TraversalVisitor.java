@@ -546,30 +546,30 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
         if (function != null) {
             function.accept(this, context);
         }
-        Parameters<T> parameters = element.getParameters();
-        if (parameters != null) {
-            parameters.accept(this, context);
+        Arguments<T> arguments = element.getArguments();
+        if (arguments != null) {
+            arguments.accept(this, context);
         }
         return element;
     }
 
     @Override
-    public Element<T> visit(NamedParameters<T> element, C context) {
+    public Element<T> visit(NamedArguments<T> element, C context) {
         if (element == null) {
             return null;
         }
 
-        element.getParameters().forEach((key, value1) -> value1.accept(this, context));
+        element.getArguments().forEach((key, value1) -> value1.accept(this, context));
         return element;
     }
 
     @Override
-    public Element<T> visit(PositionalParameters<T> element, C context) {
+    public Element<T> visit(PositionalArguments<T> element, C context) {
         if (element == null) {
             return null;
         }
 
-        element.getParameters().forEach(p -> p.accept(this, context));
+        element.getArguments().forEach(p -> p.accept(this, context));
         return element;
     }
 

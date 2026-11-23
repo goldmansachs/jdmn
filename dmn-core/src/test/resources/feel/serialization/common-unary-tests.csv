@@ -26,7 +26,7 @@ null|null|PositiveUnaryTests(OperatorRange(null,NullLiteral()))
 #
 # Simple expressions
 ? < 2 + 3|? < 2 + 3|PositiveUnaryTests(ExpressionTest(Relational(<,Name(?),Addition(+,NumericLiteral(2),NumericLiteral(3)))))
-count(?) > 2|count(?) > 2|PositiveUnaryTests(ExpressionTest(Relational(>,FunctionInvocation(Name(count) -> PositionalParameters(Name(?))),NumericLiteral(2))))
+count(?) > 2|count(?) > 2|PositiveUnaryTests(ExpressionTest(Relational(>,FunctionInvocation(Name(count) -> PositionalArguments(Name(?))),NumericLiteral(2))))
 
 # In Expressions
 ? in 1|? in 1|PositiveUnaryTests(ExpressionTest(InExpression(Name(?), OperatorRange(null,NumericLiteral(1)))))

@@ -16,9 +16,9 @@ import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 
 import java.util.*;
 
-public class NamedParameterConversions<T> extends ParameterConversions<T> {
-    public static <T> NamedParameterConversions<T> toNamedParameterConversions(PositionalParameterConversions<T> candidateParameterConversions, List<FormalParameter<T>> formalParameters) {
-        NamedParameterConversions<T> matchParameterConversions = new NamedParameterConversions<>(formalParameters);
+public class NamedArgumentConversions<T> extends ArgumentConversions<T> {
+    public static <T> NamedArgumentConversions<T> toNamedParameterConversions(PositionalArgumentConversions<T> candidateParameterConversions, List<FormalParameter<T>> formalParameters) {
+        NamedArgumentConversions<T> matchParameterConversions = new NamedArgumentConversions<>(formalParameters);
         List<Conversion<T>> conversions = candidateParameterConversions.getConversions(formalParameters);
         for (int i = 0; i< formalParameters.size(); i++) {
             FormalParameter<T> p = formalParameters.get(i);
@@ -29,18 +29,18 @@ public class NamedParameterConversions<T> extends ParameterConversions<T> {
 
     private final Map<String, Conversion<T>> conversions;
 
-    public NamedParameterConversions() {
+    public NamedArgumentConversions() {
         this(new LinkedHashMap<>());
     }
 
-    public NamedParameterConversions(Map<String, Conversion<T>> conversions) {
+    public NamedArgumentConversions(Map<String, Conversion<T>> conversions) {
         if (conversions == null) {
             conversions = new LinkedHashMap<>();
         }
         this.conversions = conversions;
     }
 
-    public NamedParameterConversions(List<FormalParameter<T>> parameters) {
+    public NamedArgumentConversions(List<FormalParameter<T>> parameters) {
         this.conversions = new LinkedHashMap<>();
         for (FormalParameter<T> parameter: parameters) {
             this.conversions.put(parameter.getName(), new Conversion<>(ConversionKind.NONE, parameter.getType()));
@@ -68,7 +68,7 @@ public class NamedParameterConversions<T> extends ParameterConversions<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        NamedParameterConversions<?> that = (NamedParameterConversions<?>) o;
+        NamedArgumentConversions<?> that = (NamedArgumentConversions<?>) o;
         return Objects.equals(this.conversions, that.conversions);
     }
 

@@ -178,7 +178,7 @@ public class ASTFactory<T, C> {
     }
 
     public Expression<T> toDateTimeLiteral(String kind, Expression<T> stringLiteral) {
-        return toFunctionInvocation(toName(kind), new PositionalParameters<>(Collections.singletonList(stringLiteral)));
+        return toFunctionInvocation(toName(kind), new PositionalArguments<>(Collections.singletonList(stringLiteral)));
     }
 
     public Expression<T> toDateTimeLiteral(String kind, String lexeme) {
@@ -387,38 +387,38 @@ public class ASTFactory<T, C> {
         return new FilterExpression<>(value, filter);
     }
 
-    public Expression<T> toFunctionInvocation(Expression<T> function, Parameters<T> parameters) {
-        if (isDateTimeLiteral(function, parameters)) {
+    public Expression<T> toFunctionInvocation(Expression<T> function, Arguments<T> arguments) {
+        if (isDateTimeLiteral(function, arguments)) {
             String functionName;
             if (function instanceof Name) {
                 functionName = ((Name<T>) function).getName();
             } else {
                 functionName = ((QualifiedName<T>) function).getQualifiedName();
             }
-            StringLiteral<T> stringLiteral = (StringLiteral<T>) ((PositionalParameters<T>) parameters).getParameters().get(0);
+            StringLiteral<T> stringLiteral = (StringLiteral<T>) ((PositionalArguments<T>) arguments).getArguments().get(0);
             return new DateTimeLiteral<>(functionName, stringLiteral.getLexeme());
         } else {
-            return new FunctionInvocation<>(function, parameters);
+            return new FunctionInvocation<>(function, arguments);
         }
     }
 
-    private boolean isDateTimeLiteral(Expression<T> function, Parameters<T> parameters) {
+    private boolean isDateTimeLiteral(Expression<T> function, Arguments<T> arguments) {
         return (
                 function instanceof Name && DATE_TIME_LITERAL_NAMES.contains(((Name<T>) function).getName())
                 ||
                 function instanceof QualifiedName && DATE_TIME_LITERAL_NAMES.contains(((QualifiedName<T>) function).getQualifiedName())
                )
-               && parameters instanceof PositionalParameters
-               && ((PositionalParameters<T>) parameters).getParameters().size() == 1
-               && ((PositionalParameters<T>) parameters).getParameters().get(0) instanceof StringLiteral;
+               && arguments instanceof PositionalArguments
+               && ((PositionalArguments<T>) arguments).getArguments().size() == 1
+               && ((PositionalArguments<T>) arguments).getArguments().get(0) instanceof StringLiteral;
     }
 
-    public NamedParameters<T> toNamedParameters(Map<String, Expression<T>> params) {
-        return new NamedParameters<>(params);
+    public NamedArguments<T> toNamedArguments(Map<String, Expression<T>> arguments) {
+        return new NamedArguments<>(arguments);
     }
 
-    public PositionalParameters<T> toPositionalParameters(List<Expression<T>> params) {
-        return new PositionalParameters<>(params);
+    public PositionalArguments<T> toPositionalArguments(List<Expression<T>> arguments) {
+        return new PositionalArguments<>(arguments);
     }
 
     public TypeExpression<T> toNamedTypeExpression(String qualifiedName) {

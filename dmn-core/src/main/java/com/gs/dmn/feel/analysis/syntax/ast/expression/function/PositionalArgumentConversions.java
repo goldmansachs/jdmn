@@ -18,13 +18,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class PositionalParameterConversions<T> extends ParameterConversions<T> {
+public class PositionalArgumentConversions<T> extends ArgumentConversions<T> {
     private final List<Conversion<T>> conversions = new ArrayList<>();
 
-    public PositionalParameterConversions() {
+    public PositionalArgumentConversions() {
     }
 
-    public PositionalParameterConversions(List<T> types) {
+    public PositionalArgumentConversions(List<T> types) {
         for (T type: types) {
             this.conversions.add(new Conversion<>(ConversionKind.NONE, type));
         }
@@ -51,7 +51,7 @@ public class PositionalParameterConversions<T> extends ParameterConversions<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PositionalParameterConversions<?> that = (PositionalParameterConversions<?>) o;
+        PositionalArgumentConversions<?> that = (PositionalArgumentConversions<?>) o;
         return Objects.equals(this.conversions, that.conversions);
     }
 

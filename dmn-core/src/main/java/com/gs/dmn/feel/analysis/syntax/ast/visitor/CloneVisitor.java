@@ -428,33 +428,33 @@ public class CloneVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
         }
 
         Expression<T> function = element.getFunction() == null ? null : (Expression<T>) element.getFunction().accept(this, context);
-        Parameters<T> parameters = element.getParameters() == null ? null : (Parameters<T>) element.getParameters().accept(this, context);
-        return this.astFactory.toFunctionInvocation(function, parameters);
+        Arguments<T> arguments = element.getArguments() == null ? null : (Arguments<T>) element.getArguments().accept(this, context);
+        return this.astFactory.toFunctionInvocation(function, arguments);
     }
 
     @Override
-    public Element<T> visit(NamedParameters<T> element, C context) {
+    public Element<T> visit(NamedArguments<T> element, C context) {
         if (element == null) {
             return null;
         }
 
         Map<String, Expression<T>> newParameters = new LinkedHashMap<>();
-        Map<String, Expression<T>> parameters = element.getParameters();
+        Map<String, Expression<T>> parameters = element.getArguments();
         parameters.forEach((key, value1) -> {
             Expression<T> value = (Expression<T>) value1.accept(this, context);
             newParameters.put(key, value);
         });
-        return this.astFactory.toNamedParameters(newParameters);
+        return this.astFactory.toNamedArguments(newParameters);
     }
 
     @Override
-    public Element<T> visit(PositionalParameters<T> element, C context) {
+    public Element<T> visit(PositionalArguments<T> element, C context) {
         if (element == null) {
             return null;
         }
 
-        List<Expression<T>> expressionList = element.getParameters().stream().map(p -> (Expression<T>) p.accept(this, context)).collect(Collectors.toList());
-        return this.astFactory.toPositionalParameters(expressionList);
+        List<Expression<T>> expressionList = element.getArguments().stream().map(p -> (Expression<T>) p.accept(this, context)).collect(Collectors.toList());
+        return this.astFactory.toPositionalArguments(expressionList);
     }
 
     //

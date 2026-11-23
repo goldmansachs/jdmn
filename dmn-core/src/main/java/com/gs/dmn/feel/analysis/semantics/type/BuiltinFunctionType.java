@@ -43,7 +43,7 @@ public class BuiltinFunctionType extends FunctionType {
     }
 
     @Override
-    protected List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+    protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
         if (this.hasOptionalParams) {
             // check size constraint
             if (!(this.mandatoryParamsCount <= argumentTypes.size() && argumentTypes.size() <= this.totalParamsCount)) {
@@ -73,15 +73,15 @@ public class BuiltinFunctionType extends FunctionType {
     }
 
     @Override
-    public boolean match(ParameterTypes<Type> parameterTypes) {
-        if (parameterTypes instanceof PositionalParameterTypes) {
-            return match((PositionalParameterTypes<Type>) parameterTypes);
+    public boolean match(ArgumentTypes<Type> argumentTypes) {
+        if (argumentTypes instanceof PositionalArgumentTypes) {
+            return match((PositionalArgumentTypes<Type>) argumentTypes);
         } else {
-            return match((NamedParameterTypes<Type>) parameterTypes);
+            return match((NamedArgumentTypes<Type>) argumentTypes);
         }
     }
 
-    private boolean match(PositionalParameterTypes<Type> parameterTypes) {
+    private boolean match(PositionalArgumentTypes<Type> parameterTypes) {
         List<Type> argumentTypes = parameterTypes.getTypes();
         if (this.hasOptionalParams) {
             // check mandatory parameters
@@ -135,7 +135,7 @@ public class BuiltinFunctionType extends FunctionType {
         return true;
     }
 
-    private boolean match(NamedParameterTypes<Type> namedParameterTypes) {
+    private boolean match(NamedArgumentTypes<Type> namedParameterTypes) {
         for (String argName : namedParameterTypes.getNames()) {
             Type argType = namedParameterTypes.getType(argName);
             boolean found = false;

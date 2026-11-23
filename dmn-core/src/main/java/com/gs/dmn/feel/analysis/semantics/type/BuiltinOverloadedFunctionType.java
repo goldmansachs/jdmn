@@ -16,8 +16,8 @@ import com.gs.dmn.context.environment.Declaration;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterConversions;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
 import com.gs.dmn.runtime.Pair;
 
 import java.util.List;
@@ -84,12 +84,12 @@ public class BuiltinOverloadedFunctionType extends FunctionType {
     }
 
     @Override
-    public boolean match(ParameterTypes<Type> parameterTypes) {
+    public boolean match(ArgumentTypes<Type> argumentTypes) {
         throw new SemanticErrorException("Not supported yet");
     }
 
     @Override
-    protected List<Pair<ParameterTypes<Type>, ParameterConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+    protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
         throw new SemanticErrorException("Not supported yet");
     }
 

@@ -241,12 +241,12 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(NamedParameters<T> element, C context) {
+    public Element<T> visit(NamedArguments<T> element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(PositionalParameters<T> element, C context) {
+    public Element<T> visit(PositionalArguments<T> element, C context) {
         return element;
     }
 

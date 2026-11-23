@@ -116,8 +116,8 @@ duration("P1Y1M") < duration("P1Y2M")|duration("P1Y1M") < duration("P1Y2M")|Rela
 duration("P1Y1M") <= duration("P1Y2M")|duration("P1Y1M") <= duration("P1Y2M")|Relational(<=,DateTimeLiteral(duration, "P1Y1M"),DateTimeLiteral(duration, "P1Y2M"))
 duration("P1Y1M") > duration("P1Y2M")|duration("P1Y1M") > duration("P1Y2M")|Relational(>,DateTimeLiteral(duration, "P1Y1M"),DateTimeLiteral(duration, "P1Y2M"))
 duration("P1Y1M") >= duration("P1Y2M")|duration("P1Y1M") >= duration("P1Y2M")|Relational(>=,DateTimeLiteral(duration, "P1Y1M"),DateTimeLiteral(duration, "P1Y2M"))
-duration("P10D") = duration("P" + "10D")|duration("P10D") = duration("P" + "10D")|Relational(=,DateTimeLiteral(duration, "P10D"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("10D")))))
-duration("P10D") = duration("P" + "1Y")|duration("P10D") = duration("P" + "1Y")|Relational(=,DateTimeLiteral(duration, "P10D"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
+duration("P10D") = duration("P" + "10D")|duration("P10D") = duration("P" + "10D")|Relational(=,DateTimeLiteral(duration, "P10D"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("10D")))))
+duration("P10D") = duration("P" + "1Y")|duration("P10D") = duration("P" + "1Y")|Relational(=,DateTimeLiteral(duration, "P10D"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
 
 # null
 null = null|null = null|Relational(=,NullLiteral(),NullLiteral())
@@ -304,9 +304,9 @@ time("12:00:00Z") - time("12:00:00Z")|time("12:00:00Z") - time("12:00:00Z")|Addi
 # years and months duration, years and months duration
 duration("P1Y1M") + duration("P1Y1M")|duration("P1Y1M") + duration("P1Y1M")|Addition(+,DateTimeLiteral(duration, "P1Y1M"),DateTimeLiteral(duration, "P1Y1M"))
 duration("P1Y1M") - duration("P1Y1M")|duration("P1Y1M") - duration("P1Y1M")|Addition(-,DateTimeLiteral(duration, "P1Y1M"),DateTimeLiteral(duration, "P1Y1M"))
-duration("P" + "10D") + duration("P1DT1H")|duration("P" + "10D") + duration("P1DT1H")|Addition(+,FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("10D")))),DateTimeLiteral(duration, "P1DT1H"))
-duration("P" + "1Y") + duration("P1Y1M")|duration("P" + "1Y") + duration("P1Y1M")|Addition(+,FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("1Y")))),DateTimeLiteral(duration, "P1Y1M"))
-duration("P" + "1Y") + duration("P" + "1Y")|duration("P" + "1Y") + duration("P" + "1Y")|Addition(+,FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("1Y")))),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
+duration("P" + "10D") + duration("P1DT1H")|duration("P" + "10D") + duration("P1DT1H")|Addition(+,FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("10D")))),DateTimeLiteral(duration, "P1DT1H"))
+duration("P" + "1Y") + duration("P1Y1M")|duration("P" + "1Y") + duration("P1Y1M")|Addition(+,FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("1Y")))),DateTimeLiteral(duration, "P1Y1M"))
+duration("P" + "1Y") + duration("P" + "1Y")|duration("P" + "1Y") + duration("P" + "1Y")|Addition(+,FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("1Y")))),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
 
 # days and time duration, days and time duration
 duration("P1DT1H") + duration("P1DT1H")|duration("P1DT1H") + duration("P1DT1H")|Addition(+,DateTimeLiteral(duration, "P1DT1H"),DateTimeLiteral(duration, "P1DT1H"))
@@ -315,8 +315,8 @@ duration("P1DT1H") - duration("P1DT1H")|duration("P1DT1H") - duration("P1DT1H")|
 # date and time, years and months duration
 date and time("2016-08-01T11:00:00Z") + duration("P1Y1M")|date and time("2016-08-01T11:00:00Z") + duration("P1Y1M")|Addition(+,DateTimeLiteral(date and time, "2016-08-01T11:00:00Z"),DateTimeLiteral(duration, "P1Y1M"))
 date and time("2016-08-01T11:00:00Z") - duration("P1Y1M")|date and time("2016-08-01T11:00:00Z") - duration("P1Y1M")|Addition(-,DateTimeLiteral(date and time, "2016-08-01T11:00:00Z"),DateTimeLiteral(duration, "P1Y1M"))
-date and time("2016-08-01T11:00:00Z") + duration("P" + "1Y")|date and time("2016-08-01T11:00:00Z") + duration("P" + "1Y")|Addition(+,DateTimeLiteral(date and time, "2016-08-01T11:00:00Z"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
-date and time("2016-08-01T11:00:00Z") - duration("P" + "1Y")|date and time("2016-08-01T11:00:00Z") - duration("P" + "1Y")|Addition(-,DateTimeLiteral(date and time, "2016-08-01T11:00:00Z"),FunctionInvocation(Name(duration) -> PositionalParameters(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
+date and time("2016-08-01T11:00:00Z") + duration("P" + "1Y")|date and time("2016-08-01T11:00:00Z") + duration("P" + "1Y")|Addition(+,DateTimeLiteral(date and time, "2016-08-01T11:00:00Z"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
+date and time("2016-08-01T11:00:00Z") - duration("P" + "1Y")|date and time("2016-08-01T11:00:00Z") - duration("P" + "1Y")|Addition(-,DateTimeLiteral(date and time, "2016-08-01T11:00:00Z"),FunctionInvocation(Name(duration) -> PositionalArguments(Addition(+,StringLiteral("P"),StringLiteral("1Y")))))
 
 # Not in standard
 # date, years and months duration
@@ -349,7 +349,7 @@ duration("P1DT1H") + time("12:00:00Z")|duration("P1DT1H") + time("12:00:00Z")|Ad
 
 # string, string
 "abc" + "abc"|"abc" + "abc"|Addition(+,StringLiteral("abc"),StringLiteral("abc"))
-string("Today is the ") + string("day") + string(".") + string("month") + string(".") + string("year") + string("!")|string("Today is the ") + string("day") + string(".") + string("month") + string(".") + string("year") + string("!")|Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral("Today is the "))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral("day")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(".")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral("month")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral(".")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral("year")))),FunctionInvocation(Name(string) -> PositionalParameters(StringLiteral("!"))))
+string("Today is the ") + string("day") + string(".") + string("month") + string(".") + string("year") + string("!")|string("Today is the ") + string("day") + string(".") + string("month") + string(".") + string("year") + string("!")|Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,Addition(+,FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral("Today is the "))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral("day")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(".")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral("month")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral(".")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral("year")))),FunctionInvocation(Name(string) -> PositionalArguments(StringLiteral("!"))))
             
 #
 # Multiplication
@@ -406,7 +406,7 @@ duration("P1DT1H") / duration("P1DT1H")|duration("P1DT1H") / duration("P1DT1H")|
 
 # complex negation
 -(1+2+3)|-(1 + 2 + 3)|ArithmeticNegation(Addition(+,Addition(+,NumericLiteral(1),NumericLiteral(2)),NumericLiteral(3)))
--(function(a) a)(10)|-(function(a) a)(10)|ArithmeticNegation(FunctionInvocation(FunctionDefinition(FormalParameter(a, null, false, false), Name(a), false) -> PositionalParameters(NumericLiteral(10))))
+-(function(a) a)(10)|-(function(a) a)(10)|ArithmeticNegation(FunctionInvocation(FunctionDefinition(FormalParameter(a, null, false, false), Name(a), false) -> PositionalArguments(NumericLiteral(10))))
 
 #
 # complex arithmetic expression
@@ -520,7 +520,7 @@ true[0]|true[0]|FilterExpression(BooleanLiteral(true), NumericLiteral(0))
 {"foo+bar((!!],foo": "foo"}|{"foo+bar((!!],foo": "foo"}|Context(ContextEntry(ContextEntryKey(foo+bar((!!],foo) = StringLiteral("foo")))
 { k1 : 1, k2 : 2 }|{"k1": 1, "k2": 2}|Context(ContextEntry(ContextEntryKey(k1) = NumericLiteral(1)),ContextEntry(ContextEntryKey(k2) = NumericLiteral(2)))
 { isPositive : function(x : feel.number) x > 1 }|{"isPositive": (function(x: feel.number) x > 1)}|Context(ContextEntry(ContextEntryKey(isPositive) = FunctionDefinition(FormalParameter(x, null, false, false), Relational(>,Name(x),NumericLiteral(1)), false)))
-{type : "string", "value" : string(dateinput)}|{"type": "string", "value": string(dateinput)}|Context(ContextEntry(ContextEntryKey(type) = StringLiteral("string")),ContextEntry(ContextEntryKey(value) = FunctionInvocation(Name(string) -> PositionalParameters(Name(dateinput)))))
+{type : "string", "value" : string(dateinput)}|{"type": "string", "value": string(dateinput)}|Context(ContextEntry(ContextEntryKey(type) = StringLiteral("string")),ContextEntry(ContextEntryKey(value) = FunctionInvocation(Name(string) -> PositionalArguments(Name(dateinput)))))
 {type : "string", "value" : enumerationInput = "E1"}|{"type": "string", "value": enumerationInput = "E1"}|Context(ContextEntry(ContextEntryKey(type) = StringLiteral("string")),ContextEntry(ContextEntryKey(value) = Relational(=,Name(enumerationInput),StringLiteral("E1"))))
 
 #

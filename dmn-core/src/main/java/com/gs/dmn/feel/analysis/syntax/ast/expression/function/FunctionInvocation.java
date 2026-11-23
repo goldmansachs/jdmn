@@ -19,19 +19,19 @@ import java.util.Objects;
 
 public class FunctionInvocation<T> extends Expression<T> {
     private final Expression<T> function;
-    private final Parameters<T> parameters;
+    private final Arguments<T> arguments;
 
-    public FunctionInvocation(Expression<T> function, Parameters<T> parameters) {
+    public FunctionInvocation(Expression<T> function, Arguments<T> arguments) {
         this.function = function;
-        this.parameters = parameters;
+        this.arguments = arguments;
     }
 
     public Expression<T> getFunction() {
         return this.function;
     }
 
-    public Parameters<T> getParameters() {
-        return this.parameters;
+    public Arguments<T> getArguments() {
+        return this.arguments;
     }
 
     @Override
@@ -44,16 +44,16 @@ public class FunctionInvocation<T> extends Expression<T> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         FunctionInvocation<?> that = (FunctionInvocation<?>) o;
-        return Objects.equals(function, that.function) && Objects.equals(parameters, that.parameters);
+        return Objects.equals(function, that.function) && Objects.equals(arguments, that.arguments);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(function, parameters);
+        return Objects.hash(function, arguments);
     }
 
     @Override
     public String toString() {
-        return String.format("FunctionInvocation(%s -> %s)", this.function.toString(), this.parameters.toString());
+        return String.format("FunctionInvocation(%s -> %s)", this.function.toString(), this.arguments.toString());
     }
 }

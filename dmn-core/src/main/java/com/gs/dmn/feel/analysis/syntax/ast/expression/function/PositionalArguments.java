@@ -12,33 +12,113 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.ModelCoordinates;
+import com.gs.dmn.feel.analysis.syntax.ConversionKind;
+import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
+import com.gs.dmn.runtime.DMNRuntimeException;
+import org.apache.commons.lang3.function.TriFunction;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class PositionalArguments<T> extends Arguments<T> {
-    private final List<Object> arguments;
+    private final List<Expression<T>> arguments;
+    private PositionalTranslatedArguments<T> originalArguments;
+    private PositionalArgumentConversions<T> parameterConversions;
+    private PositionalArgumentTypes<T> argumentTypes;
+    private PositionalTranslatedArguments<T> convertedArguments;
 
-    public PositionalArguments() {
-        this(new ArrayList<>());
-    }
-
-    public PositionalArguments(List<Object> arguments) {
-        if (arguments == null) {
-            arguments = new ArrayList<>();
+    public PositionalArguments(List<Expression<T>> params) {
+        if (params == null) {
+            params = new ArrayList<>();
         }
-        this.arguments = arguments;
+        this.arguments = params;
     }
 
-    public List<Object> getArguments() {
-        return arguments;
-    }
-
-    public void add(Object arg) {
-        this.arguments.add(arg);
+    public List<Expression<T>> getArguments() {
+        return this.arguments;
     }
 
     @Override
-    public List<Object> argumentList(List<FormalParameter<T>> formalParameters) {
-        return arguments;
+    public boolean isEmpty() {
+        return this.arguments.isEmpty();
+    }
+
+    @Override
+    public ArgumentTypes<T> getSignature() {
+        return new PositionalArgumentTypes<>(this.arguments.stream().map(Expression::getType).collect(Collectors.toList()));
+    }
+
+    @Override
+    public void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments) {
+        this.originalArguments = (PositionalTranslatedArguments<T>) originalTranslatedArguments;
+    }
+
+    @Override
+    public void setArgumentConversions(ArgumentConversions<T> argumentConversions) {
+        this.parameterConversions = (PositionalArgumentConversions<T>) argumentConversions;
+    }
+
+    @Override
+    public void setConvertedArgumentTypes(ArgumentTypes<T> argumentTypes) {
+        this.argumentTypes = (PositionalArgumentTypes<T>) argumentTypes;
+    }
+
+    @Override
+    public TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
+        if (requiresConversion()) {
+            this.convertedArguments = new PositionalTranslatedArguments<>();
+            for (int i = 0; i < this.parameterConversions.getConversions().size(); i++) {
+                Object arg = this.originalArguments.getArguments().get(i);
+                Conversion<T> conversion = this.parameterConversions.getConversions().get(i);
+                Object convertedArg = convertArgument.apply(arg, conversion, coordinates);
+                this.convertedArguments.add(convertedArg);
+            }
+        } else {
+            this.convertedArguments = this.originalArguments;
+        }
+        return this.convertedArguments;
+    }
+
+    @Override
+    public Expression<T> getArgument(int position, String name) {
+        if (0 > position || position > this.arguments.size()) {
+            return null;
+        } else {
+            return this.arguments.get(position);
+        }
+    }
+
+    @Override
+    public T getArgumentType(int position, String name) {
+        if (0 > position || position > this.arguments.size()) {
+            return null;
+        } else {
+            Expression<T> expression = this.arguments.get(position);
+            if (expression == null) {
+                throw new DMNRuntimeException(String.format("Cannot find parameter '%s'", name));
+            }
+            return expression.getType();
+        }
+    }
+
+    private boolean requiresConversion() {
+        if (this.parameterConversions == null) {
+            return false;
+        }
+        return this.parameterConversions.getConversions().stream().anyMatch(c -> c.getKind() != ConversionKind.NONE);
+    }
+
+    @Override
+    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+        return visitor.visit(this, context);
+    }
+
+    @Override
+    public String toString() {
+        String opd = this.arguments.stream().map(Object::toString).collect(Collectors.joining(", "));
+        return String.format("%s(%s)", getClass().getSimpleName(), opd);
     }
 }

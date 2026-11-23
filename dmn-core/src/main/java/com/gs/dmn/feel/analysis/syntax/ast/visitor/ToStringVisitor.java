@@ -602,29 +602,29 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
             functionText = function.accept(this, context);
         }
         String argsText = "";
-        Parameters<T> parameters = element.getParameters();
-        if (parameters != null) {
-            argsText = parameters.accept(this, context);
+        Arguments<T> arguments = element.getArguments();
+        if (arguments != null) {
+            argsText = arguments.accept(this, context);
         }
         return makeFunctionCall(functionText, argsText);
     }
 
     @Override
-    public String visit(NamedParameters<T> element, C context) {
+    public String visit(NamedArguments<T> element, C context) {
         if (element == null) {
             return null;
         }
 
-        return element.getParameters().entrySet().stream().map(e -> makeNamedParameter(e, context)).collect(Collectors.joining(", "));
+        return element.getArguments().entrySet().stream().map(e -> makeNamedParameter(e, context)).collect(Collectors.joining(", "));
     }
 
     @Override
-    public String visit(PositionalParameters<T> element, C context) {
+    public String visit(PositionalArguments<T> element, C context) {
         if (element == null) {
             return "";
         }
 
-        return element.getParameters().stream().map(p -> p.accept(this, context)).collect(Collectors.joining(", "));
+        return element.getArguments().stream().map(p -> p.accept(this, context)).collect(Collectors.joining(", "));
     }
 
     //

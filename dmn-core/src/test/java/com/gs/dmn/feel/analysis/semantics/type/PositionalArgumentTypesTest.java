@@ -14,15 +14,15 @@ package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterTypes;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.PositionalParameterTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.PositionalArgumentTypes;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class PositionalParameterTypesTest extends ParameterTypesTest {
+public class PositionalArgumentTypesTest extends ArgumentTypesTest {
     @Override
-    protected ParameterTypes<Type> makeParameterTypes(List<FormalParameter<Type>> parameters) {
-        return new PositionalParameterTypes<>(parameters.stream().map(FormalParameter::getType).collect(Collectors.toList()));
+    protected ArgumentTypes<Type> makeParameterTypes(List<FormalParameter<Type>> parameters) {
+        return new PositionalArgumentTypes<>(parameters.stream().map(FormalParameter::getType).collect(Collectors.toList()));
     }
 }

@@ -348,35 +348,35 @@ postfixExpression returns [Expression ast] :
         BRACKET_OPEN filter = expression BRACKET_CLOSE
         {$ast = astFactory.toFilterExpression($ast, $filter.ast);}
         |
-        parameters
-        {$ast = astFactory.toFunctionInvocation($ast, $parameters.ast);}
+        arguments
+        {$ast = astFactory.toFunctionInvocation($ast, $arguments.ast);}
         |
         DOT name = identifier
         {$ast = astFactory.toPathExpression($ast, $name.text);}
     )*
 ;
 
-parameters returns [Parameters ast] :
+arguments returns [Arguments ast] :
     PAREN_OPEN
     (
-        namedParameters
-        {$ast = $namedParameters.ast;}
+        namedArguments
+        {$ast = $namedArguments.ast;}
         |
-        positionalParameters
-        {$ast = $positionalParameters.ast;}
+        positionalArguments
+        {$ast = $positionalArguments.ast;}
     )
     PAREN_CLOSE
 ;
 
-namedParameters returns [NamedParameters ast]:
-    {Map<String, Expression> parameters = new LinkedHashMap<>();}
+namedArguments returns [NamedArguments ast]:
+    {Map<String, Expression> arguments = new LinkedHashMap<>();}
     name = parameterName COLON value = expression
-    {parameters.put($name.text, $value.ast);}
+    {arguments.put($name.text, $value.ast);}
     (
         COMMA name = parameterName COLON value = expression
-        {parameters.put($name.text, $value.ast);}
+        {arguments.put($name.text, $value.ast);}
     )*
-    {$ast = astFactory.toNamedParameters(parameters);}
+    {$ast = astFactory.toNamedArguments(arguments);}
 ;
 
 parameterName returns [String ast]:
@@ -384,17 +384,17 @@ parameterName returns [String ast]:
     {$ast = $name.text;}
 ;
 
-positionalParameters returns [PositionalParameters ast]:
-    {List<Expression> parameters = new ArrayList<>();}
+positionalArguments returns [PositionalArguments ast]:
+    {List<Expression> arguments = new ArrayList<>();}
     (
-        param = expression
-        {parameters.add($param.ast);}
+        argument = expression
+        {arguments.add($argument.ast);}
         (
-            COMMA param = expression
-            {parameters.add($param.ast);}
+            COMMA argument = expression
+            {arguments.add($argument.ast);}
         )*
     )?
-    {$ast = astFactory.toPositionalParameters(parameters);}
+    {$ast = astFactory.toPositionalArguments(arguments);}
 ;
 
 primaryExpression returns [Expression ast] :

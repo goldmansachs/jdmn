@@ -17,10 +17,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class PositionalParameterTypes<T> extends ParameterTypes<T> {
+public class PositionalArgumentTypes<T> extends ArgumentTypes<T> {
     private List<T> types = new ArrayList<>();
 
-    public PositionalParameterTypes(List<T> types) {
+    public PositionalArgumentTypes(List<T> types) {
         if (types != null) {
             this.types = types;
         }
@@ -39,7 +39,7 @@ public class PositionalParameterTypes<T> extends ParameterTypes<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PositionalParameterTypes<?> that = (PositionalParameterTypes<?>) o;
+        PositionalArgumentTypes<?> that = (PositionalArgumentTypes<?>) o;
         return Objects.equals(this.types, that.types);
     }
 

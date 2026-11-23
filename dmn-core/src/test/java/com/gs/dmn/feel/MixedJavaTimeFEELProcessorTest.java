@@ -48,26 +48,26 @@ public class MixedJavaTimeFEELProcessorTest extends AbstractStandardFEELProcesso
         List<EnvironmentEntry> entries = Collections.emptyList();
 
         doExpressionTest(entries, "", "date and time(date and time(\"2012-03-01T13:14:15Z\"), time(\"10:11:12Z\"))",
-                "FunctionInvocation(Name(date and time) -> PositionalParameters(DateTimeLiteral(date and time, \"2012-03-01T13:14:15Z\"), DateTimeLiteral(time, \"10:11:12Z\")))",
+                "FunctionInvocation(Name(date and time) -> PositionalArguments(DateTimeLiteral(date and time, \"2012-03-01T13:14:15Z\"), DateTimeLiteral(time, \"10:11:12Z\")))",
                 "date and time",
                 "dateAndTime(dateAndTime(\"2012-03-01T13:14:15Z\"), time(\"10:11:12Z\"))",
                 lib.dateAndTime(lib.dateAndTime("2012-03-01T13:14:15Z"), lib.time("10:11:12Z")),
                 lib.dateAndTime("2012-03-01T10:11:12Z"));
 
         doExpressionTest(entries, "", "years and months duration(date and time(\"2012-03-01T10:12:00Z\"), date and time(\"2012-03-01T10:12:00Z\"))",
-                "FunctionInvocation(Name(years and months duration) -> PositionalParameters(DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\"), DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\")))",
+                "FunctionInvocation(Name(years and months duration) -> PositionalArguments(DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\"), DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\")))",
                 "years and months duration",
                 "yearsAndMonthsDuration(dateAndTime(\"2012-03-01T10:12:00Z\"), dateAndTime(\"2012-03-01T10:12:00Z\"))",
                 lib.yearsAndMonthsDuration(lib.dateAndTime("2012-03-01T10:12:00Z"), lib.dateAndTime("2012-03-01T10:12:00Z")),
                 lib.duration("P0Y0M"));
         doExpressionTest(entries, "", "years and months duration(date and time(\"2012-03-01T10:12:00Z\"), date(\"2013-05-01\"))",
-                "FunctionInvocation(Name(years and months duration) -> PositionalParameters(DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\"), DateTimeLiteral(date, \"2013-05-01\")))",
+                "FunctionInvocation(Name(years and months duration) -> PositionalArguments(DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\"), DateTimeLiteral(date, \"2013-05-01\")))",
                 "years and months duration",
                 "yearsAndMonthsDuration(dateAndTime(\"2012-03-01T10:12:00Z\"), date(\"2013-05-01\"))",
                 lib.yearsAndMonthsDuration(lib.dateAndTime("2012-03-01T10:12:00Z"), this.lib.date("2013-05-01")),
                 lib.duration("P1Y2M"));
         doExpressionTest(entries, "", "years and months duration(date(\"2013-05-01\"), date and time(\"2012-03-01T10:12:00Z\"))",
-                "FunctionInvocation(Name(years and months duration) -> PositionalParameters(DateTimeLiteral(date, \"2013-05-01\"), DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\")))",
+                "FunctionInvocation(Name(years and months duration) -> PositionalArguments(DateTimeLiteral(date, \"2013-05-01\"), DateTimeLiteral(date and time, \"2012-03-01T10:12:00Z\")))",
                 "years and months duration",
                 "yearsAndMonthsDuration(date(\"2013-05-01\"), dateAndTime(\"2012-03-01T10:12:00Z\"))",
                 lib.yearsAndMonthsDuration(lib.date("2013-05-01"), lib.dateAndTime("2012-03-01T10:12:00Z")),
@@ -82,7 +82,7 @@ public class MixedJavaTimeFEELProcessorTest extends AbstractStandardFEELProcesso
         List<EnvironmentEntry> entries = new ArrayList<>();
 
         doExpressionTest(entries, "", "is(@\"23:00:50Z\", @\"23:00:50\")",
-                "FunctionInvocation(Name(is) -> PositionalParameters(DateTimeLiteral(time, \"23:00:50Z\"), DateTimeLiteral(time, \"23:00:50\")))",
+                "FunctionInvocation(Name(is) -> PositionalArguments(DateTimeLiteral(time, \"23:00:50Z\"), DateTimeLiteral(time, \"23:00:50\")))",
                 "boolean",
                 "is(time(\"23:00:50Z\"), time(\"23:00:50\"))",
                 this.lib.is(this.lib.time("23:00:50Z"), this.lib.time("23:00:50")),

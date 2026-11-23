@@ -249,25 +249,25 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public NamedParameters<Type> visit(NamedParameters<Type> element, DMNContext context) {
-        Map<String, Object> arguments = new LinkedHashMap<>();
-        Map<String, Expression<Type>> parameters = element.getParameters();
+    public NamedArguments<Type> visit(NamedArguments<Type> element, DMNContext context) {
+        Map<String, Object> translatedArguments = new LinkedHashMap<>();
+        Map<String, Expression<Type>> arguments = element.getArguments();
 
-        for (Map.Entry<String, Expression<Type>> entry : parameters.entrySet()) {
+        for (Map.Entry<String, Expression<Type>> entry : arguments.entrySet()) {
             String key = entry.getKey();
             Expression<Type> expression = entry.getValue();
             Object value = expression.accept(this, context);
-            arguments.put(key, value);
+            translatedArguments.put(key, value);
         }
-        element.setOriginalArguments(new NamedArguments<>(arguments));
+        element.setOriginalArguments(new NamedTranslatedArguments<>(translatedArguments));
         return element;
     }
 
     @Override
-    public PositionalParameters<Type> visit(PositionalParameters<Type> element, DMNContext context) {
-        List<Object> arguments = new ArrayList<>();
-        element.getParameters().forEach(p -> arguments.add(p.accept(this, context)));
-        element.setOriginalArguments(new PositionalArguments<>(arguments));
+    public PositionalArguments<Type> visit(PositionalArguments<Type> element, DMNContext context) {
+        List<Object> translatedArguments = new ArrayList<>();
+        element.getArguments().forEach(p -> translatedArguments.add(p.accept(this, context)));
+        element.setOriginalArguments(new PositionalTranslatedArguments<>(translatedArguments));
         return element;
     }
 
@@ -557,18 +557,18 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         // Required to locate error
         ModelCoordinates coordinates = makeExpressionCoordinates(context, element);
 
-        // Generate code for actual parameters
-        Parameters<Type> parameters = element.getParameters();
-        parameters.accept(this, context);
+        // Generate code for arguments
+        Arguments<Type> arguments = element.getArguments();
+        arguments.accept(this, context);
 
         // Generate code for conversion
-        Arguments<Type> arguments = parameters.convertArguments(this::checkBindingArgument, makeExpressionCoordinates(context, element));
+        TranslatedArguments<Type> translatedArguments = arguments.convertArguments(this::checkBindingArgument, makeExpressionCoordinates(context, element));
 
         // Generate code for function invocation
         Expression<Type> function = element.getFunction();
         FunctionType functionType = (FunctionType) function.getType();
         List<FormalParameter<Type>> formalParameters = functionType.getParameters();
-        List<Object> argList = arguments.argumentList(formalParameters);
+        List<Object> argList = translatedArguments.argumentList(formalParameters);
         Triple functionCode = (Triple) function.accept(this, context);
         if (functionType instanceof LibraryFunctionType) {
             List<Triple> operands = visitArgList(argList, coordinates);

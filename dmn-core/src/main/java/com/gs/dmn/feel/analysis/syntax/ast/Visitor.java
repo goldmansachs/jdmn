@@ -127,9 +127,9 @@ public interface Visitor<T, C, R> {
     //
     R visit(FunctionInvocation<T> element, C context);
 
-    R visit(NamedParameters<T> element, C context);
+    R visit(NamedArguments<T> element, C context);
 
-    R visit(PositionalParameters<T> element, C context);
+    R visit(PositionalArguments<T> element, C context);
 
     R visit(PathExpression<T> element, C context);
 

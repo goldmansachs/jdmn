@@ -14,33 +14,33 @@ package com.gs.dmn.feel.analysis.semantics;
 
 import com.gs.dmn.context.environment.Declaration;
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterConversions;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ParameterTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
 
 public class DeclarationMatch {
     private final Declaration declaration;
-    private final ParameterTypes<Type> parameterTypes;
-    private final ParameterConversions<Type> parameterConversions;
+    private final ArgumentTypes<Type> argumentTypes;
+    private final ArgumentConversions<Type> argumentConversions;
 
-    public DeclarationMatch(Declaration declaration, ParameterTypes<Type> parameterTypes, ParameterConversions<Type> parameterConversions) {
+    public DeclarationMatch(Declaration declaration, ArgumentTypes<Type> argumentTypes, ArgumentConversions<Type> argumentConversions) {
         this.declaration = declaration;
-        this.parameterTypes = parameterTypes;
-        this.parameterConversions = parameterConversions;
+        this.argumentTypes = argumentTypes;
+        this.argumentConversions = argumentConversions;
     }
 
     public Declaration getDeclaration() {
         return this.declaration;
     }
 
-    public ParameterTypes<Type> getParameterTypes() {
-        return this.parameterTypes;
+    public ArgumentTypes<Type> getParameterTypes() {
+        return this.argumentTypes;
     }
 
-    public ParameterConversions<Type> getParameterConversions() {
-        return this.parameterConversions;
+    public ArgumentConversions<Type> getParameterConversions() {
+        return this.argumentConversions;
     }
 
     public String toString() {
-        return String.format("%s(%s, %s, %s)", getClass().getSimpleName(), this.declaration, this.parameterTypes, this.parameterConversions);
+        return String.format("%s(%s, %s, %s)", getClass().getSimpleName(), this.declaration, this.argumentTypes, this.argumentConversions);
     }
 }
