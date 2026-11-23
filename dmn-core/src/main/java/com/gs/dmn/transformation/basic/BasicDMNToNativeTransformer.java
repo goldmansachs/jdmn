@@ -12,7 +12,10 @@
  */
 package com.gs.dmn.transformation.basic;
 
-import com.gs.dmn.*;
+import com.gs.dmn.DMNModelRepository;
+import com.gs.dmn.DRGElementFilter;
+import com.gs.dmn.DRGElementReference;
+import com.gs.dmn.TypeReference;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.context.DMNContextKind;
@@ -277,11 +280,11 @@ public interface BasicDMNToNativeTransformer<T, C> {
     List<String> missingInputDecisionsArguments(TDecisionService service);
 
     // Conversion methods
+    String convertExpression(String nativeExpression, Type expectedType);
+
+    String convertExpression(String nativeExpression, Type expectedType, String nativeType);
+
     String convertMethodName(TItemDefinition itemDefinition);
-
-    String convertToItemDefinitionType(String nativeExpression, com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType type);
-
-    String convertToListOfItemDefinitionType(String nativeExpression, com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType elementType);
 
     // Common methods
     String augmentSignature(String signature);

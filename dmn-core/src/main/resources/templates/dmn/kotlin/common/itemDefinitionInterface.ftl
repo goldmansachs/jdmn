@@ -104,23 +104,16 @@ interface ${nativeClassName} : ${transformer.dmnTypeClassName()} {
                 var result_ = ${transformer.itemDefinitionNativeClassName(nativeClassName)}()
             <#list itemDefinition.itemComponent as child>
                 <#assign memberName = transformer.nativeVariableName(child)/>
-                <#assign memberType = transformer.itemDefinitionNativeQualifiedInterfaceName(child)/>
+                <#assign nativeMemberType = transformer.itemDefinitionNativeQualifiedInterfaceName(child)/>
                 <#assign nameString = "\"${modelRepository.name(child)}\"" />
                 <#assign labelString = "\"${modelRepository.label(child)}\"" />
-                <#assign childFEELType = transformer.toFEELType(child) />
+                <#assign feelMemberType = transformer.toFEELType(child) />
                 <#if modelRepository.label(child)?has_content>
                 var ${memberName} = other.get(${nameString}, ${labelString})
                 <#else>
                 var ${memberName} = other.get(${nameString})
                 </#if>
-                <#if transformer.isComplexType(childFEELType)>
-                result_.${memberName} =  ${transformer.convertToItemDefinitionType(memberName, childFEELType)}
-                <#elseif transformer.isListOfComplexType(childFEELType)>
-                <#assign listSource = "(${memberName} as java.util.List<*>)" />
-                result_.${memberName} = ${transformer.convertToListOfItemDefinitionType(listSource, childFEELType.elementType)} as ${memberType}
-                <#else>
-                result_.${memberName} = ${memberName} as ${memberType}
-                </#if>
+                result_.${memberName} = ${transformer.convertExpression(memberName, feelMemberType, nativeMemberType)}
              </#list>
                 return result_
             } else if (other is ${transformer.dmnTypeClassName()}) {

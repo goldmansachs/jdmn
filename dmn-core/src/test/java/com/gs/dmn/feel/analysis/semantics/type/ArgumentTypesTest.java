@@ -13,8 +13,8 @@
 package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public abstract class ArgumentTypesTest {
@@ -30,20 +31,27 @@ public abstract class ArgumentTypesTest {
 
     @Test
     public void testSize() {
-        Assertions.assertEquals(0, makeParameterTypes(new ArrayList<>()).size());
+        Assertions.assertEquals(0, makeArgumentTypes(new ArrayList<>()).size());
     }
 
     @Test
     public void testCompatibleWhenEmpty() {
         List<FormalParameter<Type>> formalParameters = makeFormalParameters(new ArrayList<>());
-        assertTrue(FunctionType.PREDICATE_FUNCTION.compatible(makeParameterTypes(formalParameters), formalParameters));
+        assertTrue(FunctionType.PREDICATE_FUNCTION.compatible(makeArgumentTypes(formalParameters), formalParameters));
     }
 
     @Test
     public void testCompatible() {
         List<Type> parameterTypes = Arrays.asList(NumberType.NUMBER, StringType.STRING);
         List<FormalParameter<Type>> formalParameters = makeFormalParameters(parameterTypes);
-        assertTrue(FunctionType.PREDICATE_FUNCTION.compatible(makeParameterTypes(formalParameters), formalParameters));
+        assertTrue(FunctionType.PREDICATE_FUNCTION.compatible(makeArgumentTypes(formalParameters), formalParameters));
+    }
+
+    @Test
+    public void testNotCompatible() {
+        List<Type> parameterTypes = Arrays.asList(NumberType.NUMBER, StringType.STRING);
+        List<FormalParameter<Type>> formalParameters = makeFormalParameters(parameterTypes);
+        assertFalse(FunctionType.PREDICATE_FUNCTION.compatible(makeArgumentTypes(new ArrayList<>()), formalParameters));
     }
 
     protected List<FormalParameter<Type>> makeFormalParameters(List<Type> types) {
@@ -54,5 +62,5 @@ public abstract class ArgumentTypesTest {
         return String.format("name_%d", count++);
     }
 
-    protected abstract ArgumentTypes<Type> makeParameterTypes(List<FormalParameter<Type>> parameterTypes);
+    protected abstract ArgumentTypes<Type> makeArgumentTypes(List<FormalParameter<Type>> parameterTypes);
 }

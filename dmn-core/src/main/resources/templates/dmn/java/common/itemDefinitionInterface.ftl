@@ -37,7 +37,7 @@ public interface ${nativeClassName} extends ${transformer.dmnTypeClassName()} {
             ${transformer.itemDefinitionNativeClassName(nativeClassName)} result_ = new ${transformer.itemDefinitionNativeClassName(nativeClassName)}();
         <#list itemDefinition.itemComponent as child>
             <#assign memberName = transformer.nativeVariableName(child) />
-            <#assign castToMemberType = "(${transformer.itemDefinitionNativeQualifiedInterfaceName(child)})" />
+            <#assign nativeMemberType = "${transformer.itemDefinitionNativeQualifiedInterfaceName(child)}" />
             <#assign castToContext = "(${transformer.contextClassName()})" />
             <#assign nameString = "\"${modelRepository.name(child)}\"" />
             <#assign labelString = "\"${modelRepository.label(child)}\"" />
@@ -46,15 +46,8 @@ public interface ${nativeClassName} extends ${transformer.dmnTypeClassName()} {
             <#else>
             Object ${memberName} = (${castToContext}other).get(${nameString});
             </#if>
-            <#assign childFEELType = transformer.toFEELType(child) />
-            <#if transformer.isComplexType(childFEELType)>
-            result_.${transformer.setter(child, "${transformer.convertToItemDefinitionType(memberName, childFEELType)}")};
-            <#elseif transformer.isListOfComplexType(childFEELType)>
-            <#assign listSource = "((java.util.List)${memberName})" />
-            result_.${transformer.setter(child, "${castToMemberType}${transformer.convertToListOfItemDefinitionType(listSource, childFEELType.elementType)}")};
-            <#else>
-            result_.${transformer.setter(child, "${castToMemberType}${memberName}")};
-            </#if>
+            <#assign feelMemberType = transformer.toFEELType(child) />
+            result_.${transformer.setter(child, "${transformer.convertExpression(memberName, feelMemberType, nativeMemberType)}")};
         </#list>
             return result_;
         } else if (other instanceof ${transformer.dmnTypeClassName()}) {

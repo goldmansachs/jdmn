@@ -24,7 +24,7 @@ public class _0031UserDefinedFunctionsTest01Test extends com.gs.dmn.runtime.Java
 
         // Check 'fn invocation positional parameters'
         com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
-        checkValues(type.TFnInvocationPositionalResult.toTFnInvocationPositionalResult(new com.gs.dmn.runtime.Context().add("divisionResultPositional", number("2")).add("multiplicationResultPositional", number("50")).add("sumResult", number("15"))), new FnInvocationPositionalParameters().applyContext(input_, context_));
+        checkValues(new type.TFnInvocationPositionalResultImpl(number("2"), number("50"), number("15")), new FnInvocationPositionalParameters().applyContext(input_, context_));
     }
 
     @org.junit.jupiter.api.Test
@@ -41,7 +41,7 @@ public class _0031UserDefinedFunctionsTest01Test extends com.gs.dmn.runtime.Java
 
         // Check 'fn invocation named parameters'
         com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
-        checkValues(type.TFnInvocationNamedResult.toTFnInvocationNamedResult(new com.gs.dmn.runtime.Context().add("divisionResultNamed", number("2")).add("multiplicationResultNamed", number("50")).add("subResult", number("5")).add("subResultMixed", number("-5"))), new FnInvocationNamedParameters().applyContext(input_, context_));
+        checkValues(new type.TFnInvocationNamedResultImpl(number("2"), number("50"), number("5"), number("-5")), new FnInvocationNamedParameters().applyContext(input_, context_));
     }
 
     @org.junit.jupiter.api.Test
@@ -58,7 +58,7 @@ public class _0031UserDefinedFunctionsTest01Test extends com.gs.dmn.runtime.Java
 
         // Check 'fn invocation complex parameters'
         com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
-        checkValues(type.TFnInvocationComplexParamsResult.toTFnInvocationComplexParamsResult(new com.gs.dmn.runtime.Context().add("circumference", number("94.247760")).add("functionInvocationInParameter", number("200")).add("functionInvocationLiteralExpressionInParameter", number("500"))), new FnInvocationComplexParameters().applyContext(input_, context_));
+        checkValues(new type.TFnInvocationComplexParamsResultImpl(number("94.247760"), number("200"), number("500")), new FnInvocationComplexParameters().applyContext(input_, context_));
     }
 
     private void checkValues(Object expected, Object actual) {

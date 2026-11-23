@@ -172,7 +172,10 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision((TBusinessKnowledgeModel) element);
             DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
             List<FEELParameter> parameters = inputDataParametersClosure(outputReference);
-            String arguments = parameters.stream().map(p -> String.format("%s", convertDecisionArgument(this.nativeVariableName(p), p.getType()))).collect(Collectors.joining(", "));
+            String arguments = parameters.stream().map(p -> {
+                String paramName = this.nativeVariableName(p);
+                return String.format("%s", convertExpression(paramName, p.getType()));
+            }).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else {
             return super.drgElementConvertedArgumentList(reference);

@@ -13,8 +13,8 @@
 package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.PositionalArgumentTypes;
 
 import java.util.List;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 public class PositionalArgumentTypesTest extends ArgumentTypesTest {
     @Override
-    protected ArgumentTypes<Type> makeParameterTypes(List<FormalParameter<Type>> parameters) {
+    protected ArgumentTypes<Type> makeArgumentTypes(List<FormalParameter<Type>> parameters) {
         return new PositionalArgumentTypes<>(parameters.stream().map(FormalParameter::getType).collect(Collectors.toList()));
     }
 }

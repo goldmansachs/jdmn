@@ -284,12 +284,12 @@ public class KotlinFactory extends JavaFactory implements NativeFactory {
     }
 
     @Override
-    public String convertListToElement(String expression, Type type) {
+    protected String convertListToElement(String expression, Type type) {
         return String.format("%s", asElement(expression));
     }
 
     @Override
-    public String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType) {
+    protected String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType) {
         String elementConversion = convertToItemDefinitionType(MAP_ITERATOR, elementType);
         return String.format("%s?.map({ %s -> %s })", nativeExpression, MAP_ITERATOR, elementConversion);
     }
@@ -324,11 +324,6 @@ public class KotlinFactory extends JavaFactory implements NativeFactory {
             String nativeType = transformer.itemDefinitionNativeClassName(transformer.toNativeType(type));
             return String.format("%s?.let({ %s.readValue(it, object : com.fasterxml.jackson.core.type.TypeReference<%s>() {}) })", paramName, objectMapper(), nativeType);
         }
-    }
-
-    @Override
-    protected String itemDefinitionConversionLambda(String qNativeType, String convertFunction) {
-        return String.format("e -> %s.%s(e)", qNativeType, convertFunction);
     }
 
     @Override

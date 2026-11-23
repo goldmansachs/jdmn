@@ -19,6 +19,8 @@ import com.gs.dmn.ast.TItemDefinition;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.el.analysis.semantics.type.Type;
+import com.gs.dmn.feel.analysis.syntax.ConversionKind;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
 import com.gs.dmn.runtime.Pair;
 import com.gs.dmn.transformation.InputParameters;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
@@ -76,6 +78,19 @@ public class BasicSignavioDMNToKotlinTransformer extends BasicSignavioDMNToJavaT
     }
 
     @Override
+    public String convertExpression(String nativeExpression, Type expectedType, String expectedNativeType) {
+        if (isComplexType(expectedType)) {
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_ITEM_DEFINITION, expectedType));
+        } else if (isListOfComplexType(expectedType)) {
+            nativeExpression = "(%s as java.util.List<*>)".formatted(nativeExpression);
+            String convertExpression = this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
+            return "%s as %s".formatted(convertExpression, expectedNativeType);
+        } else {
+            return "%s as %s".formatted(nativeExpression, expectedNativeType);
+        }
+    }
+
+    @Override
     public String lazyEvaluation(String lazyEvaluationKey, String nativeVariableName, TDRGElement parent) {
         return isLazyEvaluated(lazyEvaluationKey, parent) ? String.format("%s?.getOrCompute()", nativeVariableName) : nativeVariableName;
     }
@@ -93,4 +108,5 @@ public class BasicSignavioDMNToKotlinTransformer extends BasicSignavioDMNToJavaT
         return String.format("var %s: %s = %s.%s",
                 varName, type, executionContextVariableName(), getter(propertyName));
     }
+
 }

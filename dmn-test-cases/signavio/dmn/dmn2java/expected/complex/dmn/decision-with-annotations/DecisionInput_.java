@@ -25,7 +25,7 @@ public class DecisionInput_ implements com.gs.dmn.runtime.ExecutableDRGElementIn
             Object numberInput = input_.get("http://www.provider.com/dmn/1.1/diagram/decc8a26dfaa47dc87eea384f5598ffd.xml#numberInput");
             setNumberInput((java.lang.Number)numberInput);
             Object person = input_.get("http://www.provider.com/dmn/1.1/diagram/decc8a26dfaa47dc87eea384f5598ffd.xml#person");
-            setPerson(type.Person.toPerson(null));
+            setPerson(type.Person.toPerson(person));
             Object stringInput = input_.get("http://www.provider.com/dmn/1.1/diagram/decc8a26dfaa47dc87eea384f5598ffd.xml#stringInput");
             setStringInput((String)stringInput);
         }

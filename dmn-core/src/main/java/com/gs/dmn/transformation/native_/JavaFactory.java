@@ -415,41 +415,69 @@ public class JavaFactory implements NativeFactory {
     // Conversions
     //
     @Override
+    public String convertExpression(String nativeExpression, Conversion<Type, ConversionKind> conversion) {
+        ConversionKind kind = conversion.getKind();
+        Type expectedType = conversion.getTargetType();
+
+        if (kind == ConversionKind.NONE) {
+            return nativeExpression;
+        } else if (kind == ConversionKind.ELEMENT_TO_SINGLETON_LIST) {
+            // To Singleton List conversion
+            return convertElementToList(nativeExpression, expectedType);
+        } else if (kind == ConversionKind.SINGLETON_LIST_TO_ELEMENT) {
+            // From Singleton List conversion
+            return convertListToElement(nativeExpression, expectedType);
+        } else if (kind == ConversionKind.DATE_TO_UTC_MIDNIGHT) {
+            // From Date to Date and Time conversion
+            return convertDateToDateAndTimeMidnight(nativeExpression, expectedType);
+        } else if (kind == ConversionKind.TO_ITEM_DEFINITION) {
+            // To ItemDefinitionType
+            return convertToItemDefinitionType(nativeExpression, (com.gs.dmn.feel.analysis.semantics.type.ItemDefinitionType) expectedType);
+        } else if (kind == ConversionKind.TO_LIST_OF_ITEM_DEFINITION) {
+            // To List of ItemDefinitionType
+            Type expectedElementType = ((com.gs.dmn.feel.analysis.semantics.type.ListType) expectedType).getElementType();
+            return convertToListOfItemDefinitionType(nativeExpression, (com.gs.dmn.feel.analysis.semantics.type.ItemDefinitionType) expectedElementType);
+        } else if (kind == ConversionKind.CONFORMS_TO) {
+            return toNull(nativeExpression);
+        } else {
+            throw new UnsupportedOperationException(String.format("Conversion kind '%s' is not supported yet", kind));
+        }
+    }
+
+    @Override
     public String asList(Type elementType, String exp) {
         return this.makeBuiltinFunctionInvocation("asList", exp);
     }
 
-    @Override
-    public String asElement(String exp) {
+    protected String asElement(String exp) {
         return this.makeBuiltinFunctionInvocation("asElement", exp);
     }
 
-    @Override
-    public String convertListToElement(String expression, Type type) {
+    protected String toNull(String exp) {
+        return this.makeBuiltinFunctionInvocation("toNull", exp);
+    }
+
+    protected String convertListToElement(String expression, Type type) {
         String elementExp = asElement(expression);
         String nativeElementType = this.transformer.toNativeType(type);
         return cast(nativeElementType, elementExp);
     }
 
-    @Override
-    public String convertElementToList(String expression, Type type) {
+    protected String convertElementToList(String expression, Type type) {
         return asList(type, expression);
     }
 
-    @Override
     public String convertDateToDateAndTimeMidnight(String expression, Type type) {
         return this.makeBuiltinFunctionInvocation("toDateTime", expression);
     }
 
-    @Override
-    public String convertToItemDefinitionType(String expression, ItemDefinitionType type) {
+    protected String convertToItemDefinitionType(String expression, ItemDefinitionType type) {
         String convertMethodName = convertMethodName(type);
         String interfaceName = transformer.toNativeType(type);
         return String.format("%s.%s(%s)", interfaceName, convertMethodName, expression);
     }
 
-    @Override
-    public String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType) {
+    protected String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType) {
         String elementConversion = convertToItemDefinitionType(MAP_ITERATOR, elementType);
         return String.format("%s.stream().map(%s -> %s).collect(java.util.stream.Collectors.toList())", nativeExpression, MAP_ITERATOR, elementConversion);
     }
@@ -460,8 +488,7 @@ public class JavaFactory implements NativeFactory {
         return convertMethodName(name);
     }
 
-    @Override
-    public String convertMethodName(ItemDefinitionType type) {
+    protected String convertMethodName(ItemDefinitionType type) {
         String name = type.getName();
         return convertMethodName(name);
     }
@@ -526,7 +553,7 @@ public class JavaFactory implements NativeFactory {
         } else if (conversion.getKind() == ConversionKind.DATE_TO_UTC_MIDNIGHT) {
             return dateToUTCMidnight(nativeType);
         } else {
-            return toNull(nativeType);
+            return toNullFunction(nativeType);
         }
     }
 
@@ -542,7 +569,7 @@ public class JavaFactory implements NativeFactory {
         return "toDateTime";
     }
 
-    protected String toNull(String nativeType) {
+    protected String toNullFunction(String nativeType) {
         return "toNull";
     }
 

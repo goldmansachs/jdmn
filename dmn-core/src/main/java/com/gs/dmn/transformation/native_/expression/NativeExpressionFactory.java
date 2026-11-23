@@ -16,7 +16,6 @@ import com.gs.dmn.DRGElementReference;
 import com.gs.dmn.ast.TDecision;
 import com.gs.dmn.ast.TItemDefinition;
 import com.gs.dmn.el.analysis.semantics.type.FunctionType;
-import com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.function.Conversion;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
@@ -153,23 +152,11 @@ public interface NativeExpressionFactory {
     //
     // Conversions
     //
+    String convertExpression(String nativeExpression, Conversion<Type, ConversionKind> conversion);
+
     String asList(Type elementType, String exp);
 
-    String asElement(String exp);
-
-    String convertListToElement(String expression, Type type);
-
-    String convertElementToList(String expression, Type type);
-
-    String convertDateToDateAndTimeMidnight(String expression, Type type);
-
-    String convertToItemDefinitionType(String expression, ItemDefinitionType type);
-
-    String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType);
-
     String convertMethodName(TItemDefinition itemDefinition);
-
-    String convertMethodName(ItemDefinitionType type);
 
     boolean isSerializable(Type type);
 

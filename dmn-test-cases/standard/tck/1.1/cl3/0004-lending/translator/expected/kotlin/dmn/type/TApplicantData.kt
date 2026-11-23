@@ -76,7 +76,7 @@ interface TApplicantData : com.gs.dmn.runtime.DMNType {
             } else if (other is com.gs.dmn.runtime.Context) {
                 var result_ = TApplicantDataImpl()
                 var monthly = other.get("Monthly")
-                result_.monthly =  type.Monthly.toMonthly(monthly)
+                result_.monthly = type.Monthly.toMonthly(monthly)
                 var age = other.get("Age")
                 result_.age = age as kotlin.Number?
                 var existingCustomer = other.get("ExistingCustomer")

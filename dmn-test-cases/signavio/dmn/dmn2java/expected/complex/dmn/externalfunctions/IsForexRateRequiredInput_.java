@@ -18,7 +18,7 @@ public class IsForexRateRequiredInput_ implements com.gs.dmn.runtime.ExecutableD
             Object taxChargeType = input_.get("http://www.provider.com/dmn/1.1/diagram/1b49e2cbacaf470fb5d093be73afd27e.xml#taxChargeType");
             setTaxChargeType((String)taxChargeType);
             Object transactionTaxMetaData = input_.get("http://www.provider.com/dmn/1.1/diagram/1b49e2cbacaf470fb5d093be73afd27e.xml#transactionTaxMetaData");
-            setTransactionTaxMetaData(type.TransactionTaxMetaData.toTransactionTaxMetaData(null));
+            setTransactionTaxMetaData(type.TransactionTaxMetaData.toTransactionTaxMetaData(transactionTaxMetaData));
         }
     }
 

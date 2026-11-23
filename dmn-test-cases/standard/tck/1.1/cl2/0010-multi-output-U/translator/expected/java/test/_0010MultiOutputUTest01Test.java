@@ -26,7 +26,7 @@ public class _0010MultiOutputUTest01Test extends com.gs.dmn.runtime.JavaTimeDMNB
 
         // Check 'Approval'
         com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
-        checkValues(type.TApproval.toTApproval(new com.gs.dmn.runtime.Context().add("Rate", "Standard").add("Status", "Approved")), new Approval().applyContext(input_, context_));
+        checkValues(new type.TApprovalImpl("Standard", "Approved"), new Approval().applyContext(input_, context_));
     }
 
     @org.junit.jupiter.api.Test
@@ -45,7 +45,7 @@ public class _0010MultiOutputUTest01Test extends com.gs.dmn.runtime.JavaTimeDMNB
 
         // Check 'Approval'
         com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
-        checkValues(type.TApproval.toTApproval(new com.gs.dmn.runtime.Context().add("Rate", "Standard").add("Status", "Declined")), new Approval().applyContext(input_, context_));
+        checkValues(new type.TApprovalImpl("Standard", "Declined"), new Approval().applyContext(input_, context_));
     }
 
     @org.junit.jupiter.api.Test
@@ -64,7 +64,7 @@ public class _0010MultiOutputUTest01Test extends com.gs.dmn.runtime.JavaTimeDMNB
 
         // Check 'Approval'
         com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
-        checkValues(type.TApproval.toTApproval(new com.gs.dmn.runtime.Context().add("Rate", "Standard").add("Status", "Declined")), new Approval().applyContext(input_, context_));
+        checkValues(new type.TApprovalImpl("Standard", "Declined"), new Approval().applyContext(input_, context_));
     }
 
     private void checkValues(Object expected, Object actual) {

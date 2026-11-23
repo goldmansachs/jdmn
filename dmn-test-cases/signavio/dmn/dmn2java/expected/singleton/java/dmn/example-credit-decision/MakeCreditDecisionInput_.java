@@ -14,7 +14,7 @@ public class MakeCreditDecisionInput_ implements com.gs.dmn.runtime.ExecutableDR
     public MakeCreditDecisionInput_(com.gs.dmn.runtime.Context input_) {
         if (input_ != null) {
             Object applicant = input_.get("http://www.provider.com/dmn/1.1/diagram/9acf44f2b05343d79fc35140c493c1e0.xml#applicant");
-            setApplicant(type.Applicant.toApplicant(null));
+            setApplicant(type.Applicant.toApplicant(applicant));
             Object currentRiskAppetite = input_.get("http://www.provider.com/dmn/1.1/diagram/9acf44f2b05343d79fc35140c493c1e0.xml#currentRiskAppetite");
             setCurrentRiskAppetite((java.lang.Number)currentRiskAppetite);
             Object lendingThreshold = input_.get("http://www.provider.com/dmn/1.1/diagram/9acf44f2b05343d79fc35140c493c1e0.xml#lendingThreshold");

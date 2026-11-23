@@ -45,16 +45,8 @@ public class ${nativeClassName} implements ${transformer.drgElementInputPojoInte
             <#assign nativeMemberType = argument.right.type/>
             <#assign feelMemberType = argument.left.type/>
             <#assign memberKey = "\"${transformer.applyContextKey(argument.left)}\""/>
-            <#assign castToMemberType = "(${nativeMemberType})" />
             Object ${nativeMemberName} = input_.get(${memberKey});
-            <#if transformer.isComplexType(feelMemberType)>
-            ${transformer.setter(nativeMemberName, "${transformer.convertToItemDefinitionType(nativeMemberName, feelMemberType)}")};
-            <#elseif transformer.isListOfComplexType(feelMemberType)>
-            <#assign listSource = "((java.util.List)${nativeMemberName})" />
-            ${transformer.setter(nativeMemberName, "${castToMemberType}${transformer.convertToListOfItemDefinitionType(listSource, feelMemberType.elementType)}")};
-            <#else>
-            ${transformer.setter(nativeMemberName, "${castToMemberType}${nativeMemberName}")};
-            </#if>
+            ${transformer.setter(nativeMemberName, "${transformer.convertExpression(nativeMemberName, feelMemberType, nativeMemberType)}")};
         </#list>
         }
     }

@@ -15,7 +15,7 @@ public class DecisionInput_ implements com.gs.dmn.runtime.ExecutableDRGElementIn
             Object employed = input_.get("http://www.provider.com/dmn/1.1/diagram/2798baf8f6de4bd3b984e599fa9ff016.xml#employed");
             setEmployed((Boolean)employed);
             Object person = input_.get("http://www.provider.com/dmn/1.1/diagram/2798baf8f6de4bd3b984e599fa9ff016.xml#person");
-            setPerson(type.Person.toPerson(null));
+            setPerson(type.Person.toPerson(person));
         }
     }
 

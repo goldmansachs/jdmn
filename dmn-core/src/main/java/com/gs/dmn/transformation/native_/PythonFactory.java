@@ -341,7 +341,7 @@ public class PythonFactory extends JavaFactory implements NativeFactory {
     // Conversions
     //
     @Override
-    public String convertListToElement(String expression, Type type) {
+    protected String convertListToElement(String expression, Type type) {
         return asElement(expression);
     }
 
@@ -356,11 +356,6 @@ public class PythonFactory extends JavaFactory implements NativeFactory {
     public String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType) {
         String elementConversion = convertToItemDefinitionType("x", elementType);
         return String.format("list(map(lambda x: %s, %s))", elementConversion, nativeExpression);
-    }
-
-    @Override
-    protected String itemDefinitionConversionLambda(String qNativeType, String convertFunction) {
-        return String.format("lambda e: %s.%s(e)", qNativeType, convertFunction);
     }
 
     @Override

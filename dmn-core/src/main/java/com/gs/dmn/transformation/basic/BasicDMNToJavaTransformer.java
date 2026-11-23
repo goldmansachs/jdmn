@@ -26,6 +26,8 @@ import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.SemanticError;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.semantics.type.*;
+import com.gs.dmn.feel.analysis.syntax.ConversionKind;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.feel.analysis.syntax.ast.library.LibraryRepository;
@@ -650,7 +652,10 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     @Override
     public String drgElementConvertedArgumentList(DRGElementReference<? extends TDRGElement> reference) {
         List<FEELParameter> parameters = drgElementTypeSignature(reference);
-        String arguments = parameters.stream().map(p -> String.format("%s", convertDecisionArgument(nativeVariableName(p), p.getType()))).collect(Collectors.joining(", "));
+        String arguments = parameters.stream().map(p -> {
+            String paramName = nativeVariableName(p);
+            return String.format("%s", convertExpression(paramName, p.getType()));
+        }).collect(Collectors.joining(", "));
         return augmentArgumentList(arguments);
     }
 
@@ -1093,27 +1098,33 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     //
     // Decision related functions
     //
-    protected String convertDecisionArgument(String paramName, Type type) {
-        if (type instanceof ItemDefinitionType) {
-            return this.nativeFactory.convertToItemDefinitionType(paramName, (ItemDefinitionType) type);
+    @Override
+    public String convertExpression(String nativeExpression, Type expectedType) {
+        if (isComplexType(expectedType)) {
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_ITEM_DEFINITION, expectedType));
+        } else if (isListOfComplexType(expectedType)) {
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
         } else {
-            return paramName;
+            return nativeExpression;
+        }
+    }
+
+    @Override
+    public String convertExpression(String nativeExpression, Type expectedType, String expectedNativeType) {
+        if (isComplexType(expectedType)) {
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_ITEM_DEFINITION, expectedType));
+        } else if (isListOfComplexType(expectedType)) {
+            nativeExpression = "((java.util.List)%s)".formatted(nativeExpression);
+            String convertExpression = this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
+            return "(%s)%s".formatted(expectedNativeType, convertExpression);
+        } else {
+            return "(%s)%s".formatted(expectedNativeType, nativeExpression);
         }
     }
 
     @Override
     public String convertMethodName(TItemDefinition itemDefinition) {
         return this.nativeFactory.convertMethodName(itemDefinition);
-    }
-
-    @Override
-    public String convertToItemDefinitionType(String nativeExpression, com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType type) {
-        return this.nativeFactory.convertToItemDefinitionType(nativeExpression, type);
-    }
-
-    @Override
-    public String convertToListOfItemDefinitionType(String nativeExpression, com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType elementType) {
-        return this.nativeFactory.convertToListOfItemDefinitionType(nativeExpression, elementType);
     }
 
     @Override
