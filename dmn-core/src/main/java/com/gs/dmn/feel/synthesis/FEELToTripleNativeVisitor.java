@@ -376,7 +376,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
 
         // Convert source to list
         if (!(sourceType instanceof ListType)) {
-            source = this.triples.asList(sourceType, Collections.singletonList(source));
+            source = this.triples.makeAsList(sourceType, Collections.singletonList(source));
         }
 
         // Filter
@@ -633,7 +633,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     protected Triple checkBindingArgument(Object param, Conversion<Type> conversion, ModelCoordinates coordinates) {
         // TODO check constraints
         if (param instanceof Triple) {
-            return this.triples.makeConvertArgument((Triple) param, conversion);
+            return this.triples.makeConvertExpression((Triple) param, conversion);
         } else {
             SemanticError error = ErrorFactory.makeExpressionError(coordinates, String.format("Expected operand, found '%s'", param));
             handleError(error);
@@ -676,7 +676,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         List<Expression<Type>> expressionList = element.getExpressionList();
         List<Triple> elements = expressionList.stream().map(e -> (Triple) e.accept(this, context)).collect(Collectors.toList());
         Type elementType = ((ListType) element.getType()).getElementType();
-        return this.triples.asList(elementType, elements);
+        return this.triples.makeAsList(elementType, elements);
     }
 
     @Override

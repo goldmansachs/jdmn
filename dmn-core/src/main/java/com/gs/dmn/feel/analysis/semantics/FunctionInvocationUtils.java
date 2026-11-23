@@ -267,18 +267,19 @@ public class FunctionInvocationUtils {
 
     private static List<DeclarationMatch> findFunctionMatches(FunctionInvocation<Type> element, DMNContext context, String name, ArgumentTypes<Type> argumentTypes) {
         List<Declaration> declarations = context.lookupFunctionDeclaration(name);
-        // Phase 1: Look for candidates without conversions
+        // Phase 1: Look for candidates without implicit conversions
         List<DeclarationMatch> matches = new ArrayList<>();
         for (Declaration declaration : declarations) {
             FunctionType functionType = (FunctionType) declaration.getType();
-            if (functionType.match(argumentTypes)) {
-                // Exact match. no conversion required
-                DeclarationMatch declarationMatch = makeDeclarationMatch(element, declaration);
+            Pair<Boolean, ArgumentConversions<Type>> match = functionType.match(argumentTypes);
+            if (match.getLeft()) {
+                // Exact match. no implicit conversions required
+                DeclarationMatch declarationMatch = makeDeclarationMatch(element, declaration, match.getRight());
                 matches.add(declarationMatch);
                 return matches;
             }
         }
-        // Phase 2: Check for candidates after applying implicit conversions when types do not conform
+        // Phase 2: Check for candidates after applying conversions when types do not conform
         for (Declaration declaration : declarations) {
             FunctionType functionType = (FunctionType) declaration.getType();
             List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> candidates = functionType.matchCandidates(argumentTypes);
@@ -299,16 +300,13 @@ public class FunctionInvocationUtils {
         return matches;
     }
 
-    private static DeclarationMatch makeDeclarationMatch(FunctionInvocation<Type> element, Declaration functionDeclaration) {
-        FunctionType functionType = (FunctionType) functionDeclaration.getType();
+    private static DeclarationMatch makeDeclarationMatch(FunctionInvocation<Type> element, Declaration functionDeclaration, ArgumentConversions<Type> argumentConversions) {
         Arguments<Type> arguments = element.getArguments();
         ArgumentTypes<Type> newArgumentTypes = arguments.getSignature();
         if (arguments instanceof NamedArguments) {
-            NamedArgumentConversions<Type> parameterConversions = new NamedArgumentConversions<>(functionType.getParameters());
-            return makeDeclarationMatch(functionDeclaration, newArgumentTypes, parameterConversions);
+            return makeDeclarationMatch(functionDeclaration, newArgumentTypes, argumentConversions);
         } else {
-            PositionalArgumentConversions<Type> parameterConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
-            return makeDeclarationMatch(functionDeclaration, newArgumentTypes, parameterConversions);
+            return makeDeclarationMatch(functionDeclaration, newArgumentTypes, argumentConversions);
         }
     }
 

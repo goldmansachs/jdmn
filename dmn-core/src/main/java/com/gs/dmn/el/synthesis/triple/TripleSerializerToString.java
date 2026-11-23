@@ -192,25 +192,19 @@ public class TripleSerializerToString implements Visitor<Triples, String> {
     }
 
     @Override
-    public String visit(ConversionFunction triple, Triples context) {
-        return this.nativeFactory.conversionFunction(triple.getConversion(), triple.getToNativeType());
-    }
-
-    @Override
-    public String visit(ConvertArgument convertArgument, Triples context) {
-        Triple param = convertArgument.getParam();
-        String paramText;
-        if (param == null) {
-            paramText = this.nativeFactory.nullLiteral();
+    public String visit(ConvertExpression convertExpression, Triples context) {
+        // Translate argument to native code
+        Triple expression = convertExpression.getExpression();
+        String nativeExpression;
+        if (expression == null) {
+            nativeExpression = this.nativeFactory.nullLiteral();
         } else {
-            paramText = param.accept(this, context);
+            nativeExpression = expression.accept(this, context);
         }
-        Conversion<Type> conversion = convertArgument.getConversion();
-        String conversionFunction = this.nativeFactory.conversionFunction(conversion, this.dmnTransformer.toNativeType(conversion.getTargetType()));
-        if (conversionFunction != null) {
-            paramText = this.nativeFactory.makeBuiltinFunctionInvocation(conversionFunction, paramText);
-        }
-        return paramText;
+        // Apply conversion if needed
+        Conversion<Type> conversion = convertExpression.getConversion();
+        nativeExpression = this.nativeFactory.convertExpression(nativeExpression, conversion);
+        return nativeExpression;
     }
 
     //

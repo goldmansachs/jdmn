@@ -34,6 +34,10 @@ public class ItemDefinitionType extends NamedType implements CompositeDataType, 
         return this.modelName;
     }
 
+    public String getQName() {
+        return this.modelName + "." + this.name;
+    }
+
     public ContextType toContextType() {
         ContextType contextType = new ContextType();
         members.forEach((key, value) -> contextType.addMember(key, aliases.get(key), value));

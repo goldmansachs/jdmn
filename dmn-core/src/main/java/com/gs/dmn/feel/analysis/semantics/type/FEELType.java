@@ -95,8 +95,11 @@ public interface FEELType extends Type {
 
     private static ConversionKind compositeConversionKind(Type actualElementType, Type expectedElementType, ConversionKind applicableConversion) {
         if (Type.conformsTo(actualElementType, expectedElementType)) {
-            // Not equivalent types, convert
+            // Not the same types, convert
             if (expectedElementType instanceof ItemDefinitionType) {
+                if (actualElementType instanceof ItemDefinitionType && ((ItemDefinitionType) expectedElementType).getQName().equals(((ItemDefinitionType) actualElementType).getQName())) {
+                    return NONE;
+                }
                 return applicableConversion;
             }
             return NONE;

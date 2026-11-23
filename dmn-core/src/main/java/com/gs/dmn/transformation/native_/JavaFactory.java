@@ -21,12 +21,12 @@ import com.gs.dmn.el.analysis.semantics.type.FunctionType;
 import com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType;
 import com.gs.dmn.el.analysis.semantics.type.ListType;
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.el.analysis.syntax.ast.expression.function.Conversion;
 import com.gs.dmn.feel.analysis.semantics.type.BooleanType;
 import com.gs.dmn.feel.analysis.semantics.type.ContextType;
 import com.gs.dmn.feel.analysis.semantics.type.FEELType;
 import com.gs.dmn.feel.analysis.semantics.type.StringType;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral;
 import com.gs.dmn.feel.lib.StringEscapeUtil;
@@ -415,7 +415,7 @@ public class JavaFactory implements NativeFactory {
     // Conversions
     //
     @Override
-    public String convertExpression(String nativeExpression, Conversion<Type, ConversionKind> conversion) {
+    public String convertExpression(String nativeExpression, Conversion<Type> conversion) {
         ConversionKind kind = conversion.getKind();
         Type expectedType = conversion.getTargetType();
 
@@ -540,49 +540,6 @@ public class JavaFactory implements NativeFactory {
         } else {
             throw new DMNRuntimeException(String.format("Conversion not supported for '%s' yet", type.getClass().getSimpleName()));
         }
-    }
-
-    @Override
-    public String conversionFunction(Conversion<Type, ConversionKind> conversion, String nativeType) {
-        if (conversion.getKind() == ConversionKind.NONE) {
-            return null;
-        } else if (conversion.getKind() == ConversionKind.ELEMENT_TO_SINGLETON_LIST) {
-            return elementToListConversionFunction();
-        } else if (conversion.getKind() == ConversionKind.SINGLETON_LIST_TO_ELEMENT) {
-            return listToElementConversionFunction(nativeType);
-        } else if (conversion.getKind() == ConversionKind.DATE_TO_UTC_MIDNIGHT) {
-            return dateToUTCMidnight(nativeType);
-        } else {
-            return toNullFunction(nativeType);
-        }
-    }
-
-    protected String elementToListConversionFunction() {
-        return "asList";
-    }
-
-    protected String listToElementConversionFunction(String nativeType) {
-        return "asElement";
-    }
-
-    protected String dateToUTCMidnight(String nativeType) {
-        return "toDateTime";
-    }
-
-    protected String toNullFunction(String nativeType) {
-        return "toNull";
-    }
-
-    protected String itemDefinitionConversionLambda(String qNativeType, String convertFunction) {
-        return String.format("%s::%s", qNativeType, convertFunction);
-    }
-
-    protected String getConversionMethod(String conversionMethod, boolean staticContext) {
-        if (staticContext) {
-            String feelLibSingleton = this.transformer.getDialect().createFEELLib().getClass().getName();
-            conversionMethod = String.format("%s.INSTANCE.%s", feelLibSingleton, conversionMethod);
-        }
-        return conversionMethod;
     }
 
     protected String cast(String type, String value) {

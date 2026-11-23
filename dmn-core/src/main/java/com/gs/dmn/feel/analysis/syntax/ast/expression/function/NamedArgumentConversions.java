@@ -29,6 +29,10 @@ public class NamedArgumentConversions<T> extends ArgumentConversions<T> {
 
     private final Map<String, Conversion<T>> conversions;
 
+    public NamedArgumentConversions() {
+        this(new ArrayList<>());
+    }
+
     public NamedArgumentConversions(List<FormalParameter<T>> parameters) {
         this.conversions = new LinkedHashMap<>();
         for (FormalParameter<T> parameter: parameters) {

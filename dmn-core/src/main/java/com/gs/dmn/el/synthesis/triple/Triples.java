@@ -188,18 +188,13 @@ public class Triples {
     //
     // Conversion
     //
-    public Triple asList(Type sourceType, List<Triple> source) {
+    public Triple makeAsList(Type sourceType, List<Triple> source) {
         Triple triple = new AsList(sourceType, source);
         return addTriple(triple);
     }
 
-    public Triple conversionFunction(Conversion<Type> conversion, String toNativeType) {
-        Triple triple = new ConversionFunction(conversion, toNativeType);
-        return addTriple(triple);
-    }
-
-    public Triple makeConvertArgument(Triple param, Conversion<Type> conversion) {
-        Triple triple = new ConvertArgument(param, conversion);
+    public Triple makeConvertExpression(Triple param, Conversion<Type> conversion) {
+        Triple triple = new ConvertExpression(param, conversion);
         return addTriple(triple);
     }
 

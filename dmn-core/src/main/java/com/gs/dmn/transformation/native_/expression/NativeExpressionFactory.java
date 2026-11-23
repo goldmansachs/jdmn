@@ -17,8 +17,7 @@ import com.gs.dmn.ast.TDecision;
 import com.gs.dmn.ast.TItemDefinition;
 import com.gs.dmn.el.analysis.semantics.type.FunctionType;
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.el.analysis.syntax.ast.expression.function.Conversion;
-import com.gs.dmn.feel.analysis.syntax.ConversionKind;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral;
 import com.gs.dmn.runtime.Pair;
 
@@ -152,7 +151,7 @@ public interface NativeExpressionFactory {
     //
     // Conversions
     //
-    String convertExpression(String nativeExpression, Conversion<Type, ConversionKind> conversion);
+    String convertExpression(String nativeExpression, Conversion<Type> conversion);
 
     String asList(Type elementType, String exp);
 
@@ -161,6 +160,4 @@ public interface NativeExpressionFactory {
     boolean isSerializable(Type type);
 
     String convertArgumentFromString(String paramName, Type type);
-
-    String conversionFunction(Conversion<Type, ConversionKind> conversion, String nativeType);
 }

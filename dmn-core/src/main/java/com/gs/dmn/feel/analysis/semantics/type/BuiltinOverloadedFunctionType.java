@@ -84,7 +84,7 @@ public class BuiltinOverloadedFunctionType extends FunctionType {
     }
 
     @Override
-    public boolean match(ArgumentTypes<Type> argumentTypes) {
+    public Pair<Boolean, ArgumentConversions<Type>> match(ArgumentTypes<Type> argumentTypes) {
         throw new SemanticErrorException("Not supported yet");
     }
 

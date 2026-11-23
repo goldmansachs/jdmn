@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/"
+             namespace="decision-services-03-a" id="_DA62E295-5F16-4369-9879-9532348B3DD2"
+             name="decision-services-03-A">
+  <itemDefinition id="_8EB8D8D4-0253-46B0-A78F-963164487C21" name="PersonList" isCollection="true" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <typeRef>Person</typeRef>
+  </itemDefinition>
+  <itemDefinition id="_AEF208C3-357B-4EC1-B6B4-E3C44E0AE1A6" name="Person" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <itemComponent id="_F4004E6A-7A73-4F57-BEC3-881C980AF2EC" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_3782BC28-9CA0-4A69-BABC-27D0B66F336D" name="age" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <decision name="Decision Person" id="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
+    <variable name="Decision Person" id="_73C560C9-E490-4AC7-A529-B70DEC28DA0F" typeRef="Person" />
+    <informationRequirement id="_D0CF74DB-FAD4-48A9-9F4A-BF0FDEAAD442">
+      <requiredInput href="#_15822332-339A-43BF-BA68-0E3E7E316CC3" />
+    </informationRequirement>
+    <literalExpression id="_A268AEBD-F3C9-49B0-B98D-CFDF5E4CCAD7" typeRef="Person" label="Decision Person">
+      <text>Person</text>
+    </literalExpression>
+  </decision>
+  <decision name="Decision Loop" id="_8CED7C70-9D7E-42BC-80CE-65DB06B307DB">
+    <variable name="Decision Loop" id="_982A32F1-CB7A-4015-8F4F-40125BB96429" typeRef="PersonList" />
+    <informationRequirement id="_4F5F6847-2364-4BC0-ABCD-F817A5E19AAD">
+      <requiredInput href="#_2EBB09CC-7C59-493D-A805-C5F6E095E5B4" />
+    </informationRequirement>
+    <knowledgeRequirement id="_74842AEF-6B85-46BA-8CEA-32E528A0EA94">
+      <requiredKnowledge href="#_DDB3070D-F270-44C6-9E95-A69951364F21" />
+    </knowledgeRequirement>
+    <literalExpression id="_F95A6F6F-7C21-453F-B436-10AD554A0DE3" typeRef="PersonList" label="Loop">
+      <text>for p in &apos;Person List&apos; return &apos;Decision DS&apos;(p) </text>
+    </literalExpression>
+  </decision>
+  <inputData name="Person List" id="_2EBB09CC-7C59-493D-A805-C5F6E095E5B4">
+    <variable name="Person List" id="_175CB0AC-E7FC-4FB6-ADBD-6175D2673205" typeRef="PersonList" />
+  </inputData>
+  <inputData name="Person" id="_15822332-339A-43BF-BA68-0E3E7E316CC3">
+    <variable name="Person" id="_38E1DB23-0D08-4BCF-AF40-C04208CB6BF1" typeRef="Person" />
+  </inputData>
+  <decisionService name="Decision DS" id="_DDB3070D-F270-44C6-9E95-A69951364F21">
+    <variable name="Decision DS" id="_3B5EBD6D-0535-4FF4-B1AF-177A58B83832" />
+    <outputDecision href="#_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1" />
+    <inputData href="#_15822332-339A-43BF-BA68-0E3E7E316CC3" />
+  </decisionService>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_62DDCB96-9657-4CB3-BE1E-483FD179CFD7" name="Default DRD" useAlternativeInputDataShape="false">
+      <dmndi:DMNShape id="_CECD77DB-EEBE-4759-B679-C43AE4E0CD3E" dmnElementRef="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="160" y="160" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_718F1507-3C76-4537-8654-A8F7493F3638" dmnElementRef="_DDB3070D-F270-44C6-9E95-A69951364F21" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="80" y="100" width="320" height="320" />
+        <dmndi:DMNDecisionServiceDividerLine id="_86E5C2C4-F920-4F94-81DD-15913AFFB4EC">
+          <di:waypoint x="80" y="260" />
+          <di:waypoint x="400" y="260" />
+        </dmndi:DMNDecisionServiceDividerLine>
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_0E9BDD6B-6285-4AF1-ABC6-0B36E35B778D" dmnElementRef="_8CED7C70-9D7E-42BC-80CE-65DB06B307DB" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="540" y="-40" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_302B0B59-BC44-414A-9160-ADBB31D494A4" dmnElementRef="_2EBB09CC-7C59-493D-A805-C5F6E095E5B4" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="540" y="180" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_E681C20D-7882-4281-BABD-72210BC7F990" dmnElementRef="_15822332-339A-43BF-BA68-0E3E7E316CC3" isCollapsed="false" isListedInputData="false">
+        <dc:Bounds x="160" y="460" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="_74A6644F-0D33-4708-8011-59604786F673" dmnElementRef="_74842AEF-6B85-46BA-8CEA-32E528A0EA94" sourceElement="_718F1507-3C76-4537-8654-A8F7493F3638" targetElement="_0E9BDD6B-6285-4AF1-ABC6-0B36E35B778D">
+        <di:waypoint x="240" y="260" />
+        <di:waypoint x="620" y="40" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_9C5C6A41-F7AC-4BD8-AA81-E29F687C84EF" dmnElementRef="_4F5F6847-2364-4BC0-ABCD-F817A5E19AAD" sourceElement="_302B0B59-BC44-414A-9160-ADBB31D494A4" targetElement="_0E9BDD6B-6285-4AF1-ABC6-0B36E35B778D">
+        <di:waypoint x="620" y="220" />
+        <di:waypoint x="620" y="-40" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_4D9CDDB4-1402-4DFC-8B95-351273C6811B" dmnElementRef="_D0CF74DB-FAD4-48A9-9F4A-BF0FDEAAD442" sourceElement="_E681C20D-7882-4281-BABD-72210BC7F990" targetElement="_CECD77DB-EEBE-4759-B679-C43AE4E0CD3E">
+        <di:waypoint x="240" y="500" />
+        <di:waypoint x="240" y="200" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

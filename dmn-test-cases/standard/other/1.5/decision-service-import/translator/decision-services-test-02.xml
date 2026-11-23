@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<testCases xmlns="http://www.omg.org/spec/DMN/20160719/testcase"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation=""
+           xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <modelName>decision-services-02-A</modelName>
+
+    <testCase id="001">
+        <inputNode name="Name List">
+            <list>
+                <item>
+                    <value xsi:type="xsd:string">John</value>
+                </item>
+                <item>
+                    <value xsi:type="xsd:string">Jane</value>
+                </item>
+            </list>
+        </inputNode>
+        <inputNode name="Age List">
+            <list>
+                <item>
+                    <value xsi:type="xsd:decimal">25</value>
+                </item>
+                <item>
+                    <value xsi:type="xsd:decimal">30</value>
+                </item>
+            </list>
+        </inputNode>
+        <resultNode name="Context Loop" type="decision">
+            <expected>
+                <list>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">John</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">25</value>
+                        </component>
+                    </item>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">John</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">30</value>
+                        </component>
+                    </item>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">Jane</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">25</value>
+                        </component>
+                    </item>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">Jane</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">30</value>
+                        </component>
+                    </item>
+                </list>
+            </expected>
+        </resultNode>
+        <resultNode name="Decision Loop" type="decision">
+            <expected>
+                <list>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">John</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">25</value>
+                        </component>
+                    </item>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">John</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">30</value>
+                        </component>
+                    </item>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">Jane</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">25</value>
+                        </component>
+                    </item>
+                    <item>
+                        <component name="name">
+                            <value xsi:type="xsd:string">Jane</value>
+                        </component>
+                        <component name="age">
+                            <value xsi:type="xsd:decimal">30</value>
+                        </component>
+                    </item>
+                </list>
+            </expected>
+        </resultNode>
+    </testCase>
+</testCases>

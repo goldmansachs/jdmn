@@ -66,10 +66,10 @@ public class FEELFunctionType extends FunctionType {
     }
 
     @Override
-    public boolean match(ArgumentTypes<Type> argumentTypes) {
+    public Pair<Boolean, ArgumentConversions<Type>> match(ArgumentTypes<Type> argumentTypes) {
         List<FormalParameter<Type>> parameters = getParameters();
         if (parameters.size() != argumentTypes.size()) {
-            return false;
+            return new Pair<>(false, null);
         }
         return compatible(argumentTypes, parameters);
     }

@@ -774,15 +774,8 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     private void visitSortParameters(FunctionInvocation<Type> element, DMNContext context, Arguments<Type> arguments) {
         boolean success = false;
         if (arguments.getSignature().size() == 2) {
-            Expression<Type> listExpression;
-            Expression<Type> lambdaExpression;
-            if (arguments instanceof PositionalArguments) {
-                listExpression = ((PositionalArguments<Type>) arguments).getArguments().get(0);
-                lambdaExpression = ((PositionalArguments<Type>) arguments).getArguments().get(1);
-            } else {
-                listExpression = ((NamedArguments<Type>) arguments).getArguments().get("list");
-                lambdaExpression = ((NamedArguments<Type>) arguments).getArguments().get("function");
-            }
+            Expression<Type> listExpression = arguments.getArgument(0, "list");
+            Expression<Type> lambdaExpression = arguments.getArgument(1, "function");
             listExpression.accept(this, context);
             Type listType = listExpression.getType();
             if (listType instanceof ListType) {
@@ -812,32 +805,28 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     private void visitListReplaceParameters(FunctionInvocation<Type> element, DMNContext context, Arguments<Type> arguments) {
         ArgumentTypes<Type> signature = arguments.getSignature();
         if (signature.size() == 3) {
-            Expression<Type> listExpression;
-            Expression<Type> secondParameter;
-            boolean hasPosition = false;
-            Expression<Type> newItemExpression;
+            Expression<Type> listExpression = arguments.getArgument(0, "list");
+            Expression<Type> secondArgument;
+            boolean hasMatch = false;
             if (arguments instanceof PositionalArguments) {
-                listExpression = ((PositionalArguments<Type>) arguments).getArguments().get(0);
-                secondParameter = ((PositionalArguments<Type>) arguments).getArguments().get(1);
-                newItemExpression = ((PositionalArguments<Type>) arguments).getArguments().get(2);
+                secondArgument = arguments.getArgument(1, "position");
             } else {
-                listExpression = ((NamedArguments<Type>) arguments).getArguments().get("list");
-                secondParameter = ((NamedArguments<Type>) arguments).getArguments().get("position");
-                if (secondParameter == null) {
-                    hasPosition = true;
-                    secondParameter = ((NamedArguments<Type>) arguments).getArguments().get("match");
+                secondArgument = arguments.getArgument(1, "position");
+                if (secondArgument == null) {
+                    hasMatch = true;
+                    secondArgument = arguments.getArgument(1, "match");
                 }
-                newItemExpression = ((NamedArguments<Type>) arguments).getArguments().get("newItem");
             }
+            Expression<Type> newItemExpression = arguments.getArgument(2, "newItem");
             listExpression.accept(this, context);
             Type listType = listExpression.getType();
             if (listType instanceof ListType) {
                 Type elementType = ((ListType) listType).getElementType();
-                if (secondParameter instanceof FunctionDefinition) {
-                    List<FormalParameter<Type>> formalParameters = ((FunctionDefinition<Type>) secondParameter).getFormalParameters();
+                if (secondArgument instanceof FunctionDefinition) {
+                    List<FormalParameter<Type>> formalParameters = ((FunctionDefinition<Type>) secondArgument).getFormalParameters();
                     formalParameters.forEach(p -> p.setType(elementType));
-                } else if (secondParameter instanceof Name) {
-                    Declaration declaration = context.lookupVariableDeclaration(((Name<Type>) secondParameter).getName());
+                } else if (secondArgument instanceof Name) {
+                    Declaration declaration = context.lookupVariableDeclaration(((Name<Type>) secondArgument).getName());
                     Type type = declaration.getType();
                     if (type instanceof FunctionType && !(type instanceof BuiltinFunctionType)) {
                         List<FormalParameter<Type>> formalParameters = ((FunctionType) type).getParameters();
@@ -845,29 +834,29 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
                     }
                 }
             }
-            secondParameter.accept(this, context);
+            secondArgument.accept(this, context);
             // Check type for named parameters invocation
-            Type secondParameterType = secondParameter.getType();
-            if (hasPosition && secondParameterType == NUMBER) {
-                SemanticError error = makeELExpressionError(context, element, String.format("Parameter 'position' must be a number, found '%s'", secondParameterType));
+            Type secondParameterType = secondArgument.getType();
+            if (hasMatch && secondParameterType == NUMBER) {
+                SemanticError error = makeELExpressionError(context, element, String.format("Argument 'match' must be a function, found '%s'", secondParameterType));
                 handleError(error);
             }
             // Check cardinality and return type of 'match' parameter
             if (secondParameterType instanceof FunctionType) {
                 List<FormalParameter<Type>> matchSignature = ((FunctionType) secondParameterType).getParameters();
                 if (matchSignature.size() != 2) {
-                    SemanticError error = makeELExpressionError(context, element, String.format("'match' parameter should have 2 parameters, found '%s'", matchSignature.size()));
+                    SemanticError error = makeELExpressionError(context, element, String.format("Argument 'match' should have 2 parameters, found '%s'", matchSignature.size()));
                     handleError(error);
                 }
                 Type returnType = ((FunctionType) secondParameterType).getReturnType();
                 if (returnType != BOOLEAN) {
-                    SemanticError error = makeELExpressionError(context, element, String.format("'match' parameter should return boolean, found '%s'", returnType));
+                    SemanticError error = makeELExpressionError(context, element, String.format("Argument 'match' should return boolean, found '%s'", returnType));
                     handleError(error);
                 }
             }
             newItemExpression.accept(this, context);
         } else {
-            SemanticError error = makeELExpressionError(context, element, String.format("Expecting 3 parameters found '%s'", signature.size()));
+            SemanticError error = makeELExpressionError(context, element, String.format("Expecting 3 arguments found '%s'", signature.size()));
             handleError(error);
         }
     }
@@ -898,7 +887,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     private void bindNameToTypes(List<FormalParameter<Type>> parameters, Arguments<Type> arguments) {
-        if (arguments instanceof NamedArguments) {
+        if (arguments instanceof NamedArguments<Type>) {
             for (FormalParameter<Type> p : parameters) {
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
@@ -906,7 +895,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
                     p.setType(newType);
                 }
             }
-        } else if (arguments instanceof PositionalArguments) {
+        } else if (arguments instanceof PositionalArguments<Type>) {
             for (int i = 0; i < parameters.size(); i++) {
                 FormalParameter<Type> p = parameters.get(i);
                 Type type = p.getType();

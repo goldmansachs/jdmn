@@ -15,21 +15,21 @@ package com.gs.dmn.el.synthesis.triple;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
 
-public class ConversionFunction extends ConversionTriple {
+public class ConvertExpression extends ConversionTriple {
+    private final Triple expression;
     private final Conversion<Type> conversion;
-    private final String toNativeType;
 
-    ConversionFunction(com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion<Type> conversion, String toNativeType) {
+    ConvertExpression(Triple expression, Conversion<Type> conversion) {
+        this.expression = expression;
         this.conversion = conversion;
-        this.toNativeType = toNativeType;
+    }
+
+    Triple getExpression() {
+        return expression;
     }
 
     Conversion<Type> getConversion() {
         return conversion;
-    }
-
-    String getToNativeType() {
-        return toNativeType;
     }
 
     @Override
@@ -39,6 +39,6 @@ public class ConversionFunction extends ConversionTriple {
 
     @Override
     public String toString() {
-        return String.format("ConversionFunction(%s, %s)", conversion, toNativeType);
+        return String.format("ConvertExpression(%s, %s)", expression, conversion);
     }
 }

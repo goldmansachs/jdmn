@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/"
+             namespace="decision-services-02-b" id="_DA62E295-5F16-4369-9879-9532348B3DD2"
+             name="decision-services-02-B">
+  <itemDefinition id="_AEF208C3-357B-4EC1-B6B4-E3C44E0AE1A6" name="Person" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <itemComponent id="_F4004E6A-7A73-4F57-BEC3-881C980AF2EC" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_3782BC28-9CA0-4A69-BABC-27D0B66F336D" name="age" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <decision name="Context Person" id="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
+    <variable name="Context Person" id="_73C560C9-E490-4AC7-A529-B70DEC28DA0F" typeRef="Person" />
+    <informationRequirement id="_B1094BCD-5266-4436-9B14-BC55495231EA">
+      <requiredInput href="#_DA3569FC-47FF-451C-94C3-687761B0BF56" />
+    </informationRequirement>
+    <informationRequirement id="_DB3A675E-9063-40C8-9A01-35E37DF43353">
+      <requiredInput href="#_C7A63761-8184-49D1-B1D2-24DAD9BAEE97" />
+    </informationRequirement>
+    <literalExpression id="_A268AEBD-F3C9-49B0-B98D-CFDF5E4CCAD7" typeRef="Person" label="Context Person">
+      <text>{ &quot;name&quot;: Name, &quot;age&quot;: Age }</text>
+    </literalExpression>
+  </decision>
+  <decision name="Decision Person" id="_042AE877-D239-477E-B0CC-0DCAB87A03C9">
+    <variable name="Decision Person" id="_F1E66B86-E723-4D25-BB09-F857A08C889E" typeRef="Person" />
+    <informationRequirement id="_F0D69688-CDE9-4070-BC0D-6A196C48A9B7">
+      <requiredInput href="#_C7A63761-8184-49D1-B1D2-24DAD9BAEE97" />
+    </informationRequirement>
+    <informationRequirement id="_272FB3F0-392E-46CA-9B24-8496CE49E73A">
+      <requiredInput href="#_DA3569FC-47FF-451C-94C3-687761B0BF56" />
+    </informationRequirement>
+    <decisionTable id="_5DA99873-F276-4677-8946-43CDECD56A02" typeRef="Person" hitPolicy="UNIQUE" label="Decision Person">
+      <input id="_CA17545A-7413-4509-AFCF-33FDEF671365">
+        <inputExpression id="_A7CF1542-CE7E-48BF-B9E2-28642C673B9C" typeRef="number">
+          <text>Age</text>
+        </inputExpression>
+      </input>
+      <input id="_9911E5FB-46D4-4DE0-A268-60ACA47BFD1D">
+        <inputExpression id="_18623D37-E8C7-4902-B2C2-D137D41A463A" typeRef="string">
+          <text>Name</text>
+        </inputExpression>
+      </input>
+      <output id="_4BB0ECE4-A593-4187-A299-A3AD45D48364" name="name" typeRef="string" />
+      <output id="_D5B0EDC3-35DC-4B42-BE67-31C53CB93748" name="age" typeRef="number" />
+      <rule id="_D577F4D0-7B81-47DC-9EA0-DED01D64DCE4">
+        <inputEntry id="_6023E536-4A9F-42E6-8B6B-472ECB3DC08D">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="_D5460A19-DDEB-4602-8D43-57EF79C8828D">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="_3BF13868-4059-4421-8F72-CFBEA24635CE">
+          <text>Name</text>
+        </outputEntry>
+        <outputEntry id="_18C62D16-6E99-46E4-A478-BE9C23E26B07">
+          <text>Age</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <inputData name="Name" id="_DA3569FC-47FF-451C-94C3-687761B0BF56">
+    <variable name="Name" id="_26BAB45B-FF25-499E-B0AA-C66395A4064A" typeRef="string" />
+  </inputData>
+  <inputData name="Age" id="_C7A63761-8184-49D1-B1D2-24DAD9BAEE97">
+    <variable name="Age" id="_6E229EAC-68D8-4DCF-ACC9-281E1A3CEFB4" typeRef="number" />
+  </inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_6E472463-B07D-47B2-B37D-5E2EB8DFDDD7" name="Default DRD" useAlternativeInputDataShape="false">
+      <dmndi:DMNShape id="_4B17D16F-8EE4-4534-8FD7-1E3FF426A3B0" dmnElementRef="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
+        <dc:Bounds x="112" y="112" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_A20A65F9-562A-483A-AE9B-CB4E10D836F7" dmnElementRef="_042AE877-D239-477E-B0CC-0DCAB87A03C9">
+        <dc:Bounds x="332" y="112" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_5BA9AE65-FB65-471D-AE52-BC4943DB6B98" dmnElementRef="_DA3569FC-47FF-451C-94C3-687761B0BF56">
+        <dc:Bounds x="112" y="292" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_B86DF69D-E94B-4614-BA25-AA9DA72262B5" dmnElementRef="_C7A63761-8184-49D1-B1D2-24DAD9BAEE97">
+        <dc:Bounds x="332" y="292" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="_936566E1-E139-4D28-9561-C685F2C6D47F" dmnElementRef="_B1094BCD-5266-4436-9B14-BC55495231EA" sourceElement="_5BA9AE65-FB65-471D-AE52-BC4943DB6B98" targetElement="_4B17D16F-8EE4-4534-8FD7-1E3FF426A3B0">
+        <di:waypoint x="192" y="292" />
+        <di:waypoint x="192" y="192" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_1531ECA7-3D34-4BEC-9963-69A36319D8D6" dmnElementRef="_DB3A675E-9063-40C8-9A01-35E37DF43353" sourceElement="_B86DF69D-E94B-4614-BA25-AA9DA72262B5" targetElement="_4B17D16F-8EE4-4534-8FD7-1E3FF426A3B0">
+        <di:waypoint x="412" y="292" />
+        <di:waypoint x="192" y="192" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_E91AE0AC-B3F3-4546-90EE-9D2FAA509BF9" dmnElementRef="_F0D69688-CDE9-4070-BC0D-6A196C48A9B7" sourceElement="_B86DF69D-E94B-4614-BA25-AA9DA72262B5" targetElement="_A20A65F9-562A-483A-AE9B-CB4E10D836F7">
+        <di:waypoint x="412" y="292" />
+        <di:waypoint x="412" y="192" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="_1846BAC9-4C5B-4F62-8F5B-E72BB95B6B64" dmnElementRef="_272FB3F0-392E-46CA-9B24-8496CE49E73A" sourceElement="_5BA9AE65-FB65-471D-AE52-BC4943DB6B98" targetElement="_A20A65F9-562A-483A-AE9B-CB4E10D836F7">
+        <di:waypoint x="192" y="292" />
+        <di:waypoint x="412" y="192" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

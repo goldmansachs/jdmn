@@ -74,9 +74,7 @@ public interface Visitor<C, R> {
     //
     R visit(AsList triple, C context);
 
-    R visit(ConversionFunction triple, C context);
-
-    R visit(ConvertArgument convertArgument, C context);
+    R visit(ConvertExpression convertExpression, C context);
 
     //
     // Expressions
