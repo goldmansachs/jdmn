@@ -49,8 +49,9 @@ public class DMNModelRepository {
     // Derived properties to optimise search
     protected final List<TDefinitions> allDefinitions = new ArrayList<>();
     protected final Map<String, TDefinitions> namespaceToDefinitions = new LinkedHashMap<>();
-    // Cache for DRGElements and top ItemDefinitions
+    // Cache for DRGElements and top ItemDefinitions initialized by the constructor
     protected final Map<TNamedElement, TDefinitions> elementToDefinitions = new LinkedHashMap<>();
+    // Caches for DRG elements initialized on demand
     protected List<TInvocable> invocables;
     protected Map<String, TDRGElement> drgElementByName = new LinkedHashMap<>();
     protected Map<String, TInvocable> invocablesByName = new LinkedHashMap<>();
@@ -464,7 +465,7 @@ public class DMNModelRepository {
     }
 
     private String dsChildQName(ImportPath relativeImportPath, TDRGElement element) {
-        String label = "";
+        String label;
         if (ImportPath.isEmpty(relativeImportPath)) {
             label = element.getName();
         } else {

@@ -191,9 +191,22 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
             // Remove from model
             TDefinitions definitions = getModel(elementToRemove);
             definitions.getDrgElement().remove(elementToRemove);
-            // Update cache
+            // Update cache initialized by the constructor
             this.elementToDefinitions.remove(elementToRemove);
+            // Clear the others
+            clearCaches();
         }
+    }
+
+    protected void clearCaches() {
+        this.invocables = null;
+        this.drgElementByName.clear();
+        this.invocablesByName.clear();
+        this.drgElementByRef.clear();
+        this.decisionsByModel.clear();
+        this.inputDatasByModel.clear();
+        this.bkmsByModel.clear();
+        this.dssByModel.clear();
     }
 
     public TDRGElement findDRGElementById(String id) {
@@ -238,13 +251,13 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
         if (result == null) {
             for (TDefinitions definitions : getAllDefinitions()) {
                 List<TDRGElement> drgElements = findDRGElements(definitions);
-                List<TDRGElement> elements = drgElements.stream().filter(element -> sameLabel(element, label)).collect(Collectors.toList());
-                if (elements.size() == 0) {
+                List<TDRGElement> elements = drgElements.stream().filter(element -> sameLabel(element, label)).toList();
+                if (elements.isEmpty()) {
                     result = null;
                 } else if (elements.size() == 1) {
                     result = elements.get(0);
                 } else {
-                    List<TDRGElement> sameShapeIdElements = elements.stream().filter(e -> sameShapeId(e, shapeId)).collect(Collectors.toList());
+                    List<TDRGElement> sameShapeIdElements = elements.stream().filter(e -> sameShapeId(e, shapeId)).toList();
                     QName diagramQName = getDiagramIdQName();
                     String newDiagramID = elements.stream().filter(e -> sameShapeId(e, shapeId)).map(e -> e.getOtherAttributes().get(diagramQName)).collect(Collectors.joining(", "));
                     if (sameShapeIdElements.size() == 1) {

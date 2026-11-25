@@ -29,8 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public abstract class AbstractMergeInputDataTransformerTest extends AbstractSignavioDMNTransformerTest {
     protected final AbstractMergeInputDataTransformer transformer = getTransformer();
@@ -67,8 +66,14 @@ public abstract class AbstractMergeInputDataTransformerTest extends AbstractSign
         }
         Pair<DMNModelRepository, List<TestLab>> transformedPair = this.transformer.transform(repository, testLabList);
 
+        // Check caches
+        DMNModelRepository resultRepository = transformedPair.getLeft();
+        TDefinitions rootDefinitions = getDefinitions(resultRepository);
+        for (TInputData inputData : resultRepository.findInputDatas(rootDefinitions)) {
+            assertNotNull(resultRepository.getModel(inputData), "Missing model for inputData '" + inputData.getName() + "'");
+        }
+
         // Check output
-        TDefinitions rootDefinitions = getDefinitions(transformedPair.getLeft());
         check(dmnFileName, testLabFileName, rootDefinitions, transformedPair.getRight());
     }
 
