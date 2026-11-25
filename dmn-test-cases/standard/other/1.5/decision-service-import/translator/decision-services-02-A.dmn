@@ -3,13 +3,13 @@
              xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
              xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
              xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             xmlns:feel="https://www.omg.org/spec/DMN/20230324/FEEL/"
+             xmlns:kie="https://kie.org/dmn/extensions/1.0"
              expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/"
              namespace="decision-services-02-a" id="_DA62E295-5F16-4369-9879-9532348B3DD2"
-             name="decision-services-02-A">
-
+             name="decision-services-02-A" xmlns:included0="decision-services-02-b">
   <import namespace="decision-services-02-b"
-          name=""
-          importType="https://www.omg.org/spec/DMN/20230324/MODEL/"
+          name="" importType="https://www.omg.org/spec/DMN/20230324/MODEL/"
           id="_ADCDFB41-C617-44F7-BE00-D92F9717F76B" />
   <itemDefinition id="_8EB8D8D4-0253-46B0-A78F-963164487C21" name="PersonList" isCollection="true" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
     <typeRef>Person</typeRef>
@@ -78,68 +78,73 @@
     <inputData href="decision-services-02-b#_C7A63761-8184-49D1-B1D2-24DAD9BAEE97" />
   </decisionService>
   <dmndi:DMNDI>
-    <dmndi:DMNDiagram id="_10BCF0A8-C769-4A90-ADB8-603DD8182AE2" name="Default DRD" useAlternativeInputDataShape="false">
-      <dmndi:DMNShape id="_63B84844-F012-4234-B761-371078A9E533" dmnElementRef="_8CED7C70-9D7E-42BC-80CE-65DB06B307DB">
-        <dc:Bounds x="700" y="120" width="160" height="80" />
+    <dmndi:DMNDiagram id="_6D7A9C87-ED47-4CA0-BF8E-E5FE6DC3A7BB" name="Default DRD" useAlternativeInputDataShape="false">
+      <di:extension>
+        <kie:ComponentsWidthsExtension>
+          <kie:ComponentWidths />
+        </kie:ComponentsWidthsExtension>
+      </di:extension>
+      <dmndi:DMNShape id="_F89F4A5F-F391-407B-9A21-0559705DAC07" dmnElementRef="_8CED7C70-9D7E-42BC-80CE-65DB06B307DB">
+        <dc:Bounds x="692" y="112" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_8973C55C-8C59-456D-A561-7EFE63AD32B0" dmnElementRef="_8E54529B-E9D4-499A-B27B-A5A7BC25947F">
-        <dc:Bounds x="340" y="120" width="160" height="80" />
+      <dmndi:DMNShape id="_AC1B76C7-7F86-4B64-9D5C-D2E23111312A" dmnElementRef="_8E54529B-E9D4-499A-B27B-A5A7BC25947F">
+        <dc:Bounds x="332" y="112" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_71F103BD-41A2-403F-B99C-CA076CCB4508" dmnElementRef="_2EBB09CC-7C59-493D-A805-C5F6E095E5B4">
-        <dc:Bounds x="340" y="-120" width="160" height="80" />
+      <dmndi:DMNShape id="_E8EE6EF2-EFC2-45FD-9421-E78D0EE84CBD" dmnElementRef="_2EBB09CC-7C59-493D-A805-C5F6E095E5B4">
+        <dc:Bounds x="112" y="732" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_90049308-CC91-4767-97E9-9B3E41F17301" dmnElementRef="_5B7F7C3A-C707-4993-BAD3-1A5AA88FEA06">
-        <dc:Bounds x="700" y="-120" width="160" height="80" />
+      <dmndi:DMNShape id="_6889D534-38E6-40BA-9DDE-B1F6B83FCE28" dmnElementRef="_5B7F7C3A-C707-4993-BAD3-1A5AA88FEA06">
+        <dc:Bounds x="912" y="732" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_7D6E5941-0D89-4876-8688-91DE34BE11A8" dmnElementRef="_DDB3070D-F270-44C6-9E95-A69951364F21">
+      <dmndi:DMNShape id="_D75E90DF-F125-4854-83C5-B86956336FEC" dmnElementRef="_DDB3070D-F270-44C6-9E95-A69951364F21">
         <dc:Bounds x="622" y="292" width="300" height="340" />
-        <dmndi:DMNDecisionServiceDividerLine id="_4B55F6BC-DF88-441B-9492-E35F438994C3">
+        <dmndi:DMNDecisionServiceDividerLine id="_BED4667E-313D-4A3A-ACA1-BEAA1322BEFB">
           <di:waypoint x="622" y="500" />
           <di:waypoint x="902" y="500" />
         </dmndi:DMNDecisionServiceDividerLine>
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_7F5F0011-3304-4DA9-8539-A62930F0E111" dmnElementRef="_88C1735B-8BE4-4683-A5C3-1B260DD845C1">
+      <dmndi:DMNShape id="_F67C1228-AFEE-4B9E-B2AE-C69152F541D9" dmnElementRef="_88C1735B-8BE4-4683-A5C3-1B260DD845C1">
         <dc:Bounds x="262" y="292" width="300" height="340" />
-        <dmndi:DMNDecisionServiceDividerLine id="_78EBE551-6755-437B-898C-CC6427B048CD">
+        <dmndi:DMNDecisionServiceDividerLine id="_495DF99E-259B-44D3-A4F4-DFF2D612DEE7">
           <di:waypoint x="262" y="500" />
           <di:waypoint x="542" y="500" />
         </dmndi:DMNDecisionServiceDividerLine>
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_69F8B493-79FC-4482-916D-0D929E384FAF" dmnElementRef="_DA3569FC-47FF-451C-94C3-687761B0BF56">
-        <dc:Bounds x="680" y="740" width="160" height="80" />
+      <dmndi:DMNShape id="_5609A910-A0D7-44FD-94A4-D5708B06565B" dmnElementRef="included0:_DA3569FC-47FF-451C-94C3-687761B0BF56">
+        <dc:Bounds x="692" y="732" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_0476F1CE-0426-488F-8E0D-7BE08B353ABB" dmnElementRef="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
+      <dmndi:DMNShape id="_1DA4AB8D-B9DF-4947-BEF0-DAFC70CD8092" dmnElementRef="included0:_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
         <dc:Bounds x="682" y="352" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_022E696C-E945-45AB-9EA0-67279A48A202" dmnElementRef="_C7A63761-8184-49D1-B1D2-24DAD9BAEE97">
-        <dc:Bounds x="320" y="740" width="160" height="80" />
+      <dmndi:DMNShape id="_C907BF27-A5C9-4B16-9654-83C657FFB3E9" dmnElementRef="included0:_C7A63761-8184-49D1-B1D2-24DAD9BAEE97">
+        <dc:Bounds x="332" y="732" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNShape id="_B8CE3EFC-25B5-4DAE-9750-39831AA4F011" dmnElementRef="_042AE877-D239-477E-B0CC-0DCAB87A03C9">
+      <dmndi:DMNShape id="_804FCEE0-E2C6-4F31-BFCE-B5ECFEA23910" dmnElementRef="included0:_042AE877-D239-477E-B0CC-0DCAB87A03C9">
         <dc:Bounds x="322" y="352" width="160" height="80" />
       </dmndi:DMNShape>
-      <dmndi:DMNEdge id="_E3C0C387-5C76-4A67-AA0A-63E9D6B01F71" dmnElementRef="_4F5F6847-2364-4BC0-ABCD-F817A5E19AAD" sourceElement="_71F103BD-41A2-403F-B99C-CA076CCB4508" targetElement="_63B84844-F012-4234-B761-371078A9E533">
-        <di:waypoint x="420" y="-120" />
-        <di:waypoint x="780" y="200" />
+      <dmndi:DMNEdge id="_D4A7EC21-FF1D-471E-BE82-8006F5BCE233" dmnElementRef="_4F5F6847-2364-4BC0-ABCD-F817A5E19AAD" sourceElement="_E8EE6EF2-EFC2-45FD-9421-E78D0EE84CBD" targetElement="_F89F4A5F-F391-407B-9A21-0559705DAC07">
+        <di:waypoint x="192" y="732" />
+        <di:waypoint x="772" y="192" />
       </dmndi:DMNEdge>
-      <dmndi:DMNEdge id="_28EB9CEE-06F6-4464-B777-3653CD6A9DC5" dmnElementRef="_FB0A622D-3E31-4418-B0DF-DADE99BFDECC" sourceElement="_90049308-CC91-4767-97E9-9B3E41F17301" targetElement="_63B84844-F012-4234-B761-371078A9E533">
-        <di:waypoint x="780" y="-120" />
-        <di:waypoint x="780" y="200" />
+      <dmndi:DMNEdge id="_85E11409-A62D-4F78-BD07-6338939FDE7A" dmnElementRef="_FB0A622D-3E31-4418-B0DF-DADE99BFDECC" sourceElement="_6889D534-38E6-40BA-9DDE-B1F6B83FCE28" targetElement="_F89F4A5F-F391-407B-9A21-0559705DAC07">
+        <di:waypoint x="992" y="732" />
+        <di:waypoint x="772" y="192" />
       </dmndi:DMNEdge>
-      <dmndi:DMNEdge id="_E9221B0B-FD71-41D6-B8C1-921C5766FEC2" dmnElementRef="_74842AEF-6B85-46BA-8CEA-32E528A0EA94" sourceElement="_7D6E5941-0D89-4876-8688-91DE34BE11A8" targetElement="_63B84844-F012-4234-B761-371078A9E533">
+      <dmndi:DMNEdge id="_2322C4D2-2027-4B0F-B516-2CB17F542587" dmnElementRef="_74842AEF-6B85-46BA-8CEA-32E528A0EA94" sourceElement="_D75E90DF-F125-4854-83C5-B86956336FEC" targetElement="_F89F4A5F-F391-407B-9A21-0559705DAC07">
         <di:waypoint x="772" y="292" />
-        <di:waypoint x="780" y="200" />
+        <di:waypoint x="772" y="192" />
       </dmndi:DMNEdge>
-      <dmndi:DMNEdge id="_0131E0FE-DD71-4BEB-B446-9183F9854156" dmnElementRef="_2C1D079B-DAC7-4885-9679-1244BA2E8682" sourceElement="_90049308-CC91-4767-97E9-9B3E41F17301" targetElement="_8973C55C-8C59-456D-A561-7EFE63AD32B0">
-        <di:waypoint x="780" y="-120" />
-        <di:waypoint x="420" y="200" />
+      <dmndi:DMNEdge id="_78533546-5A35-4E01-8E73-E3323235D575" dmnElementRef="_2C1D079B-DAC7-4885-9679-1244BA2E8682" sourceElement="_6889D534-38E6-40BA-9DDE-B1F6B83FCE28" targetElement="_AC1B76C7-7F86-4B64-9D5C-D2E23111312A">
+        <di:waypoint x="992" y="732" />
+        <di:waypoint x="412" y="192" />
       </dmndi:DMNEdge>
-      <dmndi:DMNEdge id="_09A4F8BE-566C-49E8-9A79-006D67B6DFE9" dmnElementRef="_1C49D589-DAEE-4C64-9850-9CD2D0BF54B7" sourceElement="_71F103BD-41A2-403F-B99C-CA076CCB4508" targetElement="_8973C55C-8C59-456D-A561-7EFE63AD32B0">
-        <di:waypoint x="420" y="-120" />
-        <di:waypoint x="420" y="200" />
+      <dmndi:DMNEdge id="_37C19F86-337D-4B9B-A1EC-0B7F832D9718" dmnElementRef="_1C49D589-DAEE-4C64-9850-9CD2D0BF54B7" sourceElement="_E8EE6EF2-EFC2-45FD-9421-E78D0EE84CBD" targetElement="_AC1B76C7-7F86-4B64-9D5C-D2E23111312A">
+        <di:waypoint x="192" y="732" />
+        <di:waypoint x="412" y="192" />
       </dmndi:DMNEdge>
-      <dmndi:DMNEdge id="_9D6D1E08-ABF3-4926-B6D7-BEEF28EE60B3" dmnElementRef="_C781F244-A76A-421A-A2DA-1EF6B78A7ED7" sourceElement="_7F5F0011-3304-4DA9-8539-A62930F0E111" targetElement="_8973C55C-8C59-456D-A561-7EFE63AD32B0">
+      <dmndi:DMNEdge id="_99F21EC7-60DF-43D5-B665-B106C539A65C" dmnElementRef="_C781F244-A76A-421A-A2DA-1EF6B78A7ED7" sourceElement="_F67C1228-AFEE-4B9E-B2AE-C69152F541D9" targetElement="_AC1B76C7-7F86-4B64-9D5C-D2E23111312A">
         <di:waypoint x="412" y="292" />
-        <di:waypoint x="420" y="200" />
+        <di:waypoint x="412" y="192" />
       </dmndi:DMNEdge>
     </dmndi:DMNDiagram>
   </dmndi:DMNDI>
