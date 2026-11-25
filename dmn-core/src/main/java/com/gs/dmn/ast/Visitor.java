@@ -13,6 +13,7 @@
 package com.gs.dmn.ast;
 
 import com.gs.dmn.ast.dmndi.*;
+import com.gs.dmn.error.SemanticErrorException;
 
 public interface Visitor<C, R> {
     //
@@ -32,6 +33,38 @@ public interface Visitor<C, R> {
     R visit(TFunctionItem element, C context);
 
     // DRG Elements
+    default R visitTDRGElement(TDRGElement element, C context) {
+        if (element == null) {
+            return null;
+        }
+
+        if (element instanceof TInputData) {
+            return ((TInputData) element).accept(this, context);
+        } else if (element instanceof TDecision) {
+            return ((TDecision) element).accept(this, context);
+        } else if (element instanceof TInvocable) {
+            return visitTInvocable(element, context);
+        } else if (element instanceof TKnowledgeSource) {
+            return ((TKnowledgeSource) element).accept(this, context);
+        } else {
+            throw new SemanticErrorException("Visiting '%s' is not supported".formatted(element.getClass().getSimpleName()));
+        }
+    }
+
+    default R visitTInvocable(TDRGElement element, C context) {
+        if (element == null) {
+            return null;
+        }
+
+        if (element instanceof TBusinessKnowledgeModel) {
+            return ((TBusinessKnowledgeModel) element).accept(this, context);
+        } else if (element instanceof TDecisionService) {
+            return ((TDecisionService) element).accept(this, context);
+        } else {
+            throw new SemanticErrorException("Visiting '%s' is not supported".formatted(element.getClass().getSimpleName()));
+        }
+    }
+
     R visit(TInputData element, C context);
 
     R visit(TDecision element, C context);
@@ -43,6 +76,42 @@ public interface Visitor<C, R> {
     R visit(TKnowledgeSource element, C context);
 
     // Expressions
+    default R visitTExpression(TExpression element, C context) {
+        if (element == null) {
+            return null;
+        }
+
+        R result = null;
+        if (element instanceof TContext) {
+            result = element.accept(this, context);
+        } else if (element instanceof TDecisionTable) {
+            result = element.accept(this, context);
+        } else if (element instanceof TFunctionDefinition) {
+            result = element.accept(this, context);
+        } else if (element instanceof TInvocation) {
+            result = element.accept(this, context);
+        } else if (element instanceof TList) {
+            result = element.accept(this, context);
+        } else if (element instanceof TLiteralExpression) {
+            result = element.accept(this, context);
+        } else if (element instanceof TRelation) {
+            result = element.accept(this, context);
+        } else if (element instanceof TUnaryTests) {
+            result = element.accept(this, context);
+        } else if (element instanceof TConditional) {
+            result = element.accept(this, context);
+        } else if (element instanceof TFor) {
+            result = element.accept(this, context);
+        } else if (element instanceof TFilter) {
+            result = element.accept(this, context);
+        } else if (element instanceof TEvery) {
+            result = element.accept(this, context);
+        } else if (element instanceof TSome) {
+            result = element.accept(this, context);
+        }
+        return result;
+    }
+
     R visit(TContext element, C context);
 
     R visit(TContextEntry element, C context);
@@ -99,6 +168,24 @@ public interface Visitor<C, R> {
     R visit(TDMNElementReference element, C context);
 
     // Artifacts
+    default R visitTArtifact(TArtifact element, C context) {
+        if (element == null) {
+            return null;
+        }
+
+        R result;
+        if (element instanceof TAssociation) {
+            result = ((TAssociation) element).accept(this, context);
+        } else if (element instanceof TGroup) {
+            result = ((TGroup) element).accept(this, context);
+        } else if (element instanceof TTextAnnotation) {
+            result = ((TTextAnnotation) element).accept(this, context);
+        } else {
+            throw new SemanticErrorException("Visiting '%s' is not supported".formatted(element.getClass().getSimpleName()));
+        }
+        return result;
+    }
+
     R visit(TAssociation element, C context);
 
     R visit(TGroup element, C context);
@@ -124,9 +211,47 @@ public interface Visitor<C, R> {
 
     R visit(DMNDiagram element, C context);
 
+    default R visitDiagramElement(DiagramElement element, C context) {
+        if (element == null) {
+            return null;
+        }
+
+        R result;
+        if (element instanceof DMNDiagram) {
+            result = ((DMNDiagram) element).accept(this, context);
+        } else if (element instanceof DMNDecisionServiceDividerLine) {
+            result = ((DMNDecisionServiceDividerLine) element).accept(this, context);
+        } else if (element instanceof DMNEdge) {
+            result = ((DMNEdge) element).accept(this, context);
+        } else if (element instanceof DMNLabel) {
+            result = ((DMNLabel) element).accept(this, context);
+        } else if (element instanceof DMNShape) {
+            result = ((DMNShape) element).accept(this, context);
+        } else {
+            throw new SemanticErrorException("Visiting '%s' is not supported".formatted(element.getClass().getSimpleName()));
+        }
+        return result;
+    }
+
     R visit(DMNShape element, C context);
 
     R visit(DMNEdge element, C context);
+
+    default R visitStyle(Style element, C context) {
+        if (element == null) {
+            return null;
+        }
+
+        R result;
+        if (element instanceof DMNStyle) {
+            result = ((DMNStyle) element).accept(this, context);
+        } else if (element instanceof Style.IDREFStubStyle) {
+            result = ((Style.IDREFStubStyle) element).accept(this, context);
+        } else {
+            throw new SemanticErrorException("Not supported");
+        }
+        return result;
+    }
 
     R visit(DMNStyle element, C context);
 

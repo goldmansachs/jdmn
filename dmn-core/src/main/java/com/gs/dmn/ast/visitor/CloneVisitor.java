@@ -16,7 +16,6 @@ import com.gs.dmn.ast.*;
 import com.gs.dmn.ast.dmndi.*;
 import com.gs.dmn.error.ErrorHandler;
 import com.gs.dmn.log.BuildLogger;
-import com.gs.dmn.runtime.DMNRuntimeException;
 import com.gs.dmn.serialization.xstream.dom.ElementInfo;
 
 import javax.xml.namespace.QName;
@@ -46,7 +45,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
             newElement.getItemDefinition().add((TItemDefinition) itemDefinition.accept(this, context));
         }
         for (TDRGElement drgElement : element.getDrgElement()) {
-            newElement.getDrgElement().add(visitTDRGElement(drgElement, context));
+            newElement.getDrgElement().add((TDRGElement) visitTDRGElement(drgElement, context));
         }
         for (TArtifact artifact : element.getArtifact()) {
             newElement.getArtifact().add(visitTArtifact(artifact, context));
@@ -142,24 +141,6 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
     //
     // DRG Elements
     //
-    protected TDRGElement visitTDRGElement(TDRGElement element, C context) {
-        if (element == null) {
-            return null;
-        }
-
-        if (element instanceof TInputData) {
-            return (TDRGElement) ((TInputData) element).accept(this, context);
-        } else if (element instanceof TDecision) {
-            return (TDRGElement) ((TDecision) element).accept(this, context);
-        } else if (element instanceof TInvocable) {
-            return visitTInvocable(element, context);
-        } else if (element instanceof TKnowledgeSource) {
-            return (TDRGElement) ((TKnowledgeSource) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
-    }
-
     @Override
     public TInputData visit(TInputData element, C context) {
         if (element == null) {
@@ -216,22 +197,8 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         for (TDMNElementReference elementReference : element.getUsingTask()) {
             newElement.getUsingTask().add((TDMNElementReference) elementReference.accept(this, context));
         }
-        newElement.setExpression(visitTExpression(element.getExpression(), context));
+        newElement.setExpression((TExpression) visitTExpression(element.getExpression(), context));
         return newElement;
-    }
-
-    protected TDRGElement visitTInvocable(TDRGElement element, C context) {
-        if (element == null) {
-            return null;
-        }
-
-        if (element instanceof TBusinessKnowledgeModel) {
-            return (TDRGElement) ((TBusinessKnowledgeModel) element).accept(this, context);
-        } else if (element instanceof TDecisionService) {
-            return (TDRGElement) ((TDecisionService) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
     }
 
     @Override
@@ -301,42 +268,6 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
     //
     // Expressions
     //
-    protected TExpression visitTExpression(TExpression element, C context) {
-        if (element == null) {
-            return null;
-        }
-
-        TExpression newElement = null;
-        if (element instanceof TContext) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TDecisionTable) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TFunctionDefinition) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TInvocation) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TList) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TLiteralExpression) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TRelation) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TUnaryTests) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TConditional) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TFor) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TFilter) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TEvery) {
-            newElement = (TExpression) element.accept(this, context);
-        } else if (element instanceof TSome) {
-            newElement = (TExpression) element.accept(this, context);
-        }
-        return newElement;
-    }
-
     @Override
     public TContext visit(TContext element, C context) {
         if (element == null) {
@@ -363,7 +294,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         if (variable != null) {
             newElement.setVariable((TInformationItem) variable.accept(this, context));
         }
-        newElement.setExpression(visitTExpression(element.getExpression(), context));
+        newElement.setExpression((TExpression) visitTExpression(element.getExpression(), context));
         return newElement;
     }
 
@@ -489,7 +420,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         for (TInformationItem informationItem : element.getFormalParameter()) {
             newElement.getFormalParameter().add((TInformationItem) informationItem.accept(this, context));
         }
-        newElement.setExpression(visitTExpression(element.getExpression(), context));
+        newElement.setExpression((TExpression) visitTExpression(element.getExpression(), context));
         newElement.setKind(element.getKind());
         return newElement;
     }
@@ -502,7 +433,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
 
         TInvocation newElement = objectFactory.createTInvocation();
         visitTExpressionProperties(newElement, element, context);
-        newElement.setExpression(visitTExpression(element.getExpression(), context));
+        newElement.setExpression((TExpression) visitTExpression(element.getExpression(), context));
         for (TBinding binding : element.getBinding()) {
             newElement.getBinding().add((TBinding) binding.accept(this, context));
         }
@@ -521,7 +452,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         if (parameter != null) {
             newElement.setParameter((TInformationItem) parameter.accept(this, context));
         }
-        newElement.setExpression(visitTExpression(element.getExpression(), context));
+        newElement.setExpression((TExpression) visitTExpression(element.getExpression(), context));
         return newElement;
     }
 
@@ -534,7 +465,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         TList newElement = objectFactory.createTList();
         visitTExpressionProperties(newElement, element, context);
         for (TExpression expression : element.getExpression()) {
-            newElement.getExpression().add(visitTExpression(expression, context));
+            newElement.getExpression().add((TExpression) visitTExpression(expression, context));
         }
         return newElement;
     }
@@ -775,21 +706,13 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
     //
     // Artifacts
     //
-    protected TArtifact visitTArtifact(TArtifact element, C context) {
+    public TArtifact visitTArtifact(TArtifact element, C context) {
+        TArtifact newElement = (TArtifact) super.visitTArtifact(element, context);
+
         if (element == null) {
             return null;
         }
 
-        TArtifact newElement;
-        if (element instanceof TAssociation) {
-            newElement = (TArtifact) ((TAssociation) element).accept(this, context);
-        } else if (element instanceof TGroup) {
-            newElement = (TArtifact) ((TGroup) element).accept(this, context);
-        } else if (element instanceof TTextAnnotation) {
-            newElement = (TArtifact) ((TTextAnnotation) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
         visitTDMNElementProperties(newElement, element, context);
         return newElement;
     }
@@ -1023,7 +946,7 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         newElement.setId(element.getId());
         TExpression exp = element.getExpression();
         if (exp != null) {
-            newElement.setExpression(visitTExpression(exp, context));
+            newElement.setExpression((TExpression) exp.accept(this, context));
         }
     }
 
@@ -1090,25 +1013,14 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         return newElement;
     }
 
-    protected DiagramElement visitDiagramElement(DiagramElement element, C context) {
+    @Override
+    public DiagramElement visitDiagramElement(DiagramElement element, C context) {
+        DiagramElement newElement = (DiagramElement) super.visitDiagramElement(element, context);
+
         if (element == null) {
             return null;
         }
 
-        DiagramElement newElement;
-        if (element instanceof DMNDiagram) {
-            newElement = (DiagramElement) ((DMNDiagram) element).accept(this, context);
-        } else if (element instanceof DMNDecisionServiceDividerLine) {
-            newElement = (DiagramElement) ((DMNDecisionServiceDividerLine) element).accept(this, context);
-        } else if (element instanceof DMNEdge) {
-            newElement = (DiagramElement) ((DMNEdge) element).accept(this, context);
-        } else if (element instanceof DMNLabel) {
-            newElement = (DiagramElement) ((DMNLabel) element).accept(this, context);
-        } else if (element instanceof DMNShape) {
-            newElement = (DiagramElement) ((DMNShape) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
         visitDiagramElementProperties(newElement, element, context);
         return newElement;
     }
@@ -1150,22 +1062,6 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
         newElement.setDmnElementRef(visitQName(element.getDmnElementRef(), context));
         newElement.setSourceElement(visitQName(element.getSourceElement(), context));
         newElement.setTargetElement(visitQName(element.getTargetElement(), context));
-        return newElement;
-    }
-
-    protected Style visitStyle(Style element, C context) {
-        if (element == null) {
-            return null;
-        }
-
-        Style newElement;
-        if (element instanceof DMNStyle) {
-            newElement = (Style) ((DMNStyle) element).accept(this, context);
-        } else if (element instanceof Style.IDREFStubStyle) {
-            newElement = (Style) ((Style.IDREFStubStyle) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
         return newElement;
     }
 
@@ -1350,8 +1246,8 @@ public class CloneVisitor<C> extends AbstractVisitor<C, Object> {
 
         visitDMNBaseElementProperties(newElement, element);
         newElement.setExtension(visitExtension(element.getExtension(), context));
-        newElement.setStyle(visitStyle(element.getStyle(), context));
-        newElement.setSharedStyle(visitStyle(element.getSharedStyle(), context));
+        newElement.setStyle((Style) visitStyle(element.getStyle(), context));
+        newElement.setSharedStyle((Style) visitStyle(element.getSharedStyle(), context));
         newElement.setId(element.getId());
         newElement.getOtherAttributes().putAll(element.getOtherAttributes());
     }

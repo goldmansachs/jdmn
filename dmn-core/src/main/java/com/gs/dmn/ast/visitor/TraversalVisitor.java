@@ -16,7 +16,6 @@ import com.gs.dmn.ast.*;
 import com.gs.dmn.ast.dmndi.*;
 import com.gs.dmn.error.ErrorHandler;
 import com.gs.dmn.log.BuildLogger;
-import com.gs.dmn.runtime.DMNRuntimeException;
 
 import javax.xml.namespace.QName;
 
@@ -125,24 +124,6 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Object> {
     //
     // DRG Elements
     //
-    protected void visitTDRGElement(TDRGElement element, C context) {
-        if (element == null) {
-            return;
-        }
-
-        if (element instanceof TInputData) {
-            ((TInputData) element).accept(this, context);
-        } else if (element instanceof TDecision) {
-            ((TDecision) element).accept(this, context);
-        } else if (element instanceof TInvocable) {
-            visitTInvocable(element, context);
-        } else if (element instanceof TKnowledgeSource) {
-            ((TKnowledgeSource) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
-    }
-
     @Override
     public DMNBaseElement visit(TInputData element, C context) {
         if (element == null) {
@@ -197,20 +178,6 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Object> {
         }
         visitTExpression(element.getExpression(), context);
         return element;
-    }
-
-    protected void visitTInvocable(TDRGElement element, C context) {
-        if (element == null) {
-            return;
-        }
-
-        if (element instanceof TBusinessKnowledgeModel) {
-            ((TBusinessKnowledgeModel) element).accept(this, context);
-        } else if (element instanceof TDecisionService) {
-            ((TDecisionService) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
     }
 
     @Override
@@ -275,40 +242,6 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Object> {
     //
     // Expressions
     //
-    protected void visitTExpression(TExpression element, C context) {
-        if (element == null) {
-            return;
-        }
-
-        if (element instanceof TContext) {
-            element.accept(this, context);
-        } else if (element instanceof TDecisionTable) {
-            element.accept(this, context);
-        } else if (element instanceof TFunctionDefinition) {
-            element.accept(this, context);
-        } else if (element instanceof TInvocation) {
-            element.accept(this, context);
-        } else if (element instanceof TList) {
-            element.accept(this, context);
-        } else if (element instanceof TLiteralExpression) {
-            element.accept(this, context);
-        } else if (element instanceof TRelation) {
-            element.accept(this, context);
-        } else if (element instanceof TUnaryTests) {
-            element.accept(this, context);
-        } else if (element instanceof TConditional) {
-            element.accept(this, context);
-        } else if (element instanceof TFor) {
-            element.accept(this, context);
-        } else if (element instanceof TFilter) {
-            element.accept(this, context);
-        } else if (element instanceof TEvery) {
-            element.accept(this, context);
-        } else if (element instanceof TSome) {
-            element.accept(this, context);
-        }
-    }
-
     @Override
     public DMNBaseElement visit(TContext element, C context) {
         if (element == null) {
@@ -709,23 +642,6 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Object> {
     //
     // Artifacts
     //
-    protected void visitTArtifact(TArtifact element, C context) {
-        if (element == null) {
-            return;
-        }
-
-        visitTDMNElementProperties(element, context);
-        if (element instanceof TAssociation) {
-            ((TAssociation) element).accept(this, context);
-        } else if (element instanceof TGroup) {
-            ((TGroup) element).accept(this, context);
-        } else if (element instanceof TTextAnnotation) {
-            ((TTextAnnotation) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
-    }
-
     @Override
     public DMNBaseElement visit(TAssociation element, C context) {
         if (element == null) {
@@ -967,27 +883,6 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Object> {
         return element;
     }
 
-    protected void visitDiagramElement(DiagramElement element, C context) {
-        if (element == null) {
-            return;
-        }
-
-        visitDiagramElementProperties(element, context);
-        if (element instanceof DMNDiagram) {
-            ((DMNDiagram) element).accept(this, context);
-        } else if (element instanceof DMNDecisionServiceDividerLine) {
-            ((DMNDecisionServiceDividerLine) element).accept(this, context);
-        } else if (element instanceof DMNEdge) {
-            ((DMNEdge) element).accept(this, context);
-        } else if (element instanceof DMNLabel) {
-            ((DMNLabel) element).accept(this, context);
-        } else if (element instanceof DMNShape) {
-            ((DMNShape) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
-    }
-
     @Override
     public DMNBaseElement visit(DMNShape element, C context) {
         if (element == null) {
@@ -1019,20 +914,6 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Object> {
             dmnLabel.accept(this, context);
         }
         return element;
-    }
-
-    protected void visitStyle(Style element, C context) {
-        if (element == null) {
-            return;
-        }
-
-        if (element instanceof DMNStyle) {
-            ((DMNStyle) element).accept(this, context);
-        } else if (element instanceof Style.IDREFStubStyle) {
-            ((Style.IDREFStubStyle) element).accept(this, context);
-        } else {
-            throw new DMNRuntimeException("Not supported");
-        }
     }
 
     @Override
