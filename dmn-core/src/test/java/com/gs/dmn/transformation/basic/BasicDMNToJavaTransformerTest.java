@@ -321,8 +321,13 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
 
     private DMNModelRepository readDMN(String pathName) {
         File input = new File(resource(pathName));
-        TDefinitions definitions = this.serializer.readModel(input);
-        return new DMNModelRepository(definitions);
+        if (input.isDirectory()) {
+            List<TDefinitions> definitionsList = this.serializer.readModels(input);
+            return new DMNModelRepository(definitionsList);
+        } else {
+            TDefinitions definitions = this.serializer.readModel(input);
+            return new DMNModelRepository(definitions);
+        }
     }
 
     @Override

@@ -1018,9 +1018,9 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     @Override
     public List<Parameter> invocableFormalParameters(TDRGElement invocable) {
         if (invocable instanceof TBusinessKnowledgeModel) {
-            return bkmFormalParameters((TBusinessKnowledgeModel) invocable);
+            return bkmParameters((TBusinessKnowledgeModel) invocable);
         } else if (invocable instanceof TDecisionService) {
-            return dsFormalParameters((TDecisionService) invocable);
+            return dsParameters((TDecisionService) invocable);
         } else {
             throw new SemanticErrorException(String.format("Illegal invocable '%s'", invocable.getClass().getSimpleName()));
         }
@@ -1035,7 +1035,12 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     //
     // BKM related functions
     //
-    protected List<Parameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
+    protected List<Parameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
+        TBusinessKnowledgeModel bkm = reference.getElement();
+        return bkmParameters(bkm);
+    }
+
+    protected List<Parameter> bkmParameters(TBusinessKnowledgeModel bkm) {
         // Check variable.typeRef
         TDefinitions model = this.dmnModelRepository.getModel(bkm);
         TypeReference typeRef = this.dmnModelRepository.variableTypeRef(model, bkm);
@@ -1047,7 +1052,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
             List<Parameter> parameters = new ArrayList<>();
             for (TInformationItem parameter : bkm.getEncapsulatedLogic().getFormalParameter()) {
                 Type parameterType = informationItemType(bkm, parameter);
-                parameters.add(new FormalParameter(parameter.getName(), parameterType));
+                parameters.add(new FEELParameter(parameter, parameterType));
             }
             return parameters;
         } else {
@@ -1055,22 +1060,15 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
         }
     }
 
-    protected List<Parameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
-        List<Parameter> parameters = new ArrayList<>();
-        TBusinessKnowledgeModel bkm = reference.getElement();
-        TFunctionDefinition encapsulatedLogic = bkm.getEncapsulatedLogic();
-        List<TInformationItem> formalParameters = encapsulatedLogic.getFormalParameter();
-        for (TInformationItem parameter : formalParameters) {
-            Type parameterType = informationItemType(bkm, parameter);
-            parameters.add(new FEELParameter(parameter, parameterType));
-        }
-        return sortParameters(parameters, bkmFormalParameters(bkm));
-    }
-
     //
     // Decision Service related functions
     //
-    protected List<Parameter> dsFormalParameters(TDecisionService service) {
+    private List<Parameter> dsParameters(DRGElementReference<TDecisionService> reference) {
+        TDecisionService ds = reference.getElement();
+        return dsParameters(ds);
+    }
+
+    protected List<Parameter> dsParameters(TDecisionService service) {
         // Check variable.typeRef
         TDefinitions model = this.dmnModelRepository.getModel(service);
         TypeReference typeRef = this.dmnModelRepository.variableTypeRef(model, service);
@@ -1086,36 +1084,16 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
                 String qName = this.dmnModelRepository.dsChildQName(inputRef);
                 if (input instanceof TInputData) {
                     // TInputData
-                    parameters.add(new FormalParameter(qName, toFEELType((TInputData) input)));
+                    parameters.add(new FEELParameter(inputRef, qName, toFEELType((TInputData) input)));
                 } else {
                     // TDecision
-                    parameters.add(new FormalParameter(qName, drgElementOutputFEELType(input)));
+                    parameters.add(new FEELParameter(inputRef, qName, drgElementOutputFEELType(input)));
                 }
             }
             return parameters;
         } else {
-             throw new SemanticErrorException(String.format("Expected DMN function type, found '%s' for '%s'", declaredType, service.getName()));
+            throw new SemanticErrorException(String.format("Expected DMN function type, found '%s' for '%s'", declaredType, service.getName()));
         }
-    }
-
-    private List<Parameter> dsParameters(DRGElementReference<TDecisionService> reference) {
-        TDecisionService service = reference.getElement();
-        List<Parameter> parameters = new ArrayList<>();
-        List<DRGElementReference<? extends TDRGElement>> inputRefs = this.dmnModelRepository.dsInputs(service);
-        for (DRGElementReference<? extends TDRGElement> inputRef : inputRefs) {
-            TDRGElement input = inputRef.getElement();
-            ImportPath importPath = this.dmnModelRepository.findRelativeImportPath(service, input);
-            DRGElementReference<? extends TDRGElement> drgElementReference = this.dmnModelRepository.makeDRGElementReference(importPath, input);
-            Type parameterType = drgElementOutputFEELType(input);
-            parameters.add(new FEELParameter(drgElementReference, parameterType));
-        }
-        return sortParameters(parameters, dsFormalParameters(service));
-    }
-
-    private List<Parameter> sortParameters(List<Parameter> parameters, List<Parameter> formalParameters) {
-        return parameters.stream()
-                .sorted(Comparator.comparingInt(p -> formalParameters.indexOf(new FormalParameter(p.getName(), p.getType()))))
-                .collect(Collectors.toList());
     }
 
     //

@@ -11,6 +11,12 @@ public class FEELParameter implements Parameter {
     private final String name;
     private Type type;
 
+    public FEELParameter(Object modelElement, String name, Type type) {
+        this.modelElement = modelElement;
+        this.name = name;
+        this.type = type;
+    }
+
     public FEELParameter(Object modelElement, Type type) {
         this.modelElement = modelElement;
         if (modelElement instanceof DRGElementReference) {
@@ -50,5 +56,10 @@ public class FEELParameter implements Parameter {
     @Override
     public boolean isVarArg() {
         return false;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s(%s, %s)", this.getClass().getSimpleName(), name, type);
     }
 }

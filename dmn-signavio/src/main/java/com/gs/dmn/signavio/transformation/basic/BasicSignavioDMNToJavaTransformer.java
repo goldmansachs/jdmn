@@ -23,7 +23,6 @@ import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.semantics.type.FEELFunctionType;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.context.Context;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.literal.StringLiteral;
 import com.gs.dmn.feel.lib.StringEscapeUtil;
@@ -141,13 +140,12 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     }
 
     @Override
-    public List<Parameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
-        TBusinessKnowledgeModel bkm = reference.getElement();
+    public List<Parameter> bkmParameters(TBusinessKnowledgeModel bkm) {
         if (this.dmnModelRepository.isBKMLinkedToDecision(bkm)) {
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
             return this.drgElementTypeSignature(outputDecision);
         } else {
-            return super.bkmParameters(reference);
+            return super.bkmParameters(bkm);
         }
     }
 
@@ -190,25 +188,6 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
         String decisionArgList = String.join(", ", argListName);
         decisionArgList = augmentArgumentList(decisionArgList);
         return String.format("%s.apply(%s)", defaultConstructor(decisionClassName), decisionArgList);
-    }
-
-    @Override
-    public List<Parameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
-        TFunctionDefinition encapsulatedLogic = bkm.getEncapsulatedLogic();
-        if (encapsulatedLogic == null) {
-            List<Parameter> parameters = new ArrayList<>();
-            TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
-            DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
-            List<DRGElementReference<TInputData>> allInputDataReferences = this.dmnModelRepository.inputDataClosure(outputReference, this.drgElementFilter);
-            this.dmnModelRepository.sortNamedElementReferences(allInputDataReferences);
-            for (DRGElementReference<TInputData> reference: allInputDataReferences) {
-                TInputData id = reference.getElement();
-                parameters.add(new FormalParameter(id.getName(), drgElementOutputFEELType(id)));
-            }
-            return parameters;
-        } else {
-            return super.bkmFormalParameters(bkm);
-        }
     }
 
     @Override
