@@ -1652,9 +1652,11 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
         if (size == 0) {
             return this.nativeFactory.makeExpressionStatement(this.nativeFactory.nullLiteral(), NullType.NULL);
         } else if (size == 1) {
-            TDecision decision = outputDecisions.get(0).getElement();
-            String text = lazyEvaluation(this.dmnModelRepository.lazyEvaluationKey(decision), nativeVariableName(decision), element);
-            Statement statement = this.nativeFactory.makeExpressionStatement(text, drgElementOutputFEELType(decision));
+            DRGElementReference<TDecision> ref = outputDecisions.get(0);
+            TDecision od = ref.getElement();
+            String nativeVariableName = nativeVariableName(ref);
+            String text = lazyEvaluation(this.dmnModelRepository.lazyEvaluationKey(od), nativeVariableName, element);
+            Statement statement = this.nativeFactory.makeExpressionStatement(text, drgElementOutputFEELType(od));
 
             // Implicit conversions
             Type expectedType = drgElementOutputFEELType(element);

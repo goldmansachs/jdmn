@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20230324/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20230324/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             expressionLanguage="https://www.omg.org/spec/DMN/20230324/FEEL/"
+             namespace="decision-services-06-b" id="_DA62E295-5F16-4369-9879-9532348B3DD2"
+             name="decision-services-06-B">
+  <itemDefinition id="_AEF208C3-357B-4EC1-B6B4-E3C44E0AE1A6" name="Person" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <itemComponent id="_F4004E6A-7A73-4F57-BEC3-881C980AF2EC" name="name" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>string</typeRef>
+    </itemComponent>
+    <itemComponent id="_3782BC28-9CA0-4A69-BABC-27D0B66F336D" name="age" isCollection="false" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+      <typeRef>number</typeRef>
+    </itemComponent>
+  </itemDefinition>
+  <itemDefinition id="_8EB8D8D4-0253-46B0-A78F-963164487C21" name="PersonList" isCollection="true" typeLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+    <typeRef>Person</typeRef>
+  </itemDefinition>
+  <decision name="Decision Person" id="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
+    <variable name="Decision Person" id="_73C560C9-E490-4AC7-A529-B70DEC28DA0F" typeRef="Person" />
+    <informationRequirement id="_B1094BCD-5266-4436-9B14-BC55495231EA">
+      <requiredInput href="#_DA3569FC-47FF-451C-94C3-687761B0BF56" />
+    </informationRequirement>
+    <literalExpression id="_A268AEBD-F3C9-49B0-B98D-CFDF5E4CCAD7" typeRef="Person" label="Decision Person">
+      <text>'Person List'[1]</text>
+    </literalExpression>
+  </decision>
+  <inputData name="Person List" id="_DA3569FC-47FF-451C-94C3-687761B0BF56">
+    <variable name="Person List" id="_26BAB45B-FF25-499E-B0AA-C66395A4064A" typeRef="PersonList" />
+  </inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="_6E472463-B07D-47B2-B37D-5E2EB8DFDDD7" name="Default DRD" useAlternativeInputDataShape="false">
+      <dmndi:DMNShape id="_4B17D16F-8EE4-4534-8FD7-1E3FF426A3B0" dmnElementRef="_7B19749B-D8A4-4AFF-907D-F7D09C90B6B1">
+        <dc:Bounds x="112" y="112" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="_5BA9AE65-FB65-471D-AE52-BC4943DB6B98" dmnElementRef="_DA3569FC-47FF-451C-94C3-687761B0BF56">
+        <dc:Bounds x="112" y="292" width="160" height="80" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="_936566E1-E139-4D28-9561-C685F2C6D47F" dmnElementRef="_B1094BCD-5266-4436-9B14-BC55495231EA" sourceElement="_5BA9AE65-FB65-471D-AE52-BC4943DB6B98" targetElement="_4B17D16F-8EE4-4534-8FD7-1E3FF426A3B0">
+        <di:waypoint x="192" y="292" />
+        <di:waypoint x="192" y="192" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

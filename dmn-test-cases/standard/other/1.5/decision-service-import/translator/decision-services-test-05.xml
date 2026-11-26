@@ -49,4 +49,57 @@
             </expected>
         </resultNode>
     </testCase>
+
+    <testCase id="002">
+        <inputNode name="Person List" namespace="decision-services-05-b">
+            <list>
+                <item>
+                    <component name="name">
+                        <value xsi:type="xsd:string">John</value>
+                    </component>
+                    <component name="age">
+                        <value xsi:type="xsd:decimal">25</value>
+                    </component>
+                </item>
+            </list>
+        </inputNode>
+        <resultNode name="Decision DS">
+            <expected>
+                <component name="name">
+                    <value xsi:type="xsd:string">John</value>
+                </component>
+                <component name="age">
+                    <value xsi:type="xsd:decimal">25</value>
+                </component>
+            </expected>
+        </resultNode>
+    </testCase>
+
+    <testCase id="003">
+        <inputNode name="Person List" namespace="decision-services-05-b">
+            <list>
+                <item>
+                    <component name="name">
+                        <value xsi:type="xsd:string">John</value>
+                    </component>
+                    <component name="age">
+                        <value xsi:type="xsd:decimal">25</value>
+                    </component>
+                </item>
+                <item>
+                    <component name="name">
+                        <value xsi:type="xsd:string">Jane</value>
+                    </component>
+                    <component name="age">
+                        <value xsi:type="xsd:decimal">30</value>
+                    </component>
+                </item>
+            </list>
+        </inputNode>
+        <resultNode name="Decision DS">
+            <expected>
+                <value xsi:nil="true"/>
+            </expected>
+        </resultNode>
+    </testCase>
 </testCases>

@@ -683,37 +683,48 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
         DMNContext context = this.dmnTransformer.makeGlobalContext(decisionService);
         List<DRGElementReference<TDecision>> outputDecisionRefs = this.dmnModelRepository.directSubDecisions(decisionService);
         if (outputDecisionRefs.size() == 1) {
-            TDecision decision = outputDecisionRefs.get(0).getElement();
-            String decisionName = decision.getName();
-            VariableDeclaration declaration = (VariableDeclaration) context.lookupVariableDeclaration(decisionName);
-            return declaration.getType();
+            // Find type of output decision
+            Pair<String, Type> pair = outputDecisionType(outputDecisionRefs.get(0), context);
+            // Return type of output decision
+            return pair.getRight();
         } else {
             ContextType type = new ContextType();
             for (DRGElementReference<TDecision> outputDecisionRef: outputDecisionRefs) {
-                TDecision outputDecision = outputDecisionRef.getElement();
-                ImportPath outputDecisionImportPath = outputDecisionRef.getImportPath();
-                if (ImportPath.isEmpty(outputDecisionImportPath)) {
-                    // Same model or empty prefix
-                    String decisionName = outputDecision.getName();
-                    VariableDeclaration declaration = (VariableDeclaration) context.lookupVariableDeclaration(decisionName);
-                    type.addMember(decisionName, Collections.emptyList(), declaration.getType());
-                } else {
-                    // With prefix
-                    String prefix = outputDecisionImportPath.getPathElements().get(0);
-                    VariableDeclaration contextDeclaration = (VariableDeclaration) context.lookupVariableDeclaration(prefix);
-                    Type prefixType = contextDeclaration.getType();
-                    if (prefixType instanceof ContextType contextType) {
-                        String decisionName = outputDecision.getName();
-                        Type memberType = contextType.getMemberType(decisionName);
-                        String memberName = this.dmnModelRepository.dsChildQName(outputDecisionRef);
-                        type.addMember(memberName, Collections.emptyList(), memberType);
-                    } else {
-                        throw new SemanticErrorException("Expected context type for prefix '%s', found '%s'".formatted(prefix, prefixType));
-                    }
-                }
+                // Find type of output decision
+                Pair<String, Type> pair = outputDecisionType(outputDecisionRef, context);
+                // Add member to context type
+                type.addMember(pair.getLeft(), Collections.emptyList(), pair.getRight());
             }
             return type;
         }
+    }
+
+    private Pair<String, Type> outputDecisionType(DRGElementReference<TDecision> outputDecisionRef, DMNContext context) {
+        TDecision outputDecision = outputDecisionRef.getElement();
+        ImportPath outputDecisionImportPath = getImportPath(outputDecisionRef);
+        if (ImportPath.isEmpty(outputDecisionImportPath)) {
+            // Same model or empty prefix
+            String decisionName = outputDecision.getName();
+            VariableDeclaration declaration = (VariableDeclaration) context.lookupVariableDeclaration(decisionName);
+            return new Pair<>(decisionName, declaration.getType());
+        } else {
+            // With prefix
+            String prefix = outputDecisionImportPath.getPathElements().get(0);
+            VariableDeclaration contextDeclaration = (VariableDeclaration) context.lookupVariableDeclaration(prefix);
+            Type prefixType = contextDeclaration.getType();
+            if (prefixType instanceof ContextType contextType) {
+                String decisionName = outputDecision.getName();
+                Type memberType = contextType.getMemberType(decisionName);
+                String memberName = this.dmnModelRepository.dsChildQName(outputDecisionRef);
+                return new Pair<>(memberName, memberType);
+            } else {
+                throw new SemanticErrorException("Expected context type for prefix '%s', found '%s'".formatted(prefix, prefixType));
+            }
+        }
+    }
+
+    private static ImportPath getImportPath(DRGElementReference<TDecision> outputDecisionRef) {
+        return outputDecisionRef.getImportPath();
     }
 
     private FunctionType makeDSVariableType(TDecisionService decisionService) {

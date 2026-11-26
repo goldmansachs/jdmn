@@ -19,6 +19,7 @@ import com.gs.dmn.ast.*;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
 import com.gs.dmn.el.analysis.semantics.type.Parameter;
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.runtime.Pair;
 import com.gs.dmn.serialization.DMNSerializer;
 import com.gs.dmn.tck.ast.TestCases;
@@ -26,6 +27,7 @@ import com.gs.dmn.transformation.InputParameters;
 import com.gs.dmn.transformation.NameKind;
 import com.gs.dmn.transformation.lazy.LazyEvaluationDetector;
 import com.gs.dmn.transformation.lazy.NopLazyEvaluationDetector;
+import com.gs.dmn.transformation.native_.statement.Statement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -184,6 +186,32 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
         List<String> formalNames = formalParameters.stream().map(Parameter::getName).toList();
         List<String> feelNames = feelParameters.stream().map(Parameter::getName).toList();
         assertEquals(formalNames, feelNames);
+    }
+
+    @Test
+    public void testDSWithImportedChildren() {
+        String pathName = "dmn/input/other/decision-service-import";
+        this.repository = readDMN(pathName);
+        this.definitions = repository.getAllDefinitions().get(0);
+        this.transformer = this.dialectDefinition.createBasicTransformer(repository, new NopLazyEvaluationDetector(), this.inputParameters);
+
+        TInvocable invocable = (TInvocable) this.repository.findDRGElementByName(definitions, "Decision DS");
+        // Check output type
+        Type feelType = transformer.drgElementVariableFEELType(invocable);
+        String expectedFEELType = "DMNFunctionType(FEELParameter(p.Person List, ListType(ItemDefinitionType(Person, name, null = string, age, null = number))), ItemDefinitionType(Person, name, null = string, age, null = number))";
+        assertEquals(expectedFEELType, feelType.toString());
+        // Check generated code, model name as prefix
+        Statement statement = transformer.serviceToNative((TDecisionService) invocable);
+        assertEquals("decision_services_06_b_decisionPerson", statement.getText());
+
+        // Check formal and FEEL parameters - order is the same
+        List<Parameter> formalParameters = transformer.invocableFormalParameters(invocable);
+        List<Parameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
+        // Check if the order is the same
+        List<String> formalNames = formalParameters.stream().map(Parameter::getName).toList();
+        assertEquals(List.of("p.Person List"), formalNames);
+        List<String> feelNames = feelParameters.stream().map(Parameter::getName).toList();
+        assertEquals(List.of("p.Person List"), feelNames);
     }
 
     @Test
