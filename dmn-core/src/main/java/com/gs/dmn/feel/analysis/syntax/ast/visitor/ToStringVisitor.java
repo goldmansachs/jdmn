@@ -238,7 +238,7 @@ public class ToStringVisitor<C> extends AbstractVisitor<C, String> {
         if (body != null) {
             bodyText = body.accept(this, context);
         }
-        List<String> parameters = element.getFormalParameters().stream().map(p -> p.accept(this, context)).collect(Collectors.toList());
+        List<String> parameters = element.getFormalParameters().stream().map(p -> ((FormalParameter)p).accept(this, context)).collect(Collectors.toList());
         String returnText = "";
         TypeExpression returnTypeExpression = element.getReturnTypeExpression();
         if (returnTypeExpression != null) {

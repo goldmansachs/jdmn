@@ -12,10 +12,12 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
+
 import java.util.List;
 
 // Arguments is a list of values passed to a function after the evaluation of the expressions in the argument list.
 public abstract class TranslatedArguments {
     // Order arguments based on the order of the formal parameters
-    public abstract List<Object> argumentList(List<FormalParameter> formalParameters);
+    public abstract List<Object> argumentList(List<Parameter> formalParameters);
 }

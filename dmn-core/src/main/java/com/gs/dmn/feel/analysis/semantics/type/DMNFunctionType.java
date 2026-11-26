@@ -16,10 +16,10 @@ import com.gs.dmn.ast.TBusinessKnowledgeModel;
 import com.gs.dmn.ast.TDRGElement;
 import com.gs.dmn.ast.TFunctionDefinition;
 import com.gs.dmn.ast.TFunctionKind;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.runtime.Pair;
 
 import java.util.ArrayList;
@@ -33,15 +33,15 @@ public class DMNFunctionType extends FunctionType implements com.gs.dmn.el.analy
     private final TDRGElement drgElement;
     private final TFunctionDefinition functionDefinition;
 
-    public DMNFunctionType(List<FormalParameter> formalParameters, Type outputType) {
+    public DMNFunctionType(List<Parameter> formalParameters, Type outputType) {
         this(formalParameters, outputType, null);
     }
 
-    public DMNFunctionType(List<FormalParameter> parameters, Type returnType, TDRGElement drgElement) {
+    public DMNFunctionType(List<Parameter> parameters, Type returnType, TDRGElement drgElement) {
         this(parameters, returnType, drgElement, drgElement instanceof TBusinessKnowledgeModel ? ((TBusinessKnowledgeModel) drgElement).getEncapsulatedLogic() : null);
     }
 
-    public DMNFunctionType(List<FormalParameter> parameters, Type returnType, TDRGElement drgElement, TFunctionDefinition functionDefinition) {
+    public DMNFunctionType(List<Parameter> parameters, Type returnType, TDRGElement drgElement, TFunctionDefinition functionDefinition) {
         super(parameters, returnType);
         this.drgElement = drgElement;
         this.functionDefinition = functionDefinition;
@@ -81,7 +81,7 @@ public class DMNFunctionType extends FunctionType implements com.gs.dmn.el.analy
 
     @Override
     public Pair<Boolean, ArgumentConversions> match(ArgumentTypes argumentTypes) {
-        List<FormalParameter> parameters = getParameters();
+        List<Parameter> parameters = getParameters();
         if (parameters.size() != argumentTypes.size()) {
             return new Pair<>(false, null);
         }

@@ -12,9 +12,9 @@
  */
 package com.gs.dmn.feel.analysis.semantics.type;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.NamedArgumentTypes;
 
 import java.util.LinkedHashMap;
@@ -23,9 +23,9 @@ import java.util.Map;
 
 public class NamedArgumentTypesTest extends ArgumentTypesTest {
     @Override
-    protected ArgumentTypes makeArgumentTypes(List<FormalParameter> parameters) {
+    protected ArgumentTypes makeArgumentTypes(List<Parameter> parameters) {
         Map<String, Type> namedTypes = new LinkedHashMap<>();
-        for (FormalParameter fp: parameters) {
+        for (Parameter fp: parameters) {
             namedTypes.put(fp.getName(), fp.getType());
         }
         return new NamedArgumentTypes(namedTypes);

@@ -12,6 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
@@ -23,7 +24,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class FunctionDefinition extends Expression {
-    private final List<FormalParameter> formalParameters = new ArrayList<>();
+    private final List<Parameter> formalParameters = new ArrayList<>();
     private final TypeExpression returnTypeExpression;
     private final Expression body;
     private final boolean external;
@@ -37,7 +38,7 @@ public class FunctionDefinition extends Expression {
         this.external = external;
     }
 
-    public List<FormalParameter> getFormalParameters() {
+    public List<Parameter> getFormalParameters() {
         return this.formalParameters;
     }
 
@@ -85,7 +86,7 @@ public class FunctionDefinition extends Expression {
 
     @Override
     public String toString() {
-        String parameters = this.formalParameters.stream().map(FormalParameter::toString).collect(Collectors.joining(","));
+        String parameters = this.formalParameters.stream().map(Parameter::toString).collect(Collectors.joining(","));
         return String.format("%s(%s, %s, %s)", getClass().getSimpleName(), parameters, this.body.toString(), this.external);
     }
 }

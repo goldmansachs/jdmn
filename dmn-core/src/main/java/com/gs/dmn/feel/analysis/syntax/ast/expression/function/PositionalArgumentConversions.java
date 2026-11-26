@@ -12,6 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 
@@ -44,7 +45,7 @@ public class PositionalArgumentConversions extends ArgumentConversions {
     }
 
     @Override
-    public List<Conversion> getConversions(List<FormalParameter> formalParameters) {
+    public List<Conversion> getConversions(List<Parameter> formalParameters) {
         return this.conversions;
     }
 

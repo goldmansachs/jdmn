@@ -12,9 +12,11 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
+
 import java.util.List;
 
 public abstract class ArgumentConversions {
-    public abstract List<Conversion> getConversions(List<FormalParameter> formalParameters);
+    public abstract List<Conversion> getConversions(List<Parameter> formalParameters);
 }
 

@@ -12,6 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.semantics.type;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
@@ -37,7 +38,7 @@ public abstract class ArgumentTypesTest {
 
     @Test
     public void testCompatibleWhenEmpty() {
-        List<FormalParameter> formalParameters = makeFormalParameters(new ArrayList<>());
+        List<Parameter> formalParameters = makeFormalParameters(new ArrayList<>());
         Pair<Boolean, ArgumentConversions> pair = FunctionType.PREDICATE_FUNCTION.compatible(makeArgumentTypes(formalParameters), formalParameters);
         assertTrue(pair.getLeft());
     }
@@ -45,7 +46,7 @@ public abstract class ArgumentTypesTest {
     @Test
     public void testCompatible() {
         List<Type> parameterTypes = Arrays.asList(NumberType.NUMBER, StringType.STRING);
-        List<FormalParameter> formalParameters = makeFormalParameters(parameterTypes);
+        List<Parameter> formalParameters = makeFormalParameters(parameterTypes);
         Pair<Boolean, ArgumentConversions> pair = FunctionType.PREDICATE_FUNCTION.compatible(makeArgumentTypes(formalParameters), formalParameters);
         assertTrue(pair.getLeft());
     }
@@ -53,13 +54,13 @@ public abstract class ArgumentTypesTest {
     @Test
     public void testNotCompatible() {
         List<Type> parameterTypes = Arrays.asList(NumberType.NUMBER, StringType.STRING);
-        List<FormalParameter> formalParameters = makeFormalParameters(parameterTypes);
+        List<Parameter> formalParameters = makeFormalParameters(parameterTypes);
         Pair<Boolean, ArgumentConversions> pair = FunctionType.PREDICATE_FUNCTION.compatible(makeArgumentTypes(new ArrayList<>()), formalParameters);
         assertFalse(pair.getLeft());
         assertNull(pair.getRight());
     }
 
-    protected List<FormalParameter> makeFormalParameters(List<Type> types) {
+    protected List<Parameter> makeFormalParameters(List<Type> types) {
         return types.stream().map(t -> new FormalParameter(newName(), t)).collect(Collectors.toList());
     }
 
@@ -67,5 +68,5 @@ public abstract class ArgumentTypesTest {
         return String.format("name_%d", count++);
     }
 
-    protected abstract ArgumentTypes makeArgumentTypes(List<FormalParameter> parameterTypes);
+    protected abstract ArgumentTypes makeArgumentTypes(List<Parameter> parameterTypes);
 }

@@ -24,13 +24,13 @@ import com.gs.dmn.context.environment.EnvironmentFactory;
 import com.gs.dmn.context.environment.RuntimeEnvironment;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.el.analysis.semantics.type.AnyType;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.semantics.type.FunctionType;
 import com.gs.dmn.feel.analysis.semantics.type.ListType;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.textual.FilterExpression;
 import com.gs.dmn.feel.analysis.syntax.ast.library.ELLib;
@@ -127,9 +127,9 @@ public interface BasicDMNToNativeTransformer<C> {
 
     Type drgElementVariableFEELType(TDRGElement element, DMNContext context);
 
-    List<FEELParameter> drgElementTypeSignature(TDRGElement element);
+    List<Parameter> drgElementTypeSignature(TDRGElement element);
 
-    List<FEELParameter> drgElementTypeSignature(DRGElementReference<? extends TDRGElement> reference);
+    List<Parameter> drgElementTypeSignature(DRGElementReference<? extends TDRGElement> reference);
 
     // applyMap() related methods
     boolean canGenerateApplyMap(TDRGElement element);
@@ -147,7 +147,7 @@ public interface BasicDMNToNativeTransformer<C> {
 
     String drgElementInputPojoClassName(TDRGElement element);
 
-    List<Pair<FEELParameter, NativeParameter>> drgElementArgumentListInputPojo(TDRGElement element);
+    List<Pair<Parameter, NativeParameter>> drgElementArgumentListInputPojo(TDRGElement element);
 
     // applyContext() related methods
     String drgElementSignatureApplyContext(TDRGElement element);
@@ -206,24 +206,24 @@ public interface BasicDMNToNativeTransformer<C> {
     //
     String registryKey(TDRGElement element);
 
-    String applyMapKey(FEELParameter parameter);
+    String applyMapKey(Parameter parameter);
 
     String itemDefinitionSerializationKey(TItemDefinition element);
 
     String outputClauseSerializationKey(TDRGElement element, TOutputClause output);
 
-    String applyContextKey(FEELParameter parameter);
+    String applyContextKey(Parameter parameter);
 
     String applyContextKey(DRGElementReference<? extends TDRGElement> reference);
 
     String cacheKey(TDRGElement element);
 
-    String listenerArgumentsKey(FEELParameter parameter);
+    String listenerArgumentsKey(Parameter parameter);
 
     //
     // Native names
     //
-    String nativeVariableName(FEELParameter parameter);
+    String nativeVariableName(Parameter parameter);
 
     String nativeVariableName(TNamedElement element);
 
@@ -266,7 +266,7 @@ public interface BasicDMNToNativeTransformer<C> {
     //
     // Invocable  related functions
     //
-    List<FormalParameter> invocableFormalParameters(TDRGElement invocable);
+    List<Parameter> invocableFormalParameters(TDRGElement invocable);
 
     List<String> invocableFormalParameterNames(TDRGElement invocable);
 
@@ -297,7 +297,7 @@ public interface BasicDMNToNativeTransformer<C> {
 
     List<DRGElementReference<TInputData>> inputDataClosure(DRGElementReference<TDecision> reference);
 
-    List<FEELParameter> inputDataParametersClosure(DRGElementReference<TDecision> reference);
+    List<Parameter> inputDataParametersClosure(DRGElementReference<TDecision> reference);
 
     String parameterNativeType(TDefinitions model, TInformationItem element);
 
@@ -712,8 +712,8 @@ public interface BasicDMNToNativeTransformer<C> {
                 parentContext.getElement(),
                 getEnvironmentFactory().emptyEnvironment(),
                 RuntimeEnvironment.of());
-        List<FormalParameter> formalParameterList = functionDefinition.getFormalParameters();
-        for (FormalParameter param : formalParameterList) {
+        List<Parameter> formalParameterList = functionDefinition.getFormalParameters();
+        for (Parameter param : formalParameterList) {
             String name = param.getName();
             Type type = param.getType();
             functionContext.addDeclaration(getEnvironmentFactory().makeVariableDeclaration(name, type));

@@ -18,7 +18,7 @@ import com.gs.dmn.DRGElementReference;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.runtime.Pair;
 import com.gs.dmn.serialization.DMNSerializer;
 import com.gs.dmn.tck.ast.TestCases;
@@ -70,14 +70,14 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
     public void testApplyMapKey() {
         // Test TNamedElement and DisplayName kind
         TDRGElement element = this.repository.findDRGElementByName(definitions, "BureauCallType");
-        assertEquals("BureauCallType", transformer.applyMapKey(new FEELParameter(element, null)));
+        assertEquals("BureauCallType", transformer.applyMapKey(new FEELParameter(makeReference(element), null)));
 
         // Test TNamedElement that has a label and DisplayName kind
         element.setLabel("Bureau Call Type Label");
-        assertEquals("Bureau Call Type Label", transformer.applyMapKey(new FEELParameter(element, null)));
+        assertEquals("Bureau Call Type Label", transformer.applyMapKey(new FEELParameter(makeReference(element), null)));
 
         // Test TNamedElement that has a label and SimpleName kind
-        assertEquals("BureauCallType", new MockTransformer(this.repository).applyMapKey(new FEELParameter(element, null)));
+        assertEquals("BureauCallType", new MockTransformer(this.repository).applyMapKey(new FEELParameter(makeReference(element), null)));
 
         // Test reference for single models and DisplayName kind
         DRGElementReference<TDRGElement> reference = this.repository.makeDRGElementReference(element);
@@ -94,14 +94,14 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
     public void testApplyContextKey() {
         // Test TNamedElement and DisplayName kind
         TDRGElement element = this.repository.findDRGElementByName(definitions, "BureauCallType");
-        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.applyContextKey(new FEELParameter(element, null)));
+        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.applyContextKey(new FEELParameter(makeReference(element), null)));
 
         // Test TNamedElement that has a label and DisplayName kind
         element.setLabel("Bureau Call Type Label");
-        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.applyContextKey(new FEELParameter(element, null)));
+        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.applyContextKey(new FEELParameter(makeReference(element), null)));
 
         // Test TNamedElement that has a label, and SimpleName kind
-        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", new MockTransformer(this.repository).applyContextKey(new FEELParameter(element, null)));
+        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", new MockTransformer(this.repository).applyContextKey(new FEELParameter(makeReference(element), null)));
 
         // Test reference for single models and DisplayName kind
         DRGElementReference<TDRGElement> reference = this.repository.makeDRGElementReference(element);
@@ -112,6 +112,10 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
         assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", new MockTransformer(this.repository).applyContextKey(new FEELParameter(reference, null)));
         reference = this.repository.makeDRGElementReference("prefix", element);
         assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", new MockTransformer(this.repository).applyContextKey(new FEELParameter(reference, null)));
+    }
+
+    private Object makeReference(TDRGElement element) {
+        return this.repository.makeDRGElementReference(element);
     }
 
     @Test
@@ -132,14 +136,14 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
     public void testListenerArgumentsKey() {
         // Test TNamedElement and DisplayName kind
         TDRGElement element = this.repository.findDRGElementByName(definitions, "BureauCallType");
-        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.listenerArgumentsKey(new FEELParameter(element, null)));
+        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.listenerArgumentsKey(new FEELParameter(makeReference(element), null)));
 
         // Test TNamedElement that has a label, and DisplayName kind
         element.setLabel("Bureau Call Type Label");
-        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.listenerArgumentsKey(new FEELParameter(element, null)));
+        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", transformer.listenerArgumentsKey(new FEELParameter(makeReference(element), null)));
 
         // Test TNamedElement that has a label, and SimpleName kind
-        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", new MockTransformer(this.repository).listenerArgumentsKey(new FEELParameter(element, null)));
+        assertEquals("http://www.trisotech.com/definitions/_4e0f0b70-d31c-471c-bd52-5ca709ed362b#BureauCallType", new MockTransformer(this.repository).listenerArgumentsKey(new FEELParameter(makeReference(element), null)));
 
         // Test reference for single models and DisplayName kind
         DRGElementReference<TDRGElement> reference = this.repository.makeDRGElementReference(element);
@@ -158,12 +162,12 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
         setUp(pathName);
 
         TInvocable invocable = (TInvocable) this.repository.findDRGElementByName(definitions, "Eligibility rules");
-        List<FormalParameter> formalParameters = transformer.invocableFormalParameters(invocable);
-        List<FEELParameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
+        List<Parameter> formalParameters = transformer.invocableFormalParameters(invocable);
+        List<Parameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
 
         // Check if the order is the same
-        List<String> formalNames = formalParameters.stream().map(FormalParameter::getName).toList();
-        List<String> feelNames = feelParameters.stream().map(FEELParameter::getName).toList();
+        List<String> formalNames = formalParameters.stream().map(Parameter::getName).toList();
+        List<String> feelNames = feelParameters.stream().map(Parameter::getName).toList();
         assertEquals(formalNames, feelNames);
     }
 
@@ -173,12 +177,12 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
         setUp(pathName);
 
         TInvocable invocable = (TInvocable) this.repository.findDRGElementByName(definitions, "Routing Decision Service");
-        List<FormalParameter> formalParameters = transformer.invocableFormalParameters(invocable);
-        List<FEELParameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
+        List<Parameter> formalParameters = transformer.invocableFormalParameters(invocable);
+        List<Parameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
 
         // Check if the order is the same
-        List<String> formalNames = formalParameters.stream().map(FormalParameter::getName).toList();
-        List<String> feelNames = feelParameters.stream().map(FEELParameter::getName).toList();
+        List<String> formalNames = formalParameters.stream().map(Parameter::getName).toList();
+        List<String> feelNames = feelParameters.stream().map(Parameter::getName).toList();
         assertEquals(formalNames, feelNames);
     }
 

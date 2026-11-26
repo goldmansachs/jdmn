@@ -13,11 +13,11 @@
 package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.context.environment.Declaration;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.runtime.Pair;
 
 import java.util.List;
@@ -59,7 +59,7 @@ public class BuiltinOverloadedFunctionType extends FunctionType {
     }
 
     @Override
-    public List<FormalParameter> getParameters() {
+    public List<Parameter> getParameters() {
         throw new SemanticErrorException("Not supported yet");
     }
 

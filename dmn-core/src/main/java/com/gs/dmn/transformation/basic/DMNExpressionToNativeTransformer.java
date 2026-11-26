@@ -18,6 +18,7 @@ import com.gs.dmn.NameUtils;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.context.environment.EnvironmentFactory;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.synthesis.ELTranslator;
@@ -25,7 +26,6 @@ import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.semantics.type.*;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.textual.FilterExpression;
 import com.gs.dmn.feel.lib.StringEscapeUtil;
@@ -662,9 +662,9 @@ public class DMNExpressionToNativeTransformer {
         return argBinding;
     }
 
-    protected List<Statement> makeArguments(List<FormalParameter> formalParameters, Map<String, Statement> argBinding) {
+    protected List<Statement> makeArguments(List<Parameter> formalParameters, Map<String, Statement> argBinding) {
         List<Statement> argList = new ArrayList<>();
-        for (FormalParameter param: formalParameters) {
+        for (Parameter param: formalParameters) {
             String paramName = param.getName();
             if (argBinding.containsKey(paramName)) {
                 // Find corresponding argument value

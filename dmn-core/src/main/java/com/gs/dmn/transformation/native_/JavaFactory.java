@@ -17,17 +17,13 @@ import com.gs.dmn.DRGElementReference;
 import com.gs.dmn.ast.TDecision;
 import com.gs.dmn.ast.TItemDefinition;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.FunctionType;
-import com.gs.dmn.el.analysis.semantics.type.ItemDefinitionType;
-import com.gs.dmn.el.analysis.semantics.type.ListType;
-import com.gs.dmn.el.analysis.semantics.type.Type;
+import com.gs.dmn.el.analysis.semantics.type.*;
 import com.gs.dmn.feel.analysis.semantics.type.BooleanType;
 import com.gs.dmn.feel.analysis.semantics.type.ContextType;
 import com.gs.dmn.feel.analysis.semantics.type.FEELType;
 import com.gs.dmn.feel.analysis.semantics.type.StringType;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral;
 import com.gs.dmn.feel.lib.StringEscapeUtil;
 import com.gs.dmn.feel.lib.reference.TypeReference;
@@ -294,10 +290,10 @@ public class JavaFactory implements NativeFactory {
                 returnType, signature, parametersAssignment, body);
     }
 
-    protected String parametersAssignment(List<FormalParameter> formalParameters, boolean convertTypeToContext) {
+    protected String parametersAssignment(List<Parameter> formalParameters, boolean convertTypeToContext) {
         List<String> parameters = new ArrayList<>();
         for(int i=0; i<formalParameters.size(); i++) {
-            FormalParameter p = formalParameters.get(i);
+            Parameter p = formalParameters.get(i);
             String type = transformer.toNativeType(transformer.convertType(p.getType(), convertTypeToContext));
             String name = transformer.nativeFriendlyVariableName(p.getName());
             parameters.add(makeLambdaParameterAssignment(type, name, i));

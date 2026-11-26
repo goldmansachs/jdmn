@@ -20,6 +20,7 @@ import com.gs.dmn.context.environment.EnvironmentFactory;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.el.analysis.semantics.type.AnyType;
 import com.gs.dmn.el.analysis.semantics.type.NullType;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.synthesis.ELTranslator;
@@ -387,10 +388,10 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     @Override
     public boolean canGenerateApplyMap(TDRGElement element) {
         if (element instanceof TDecision) {
-            List<FEELParameter> parameters = drgElementTypeSignature(element);
+            List<Parameter> parameters = drgElementTypeSignature(element);
             return parameters.stream().allMatch(p -> this.nativeFactory.isSerializable(p.getType()));
         } else if (element instanceof TInvocable) {
-            List<FEELParameter> parameters = drgElementTypeSignature(element);
+            List<Parameter> parameters = drgElementTypeSignature(element);
             return parameters.stream().allMatch(p -> this.nativeFactory.isSerializable(p.getType()));
         } else {
             throw new SemanticErrorException(String.format("No supported yet '%s'", element.getClass().getSimpleName()));
@@ -411,11 +412,11 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     protected String drgElementArgumentListApplyMap(DRGElementReference<? extends TDRGElement> reference) {
         TDRGElement element = reference.getElement();
         if (element instanceof TDecision) {
-            List<FEELParameter> parameters = drgElementTypeSignature(reference);
+            List<Parameter> parameters = drgElementTypeSignature(reference);
             String arguments = parameters.stream().map(this::extractAndConvertInputMember).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else if (element instanceof TInvocable) {
-            List<FEELParameter> parameters = drgElementTypeSignature(reference);
+            List<Parameter> parameters = drgElementTypeSignature(reference);
             String arguments = parameters.stream().map(this::extractAndConvertInputMember).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else {
@@ -423,7 +424,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
         }
     }
 
-    private String extractAndConvertInputMember(FEELParameter parameter) {
+    private String extractAndConvertInputMember(Parameter parameter) {
         String member = extractInputMember(applyMapKey(parameter));
         return String.format("%s", this.nativeFactory.convertArgumentFromString(member, parameter.getType()));
     }
@@ -446,11 +447,11 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     protected String drgElementArgumentListApplyPojo(DRGElementReference<? extends TDRGElement> reference) {
         TDRGElement element = reference.getElement();
         if (element instanceof TDecision) {
-            List<FEELParameter> parameters = drgElementTypeSignature(reference);
+            List<Parameter> parameters = drgElementTypeSignature(reference);
             String arguments = parameters.stream().map(p -> extractInputPojoMember(element, nativeVariableName(p))).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else if (element instanceof TInvocable) {
-            List<FEELParameter> parameters = drgElementTypeSignature(reference);
+            List<Parameter> parameters = drgElementTypeSignature(reference);
             String arguments = parameters.stream().map(p -> extractInputPojoMember(element, nativeVariableName(p))).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else {
@@ -473,17 +474,17 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public List<Pair<FEELParameter, NativeParameter>> drgElementArgumentListInputPojo(TDRGElement element) {
+    public List<Pair<Parameter, NativeParameter>> drgElementArgumentListInputPojo(TDRGElement element) {
         DRGElementReference<? extends TDRGElement> reference = this.dmnModelRepository.makeDRGElementReference(element);
         return drgElementArgumentListInputPojo(reference);
     }
 
-    protected List<Pair<FEELParameter, NativeParameter>> drgElementArgumentListInputPojo(DRGElementReference<? extends TDRGElement> reference) {
-        List<FEELParameter> parameters = drgElementTypeSignature(reference);
+    protected List<Pair<Parameter, NativeParameter>> drgElementArgumentListInputPojo(DRGElementReference<? extends TDRGElement> reference) {
+        List<Parameter> parameters = drgElementTypeSignature(reference);
         return parameters.stream().map(this::makePair).collect(Collectors.toList());
     }
 
-    private Pair<FEELParameter, NativeParameter> makePair(FEELParameter p) {
+    private Pair<Parameter, NativeParameter> makePair(Parameter p) {
         return new Pair<>(p, new NativeParameter(this.nativeFactory.nullableParameterType(toNativeType(p.getType())), nativeVariableName(p)));
     }
 
@@ -501,7 +502,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     @Override
     public boolean shouldGenerateApplyString(TDRGElement element) {
         if (element instanceof TDecision) {
-            List<FEELParameter> parameters = inputDataParametersClosure(this.dmnModelRepository.makeDRGElementReference((TDecision) element));
+            List<Parameter> parameters = inputDataParametersClosure(this.dmnModelRepository.makeDRGElementReference((TDecision) element));
             return parameters.stream().anyMatch(p -> p.getType() != StringType.STRING) && parameters.stream().allMatch(p -> this.nativeFactory.isSerializable(p.getType()));
         } else if (element instanceof TInvocable) {
             return false;
@@ -513,7 +514,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     @Override
     public String drgElementSignatureApplyString(TDRGElement element) {
         if (element instanceof TDecision) {
-            List<FEELParameter> parameters = inputDataParametersClosure(this.dmnModelRepository.makeDRGElementReference((TDecision) element));
+            List<Parameter> parameters = inputDataParametersClosure(this.dmnModelRepository.makeDRGElementReference((TDecision) element));
             String decisionSignature = parameters.stream().map(p -> this.nativeFactory.nullableParameter(toStringNativeType(p.getType()), nativeVariableName(p))).collect(Collectors.joining(", "));
             return augmentSignature(decisionSignature);
         } else {
@@ -524,7 +525,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     @Override
     public String drgElementArgumentListApplyString(TDRGElement element) {
         if (element instanceof TDecision) {
-            List<FEELParameter> parameters = inputDataParametersClosure(this.dmnModelRepository.makeDRGElementReference((TDecision) element));
+            List<Parameter> parameters = inputDataParametersClosure(this.dmnModelRepository.makeDRGElementReference((TDecision) element));
             String arguments = parameters.stream().map(p -> String.format("%s", this.nativeFactory.convertArgumentFromString(nativeVariableName(p), p.getType()))).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else {
@@ -540,7 +541,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
 
     @Override
     public String drgElementSignature(DRGElementReference<? extends TDRGElement> reference) {
-        List<FEELParameter> parameters = drgElementTypeSignature(reference);
+        List<Parameter> parameters = drgElementTypeSignature(reference);
         String decisionSignature = parameters.stream().map(p -> this.nativeFactory.nullableParameter(toNativeType(p.getType()), nativeVariableName(p))).collect(Collectors.joining(", "));
         return augmentSignature(decisionSignature);
     }
@@ -553,13 +554,13 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
 
     @Override
     public List<NativeParameter> drgElementSignatureParameters(DRGElementReference<? extends TDRGElement> reference) {
-        List<FEELParameter> parameters = drgElementTypeSignature(reference);
+        List<Parameter> parameters = drgElementTypeSignature(reference);
         List<NativeParameter> elementSignature = parameters.stream().map(p -> new NativeParameter(this.nativeFactory.nullableParameterType(toNativeType(p.getType())), nativeVariableName(p))).collect(Collectors.toList());
         return augmentSignatureParameters(elementSignature);
     }
 
     @Override
-    public List<FEELParameter> drgElementTypeSignature(DRGElementReference<? extends TDRGElement> reference) {
+    public List<Parameter> drgElementTypeSignature(DRGElementReference<? extends TDRGElement> reference) {
         TDRGElement element = reference.getElement();
         if (element instanceof TBusinessKnowledgeModel) {
             return bkmParameters((DRGElementReference<TBusinessKnowledgeModel>) reference);
@@ -573,7 +574,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public List<FEELParameter> drgElementTypeSignature(TDRGElement element) {
+    public List<Parameter> drgElementTypeSignature(TDRGElement element) {
         DRGElementReference<? extends TDRGElement> reference = this.dmnModelRepository.makeDRGElementReference(element);
         return drgElementTypeSignature(reference);
     }
@@ -582,8 +583,8 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     public List<String> drgElementComplexInputClassNames(TDRGElement element) {
         Set<String> nameSet = new LinkedHashSet<>();
         // Input
-        List<FEELParameter> parameters = drgElementTypeSignature(element);
-        for (FEELParameter parameter : parameters) {
+        List<Parameter> parameters = drgElementTypeSignature(element);
+        for (Parameter parameter : parameters) {
             Type type = parameter.getType();
             addClassName(type, nameSet, true);
         }
@@ -638,7 +639,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
 
     @Override
     public String drgElementArgumentList(DRGElementReference<? extends TDRGElement> reference) {
-        List<FEELParameter> parameters = drgElementTypeSignature(reference);
+        List<Parameter> parameters = drgElementTypeSignature(reference);
         String arguments = parameters.stream().map(p -> String.format("%s", nativeVariableName(p))).collect(Collectors.joining(", "));
         return augmentArgumentList(arguments);
     }
@@ -651,7 +652,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
 
     @Override
     public String drgElementConvertedArgumentList(DRGElementReference<? extends TDRGElement> reference) {
-        List<FEELParameter> parameters = drgElementTypeSignature(reference);
+        List<Parameter> parameters = drgElementTypeSignature(reference);
         String arguments = parameters.stream().map(p -> {
             String paramName = nativeVariableName(p);
             return String.format("%s", convertExpression(paramName, p.getType()));
@@ -735,15 +736,21 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public String applyMapKey(FEELParameter parameter) {
-        Object modelElement = parameter.getModelElement();
-        if (modelElement instanceof DRGElementReference<?> reference) {
-            modelElement = reference.getElement();
+    public String applyMapKey(Parameter parameter) {
+        if (parameter instanceof FEELParameter feelParameter) {
+            Object modelElement = feelParameter.getModelElement();
+            if (modelElement instanceof DRGElementReference<?> reference) {
+                modelElement = reference.getElement();
+            }
+            if (modelElement instanceof TNamedElement namedElement) {
+                return applyMapKey(namedElement);
+            }
+            throw new SemanticErrorException(String.format("Cannot process apply map argument for element '%s'", modelElement == null ? "" : modelElement.getClass().getSimpleName()));
+        } else if (parameter instanceof FormalParameter formalParameter) {
+            return formalParameter.getName();
+        } else {
+            throw new SemanticErrorException("Not supported parameter type '%s'".formatted(parameter == null ? null : parameter.getClass().getSimpleName()));
         }
-        if (modelElement instanceof TNamedElement namedElement) {
-            return applyMapKey(namedElement);
-        }
-        throw new SemanticErrorException(String.format("Cannot process apply map argument for element '%s'", modelElement == null ? "" : modelElement.getClass().getSimpleName()));
     }
 
     private String applyMapKey(TNamedElement element) {
@@ -775,14 +782,20 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public String applyContextKey(FEELParameter parameter) {
-        Object modelElement = parameter.getModelElement();
-        if (modelElement instanceof DRGElementReference<?> reference) {
-            return applyContextKey(reference);
-        } else if (modelElement instanceof TNamedElement namedElement) {
-            return this.dmnModelRepository.qualifiedName(namedElement);
+    public String applyContextKey(Parameter parameter) {
+        if (parameter instanceof FEELParameter feelParameter) {
+            Object modelElement = feelParameter.getModelElement();
+            if (modelElement instanceof DRGElementReference<?> reference) {
+                return applyContextKey(reference);
+            } else if (modelElement instanceof TNamedElement namedElement) {
+                return this.dmnModelRepository.qualifiedName(namedElement);
+            }
+            throw new SemanticErrorException("Cannot process apply context argument for element '%s'".formatted(modelElement == null ? "" : modelElement.getClass().getSimpleName()));
+        } else if (parameter instanceof FormalParameter formalParameter) {
+            return formalParameter.getName();
+        } else {
+            throw new SemanticErrorException("Not supported parameter type '%s'".formatted(parameter == null ? null : parameter.getClass().getSimpleName()));
         }
-        throw new SemanticErrorException(String.format("Cannot process apply context argument for element '%s'", modelElement == null ? "" : modelElement.getClass().getSimpleName()));
     }
 
     @Override
@@ -796,7 +809,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public String listenerArgumentsKey(FEELParameter parameter) {
+    public String listenerArgumentsKey(Parameter parameter) {
         return applyContextKey(parameter);
     }
 
@@ -819,12 +832,18 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     // Native names
     //
     @Override
-    public String nativeVariableName(FEELParameter parameter) {
-        Object obj = parameter.getModelElement();
-        if (obj instanceof DRGElementReference<? extends TDRGElement>) {
-            return nativeVariableName((DRGElementReference<? extends TDRGElement>) obj);
+    public String nativeVariableName(Parameter parameter) {
+        if (parameter instanceof FEELParameter feelParameter) {
+            Object obj = feelParameter.getModelElement();
+            if (obj instanceof DRGElementReference<? extends TDRGElement>) {
+                return nativeVariableName((DRGElementReference<? extends TDRGElement>) obj);
+            } else {
+                return nativeVariableName((TInformationItem) obj);
+            }
+        } else if (parameter instanceof FormalParameter formalParameter) {
+            return nativeVariableName(formalParameter.getName());
         } else {
-            return nativeVariableName((TInformationItem) obj);
+            throw new SemanticErrorException("Not supported parameter type '%s'".formatted(parameter == null ? null : parameter.getClass().getSimpleName()));
         }
     }
 
@@ -832,8 +851,12 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     public String nativeVariableName(TNamedElement element) {
         String name = elementName(element);
         if (StringUtils.isBlank(name)) {
-            throw new SemanticErrorException(String.format("Variable name cannot be null. ItemDefinition id '%s'", element.getId()));
+            throw new SemanticErrorException(String.format("Variable name cannot be null. Element id '%s'", element.getId()));
         }
+        return nativeVariableName(name);
+    }
+
+    private String nativeVariableName(String name) {
         return lowerCaseFirst(name);
     }
 
@@ -993,7 +1016,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public List<FormalParameter> invocableFormalParameters(TDRGElement invocable) {
+    public List<Parameter> invocableFormalParameters(TDRGElement invocable) {
         if (invocable instanceof TBusinessKnowledgeModel) {
             return bkmFormalParameters((TBusinessKnowledgeModel) invocable);
         } else if (invocable instanceof TDecisionService) {
@@ -1005,14 +1028,14 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
 
     @Override
     public List<String> invocableFormalParameterNames(TDRGElement invocable) {
-        List<FormalParameter> formalParameters = invocableFormalParameters(invocable);
-        return formalParameters.stream().map(FormalParameter::getName).collect(Collectors.toList());
+        List<Parameter> formalParameters = invocableFormalParameters(invocable);
+        return formalParameters.stream().map(Parameter::getName).collect(Collectors.toList());
     }
 
     //
     // BKM related functions
     //
-    protected List<FormalParameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
+    protected List<Parameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
         // Check variable.typeRef
         TDefinitions model = this.dmnModelRepository.getModel(bkm);
         TypeReference typeRef = this.dmnModelRepository.variableTypeRef(model, bkm);
@@ -1021,7 +1044,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
             return functionType.getParameters();
         } else if (Type.isNullOrAny(declaredType)) {
             // Infer from expression
-            List<FormalParameter> parameters = new ArrayList<>();
+            List<Parameter> parameters = new ArrayList<>();
             for (TInformationItem parameter : bkm.getEncapsulatedLogic().getFormalParameter()) {
                 Type parameterType = informationItemType(bkm, parameter);
                 parameters.add(new FormalParameter(parameter.getName(), parameterType));
@@ -1032,8 +1055,8 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
         }
     }
 
-    protected List<FEELParameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
-        List<FEELParameter> parameters = new ArrayList<>();
+    protected List<Parameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
+        List<Parameter> parameters = new ArrayList<>();
         TBusinessKnowledgeModel bkm = reference.getElement();
         TFunctionDefinition encapsulatedLogic = bkm.getEncapsulatedLogic();
         List<TInformationItem> formalParameters = encapsulatedLogic.getFormalParameter();
@@ -1047,7 +1070,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     //
     // Decision Service related functions
     //
-    protected List<FormalParameter> dsFormalParameters(TDecisionService service) {
+    protected List<Parameter> dsFormalParameters(TDecisionService service) {
         // Check variable.typeRef
         TDefinitions model = this.dmnModelRepository.getModel(service);
         TypeReference typeRef = this.dmnModelRepository.variableTypeRef(model, service);
@@ -1056,7 +1079,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
             return functionType.getParameters();
         } else if (Type.isNullOrAny(declaredType)) {
             // Infer from inputs
-            List<FormalParameter> parameters = new ArrayList<>();
+            List<Parameter> parameters = new ArrayList<>();
             List<DRGElementReference<? extends TDRGElement>> inputRefs = this.dmnModelRepository.dsInputs(service);
             for (DRGElementReference<? extends TDRGElement> inputRef : inputRefs) {
                 TDRGElement input = inputRef.getElement();
@@ -1075,9 +1098,9 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
         }
     }
 
-    private List<FEELParameter> dsParameters(DRGElementReference<TDecisionService> reference) {
+    private List<Parameter> dsParameters(DRGElementReference<TDecisionService> reference) {
         TDecisionService service = reference.getElement();
-        List<FEELParameter> parameters = new ArrayList<>();
+        List<Parameter> parameters = new ArrayList<>();
         List<DRGElementReference<? extends TDRGElement>> inputRefs = this.dmnModelRepository.dsInputs(service);
         for (DRGElementReference<? extends TDRGElement> inputRef : inputRefs) {
             TDRGElement input = inputRef.getElement();
@@ -1089,7 +1112,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
         return sortParameters(parameters, dsFormalParameters(service));
     }
 
-    private List<FEELParameter> sortParameters(List<FEELParameter> parameters, List<FormalParameter> formalParameters) {
+    private List<Parameter> sortParameters(List<Parameter> parameters, List<Parameter> formalParameters) {
         return parameters.stream()
                 .sorted(Comparator.comparingInt(p -> formalParameters.indexOf(new FormalParameter(p.getName(), p.getType()))))
                 .collect(Collectors.toList());
@@ -1174,10 +1197,10 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
     }
 
     @Override
-    public List<FEELParameter> inputDataParametersClosure(DRGElementReference<TDecision> reference) {
+    public List<Parameter> inputDataParametersClosure(DRGElementReference<TDecision> reference) {
         List<DRGElementReference<TInputData>> allInputDataReferences = inputDataClosure(reference);
 
-        List<FEELParameter> parameters = new ArrayList<>();
+        List<Parameter> parameters = new ArrayList<>();
         for (DRGElementReference<TInputData> inputDataReference : allInputDataReferences) {
             TInputData element = inputDataReference.getElement();
             Type parameterType = toFEELType(element);

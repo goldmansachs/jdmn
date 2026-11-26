@@ -14,6 +14,7 @@ package com.gs.dmn.feel.analysis.semantics;
 
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.context.environment.Declaration;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.semantics.environment.StandardEnvironmentFactory;
 import com.gs.dmn.feel.analysis.semantics.type.*;
@@ -66,14 +67,14 @@ public class FunctionInvocationUtils {
 
         String functionName = functionDeclaration.getName();
         Arguments arguments = element.getArguments();
-        List<FormalParameter> formalParameters = ((FunctionType) originalFunctionType).getParameters();
+        List<Parameter> formalParameters = ((FunctionType) originalFunctionType).getParameters();
         return refineFunctionType(functionName, formalParameters, arguments, originalFunctionType);
     }
 
-    static Type refineFunctionType(String functionName, List<FormalParameter> formalParameters, Arguments arguments, Type originalFunctionType) {
+    static Type refineFunctionType(String functionName, List<Parameter> formalParameters, Arguments arguments, Type originalFunctionType) {
         if ("max".equals(functionName) || "min".equals(functionName)) {
             if (!formalParameters.isEmpty()) {
-                FormalParameter formalParameter = formalParameters.get(0);
+                Parameter formalParameter = formalParameters.get(0);
                 String name = formalParameter.getName();
                 if ("list".equals(name)) {
                     Type inputType = arguments.getArgumentType(0, "list");
@@ -92,7 +93,7 @@ public class FunctionInvocationUtils {
             Type listType = arguments.getArgumentType(0, "list");
             return StandardEnvironmentFactory.makeSublistBuiltInFunctionType(listType);
         } else if("append".equals(functionName)) {
-            FormalParameter formalParameter = formalParameters.get(1);
+            Parameter formalParameter = formalParameters.get(1);
             String name = formalParameter.getName();
             if ("item".equals(name)) {
                 Type listType = arguments.getArgumentType(0, "list");
@@ -111,7 +112,7 @@ public class FunctionInvocationUtils {
             Type newItemType = arguments.getArgumentType(2, "newItem");
             return StandardEnvironmentFactory.makeInsertBeforeBuiltinFunctionType(listType, newItemType);
         } else if("remove".equals(functionName)) {
-            FormalParameter formalParameter = formalParameters.get(1);
+            Parameter formalParameter = formalParameters.get(1);
             String name = formalParameter.getName();
             Type listType = arguments.getArgumentType(0, "list");
             if ("position".equals(name)) {
@@ -288,7 +289,7 @@ public class FunctionInvocationUtils {
                 ArgumentConversions candidateArgumentConversions = candidate.getRight();
                 if (element.getArguments() instanceof NamedArguments) {
                     // candidates are always positional
-                    List<FormalParameter> formalParameters = functionType.getParameters();
+                    List<Parameter> formalParameters = functionType.getParameters();
                     ArgumentTypes matchArgumentTypes = NamedArgumentTypes.toNamedParameterTypes((PositionalArgumentTypes) candidateArgumentTypes, formalParameters);
                     NamedArgumentConversions matchParameterConversions = NamedArgumentConversions.toNamedParameterConversions((PositionalArgumentConversions) candidateArgumentConversions, formalParameters);
                     matches.add(makeDeclarationMatch(declaration, matchArgumentTypes, matchParameterConversions));

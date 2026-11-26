@@ -167,7 +167,7 @@ public class TraversalVisitor<C> extends AbstractVisitor<C, Element> {
         if (body != null) {
             body.accept(this, context);
         }
-        element.getFormalParameters().forEach(p -> p.accept(this, context));
+        element.getFormalParameters().forEach(p -> ((FormalParameter)p).accept(this, context));
         return element;
     }
 

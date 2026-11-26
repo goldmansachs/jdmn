@@ -12,6 +12,8 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,12 +42,12 @@ public class NamedTranslatedArguments extends TranslatedArguments {
     }
 
     @Override
-    public List<Object> argumentList(List<FormalParameter> formalParameters) {
+    public List<Object> argumentList(List<Parameter> formalParameters) {
         List<Object> argList = new ArrayList<>();
         if (arguments == null) {
             return argList;
         }
-        for(FormalParameter parameter: formalParameters) {
+        for(Parameter parameter: formalParameters) {
             if (arguments.containsKey(parameter.getName())) {
                 Object arg = arguments.get(parameter.getName());
                 argList.add(arg);

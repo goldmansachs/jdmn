@@ -12,16 +12,17 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 
 import java.util.*;
 
 public class NamedArgumentConversions extends ArgumentConversions {
-    public static  NamedArgumentConversions toNamedParameterConversions(PositionalArgumentConversions candidateParameterConversions, List<FormalParameter> formalParameters) {
+    public static  NamedArgumentConversions toNamedParameterConversions(PositionalArgumentConversions candidateParameterConversions, List<Parameter> formalParameters) {
         NamedArgumentConversions matchParameterConversions = new NamedArgumentConversions(formalParameters);
         List<Conversion> conversions = candidateParameterConversions.getConversions(formalParameters);
         for (int i = 0; i< formalParameters.size(); i++) {
-            FormalParameter p = formalParameters.get(i);
+            Parameter p = formalParameters.get(i);
             matchParameterConversions.add(p.getName(), conversions.get(i));
         }
         return matchParameterConversions;
@@ -33,9 +34,9 @@ public class NamedArgumentConversions extends ArgumentConversions {
         this(new ArrayList<>());
     }
 
-    public NamedArgumentConversions(List<FormalParameter> parameters) {
+    public NamedArgumentConversions(List<Parameter> parameters) {
         this.conversions = new LinkedHashMap<>();
-        for (FormalParameter parameter: parameters) {
+        for (Parameter parameter: parameters) {
             this.conversions.put(parameter.getName(), new Conversion(ConversionKind.NONE, parameter.getType()));
         }
     }
@@ -49,9 +50,9 @@ public class NamedArgumentConversions extends ArgumentConversions {
     }
 
     @Override
-    public List<Conversion> getConversions(List<FormalParameter> formalParameters) {
+    public List<Conversion> getConversions(List<Parameter> formalParameters) {
         List<Conversion> conversions = new ArrayList<>();
-        for(FormalParameter parameter: formalParameters) {
+        for(Parameter parameter: formalParameters) {
             conversions.add(this.conversions.get(parameter.getName()));
         }
         return conversions;

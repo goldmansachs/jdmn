@@ -12,10 +12,10 @@
  */
 package com.gs.dmn.feel.analysis.semantics.type;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.runtime.Pair;
 
@@ -29,11 +29,11 @@ public class FEELFunctionType extends FunctionType {
     private final FunctionDefinition functionDefinition;
     private final boolean external;
 
-    public FEELFunctionType(List<FormalParameter> parameters, Type returnType, boolean external) {
+    public FEELFunctionType(List<Parameter> parameters, Type returnType, boolean external) {
         this(parameters, returnType, external, null);
     }
 
-    public FEELFunctionType(List<FormalParameter> parameters, Type returnType, boolean external, FunctionDefinition functionDefinition) {
+    public FEELFunctionType(List<Parameter> parameters, Type returnType, boolean external, FunctionDefinition functionDefinition) {
         super(parameters, returnType);
         this.functionDefinition = functionDefinition;
         this.external = external;
@@ -67,7 +67,7 @@ public class FEELFunctionType extends FunctionType {
 
     @Override
     public Pair<Boolean, ArgumentConversions> match(ArgumentTypes argumentTypes) {
-        List<FormalParameter> parameters = getParameters();
+        List<Parameter> parameters = getParameters();
         if (parameters.size() != argumentTypes.size()) {
             return new Pair<>(false, null);
         }

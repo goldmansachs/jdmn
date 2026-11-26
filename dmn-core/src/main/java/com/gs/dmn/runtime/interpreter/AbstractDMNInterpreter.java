@@ -18,6 +18,7 @@ import com.gs.dmn.ast.visitor.NopVisitor;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.context.environment.EnvironmentFactory;
 import com.gs.dmn.el.analysis.semantics.type.NullType;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.interpreter.ELInterpreter;
@@ -26,7 +27,6 @@ import com.gs.dmn.error.LogErrorHandler;
 import com.gs.dmn.error.SemanticError;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.semantics.type.*;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.textual.FilterExpression;
 import com.gs.dmn.feel.analysis.syntax.ast.test.UnaryTests;
 import com.gs.dmn.feel.lib.FEELLib;
@@ -43,7 +43,6 @@ import com.gs.dmn.runtime.function.Function;
 import com.gs.dmn.runtime.listener.*;
 import com.gs.dmn.runtime.listener.EventListener;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
-import com.gs.dmn.transformation.basic.FEELParameter;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -403,9 +402,9 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
     private void bindArguments(TDecisionService service, List<Object> argList, DMNContext serviceContext) {
         // Bind parameters
         List<DRGElementReference<? extends TDRGElement>> inputRefs = this.repository.dsInputs(service);
-        List<FormalParameter> formalParameterList = this.dmnTransformer.invocableFormalParameters(service);
+        List<? extends Parameter> formalParameterList = this.dmnTransformer.invocableFormalParameters(service);
         for (int i = 0; i < formalParameterList.size(); i++) {
-            FormalParameter param = formalParameterList.get(i);
+            Parameter param = formalParameterList.get(i);
             String name = param.getName();
             Type type = param.getType();
             Object value = argList.get(i);
@@ -628,7 +627,7 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
             if (functionType instanceof FunctionType) {
                 // Make args
                 List<Object> argList = new ArrayList<>();
-                for (FormalParameter param : ((FunctionType) functionType).getParameters()) {
+                for (Parameter param : ((FunctionType) functionType).getParameters()) {
                     String paramName = param.getName();
                     if (argBinding.containsKey(paramName)) {
                         Object argValue = argBinding.get(paramName);
@@ -1247,8 +1246,8 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
         private Arguments makeArguments(TDRGElement element, DMNContext context) {
             Arguments arguments = new Arguments();
             DRGElementReference<? extends TDRGElement> reference = repository.makeDRGElementReference(element);
-            List<FEELParameter> parameters = dmnTransformer.drgElementTypeSignature(reference);
-            for (FEELParameter p : parameters) {
+            List<Parameter> parameters = dmnTransformer.drgElementTypeSignature(reference);
+            for (Parameter p : parameters) {
                 String key = dmnTransformer.listenerArgumentsKey(p);
                 Object value = context.lookupBinding(key);
                 arguments.put(key, value);

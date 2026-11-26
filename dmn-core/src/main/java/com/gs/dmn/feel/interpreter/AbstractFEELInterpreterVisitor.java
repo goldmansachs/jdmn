@@ -22,6 +22,7 @@ import com.gs.dmn.context.DMNContextKind;
 import com.gs.dmn.context.environment.Declaration;
 import com.gs.dmn.context.environment.RuntimeEnvironment;
 import com.gs.dmn.el.analysis.semantics.type.AnyType;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.SemanticError;
@@ -786,7 +787,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         // Evaluate function
         Expression function = element.getFunction();
         FunctionType functionType = (FunctionType) function.getType();
-        List<FormalParameter> formalParameters = functionType.getParameters();
+        List<Parameter> formalParameters = functionType.getParameters();
         List<Object> argList = translatedArguments.argumentList(formalParameters);
         return evaluateFunction(function, functionType, argList, context);
     }
@@ -887,7 +888,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         };
     }
 
-    private DMNContext makeFunctionContext(DMNContext context, List<FormalParameter> formalParameters, List<Object> argList) {
+    private DMNContext makeFunctionContext(DMNContext context, List<Parameter> formalParameters, List<Object> argList) {
         DMNContext functionContext = DMNContext.of(
                 context, DMNContextKind.FUNCTION,
                 context.getElement(),
@@ -898,9 +899,9 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         return functionContext;
     }
 
-    private void bindParameters(DMNContext functionContext, List<FormalParameter> formalParameters, List<Object> argList) {
+    private void bindParameters(DMNContext functionContext, List<Parameter> formalParameters, List<Object> argList) {
         for (int i = 0; i < formalParameters.size(); i++) {
-            FormalParameter parameter = formalParameters.get(i);
+            Parameter parameter = formalParameters.get(i);
             String name = parameter.getName();
             Type type = parameter.getType();
             // check for optional and varArgs arguments (builtin functions)

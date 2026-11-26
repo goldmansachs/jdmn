@@ -18,6 +18,7 @@ import com.gs.dmn.TypeReference;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.semantics.type.FEELFunctionType;
@@ -34,7 +35,6 @@ import com.gs.dmn.signavio.extension.MultiInstanceDecisionLogic;
 import com.gs.dmn.transformation.InputParameters;
 import com.gs.dmn.transformation.basic.BasicDMNToJavaTransformer;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
-import com.gs.dmn.transformation.basic.FEELParameter;
 import com.gs.dmn.transformation.lazy.LazyEvaluationDetector;
 import com.gs.dmn.transformation.native_.statement.Statement;
 
@@ -132,7 +132,7 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
         if (this.dmnModelRepository.isBKMLinkedToDecision(element)) {
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision((TBusinessKnowledgeModel) element);
             DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
-            List<FEELParameter> parameters = inputDataParametersClosure(outputReference);
+            List<Parameter> parameters = inputDataParametersClosure(outputReference);
             String decisionSignature = parameters.stream().map(p -> this.nativeFactory.nullableParameter(toNativeType(p.getType()), this.nativeVariableName(p))).collect(Collectors.joining(", "));
             return augmentSignature(decisionSignature);
         } else {
@@ -141,7 +141,7 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     }
 
     @Override
-    public List<FEELParameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
+    public List<Parameter> bkmParameters(DRGElementReference<TBusinessKnowledgeModel> reference) {
         TBusinessKnowledgeModel bkm = reference.getElement();
         if (this.dmnModelRepository.isBKMLinkedToDecision(bkm)) {
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
@@ -157,7 +157,7 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
         if (this.dmnModelRepository.isBKMLinkedToDecision(element)) {
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision((TBusinessKnowledgeModel) element);
             DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
-            List<FEELParameter> parameters = inputDataParametersClosure(outputReference);
+            List<Parameter> parameters = inputDataParametersClosure(outputReference);
             String arguments = parameters.stream().map(p -> String.format("%s", this.nativeVariableName(p))).collect(Collectors.joining(", "));
             return augmentArgumentList(arguments);
         } else {
@@ -171,7 +171,7 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
         if (this.dmnModelRepository.isBKMLinkedToDecision(element)) {
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision((TBusinessKnowledgeModel) element);
             DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
-            List<FEELParameter> parameters = inputDataParametersClosure(outputReference);
+            List<Parameter> parameters = inputDataParametersClosure(outputReference);
             String arguments = parameters.stream().map(p -> {
                 String paramName = this.nativeVariableName(p);
                 return String.format("%s", convertExpression(paramName, p.getType()));
@@ -185,7 +185,7 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     public String bkmLinkedToDecisionToNative(TBusinessKnowledgeModel bkm) {
         TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
         String decisionClassName = drgElementClassName(outputDecision);
-        List<FEELParameter> parameterList = drgElementTypeSignature(outputDecision);
+        List<Parameter> parameterList = drgElementTypeSignature(outputDecision);
         List<String> argListName = parameterList.stream().map(this::nativeVariableName).toList();
         String decisionArgList = String.join(", ", argListName);
         decisionArgList = augmentArgumentList(decisionArgList);
@@ -193,10 +193,10 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     }
 
     @Override
-    public List<FormalParameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
+    public List<Parameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
         TFunctionDefinition encapsulatedLogic = bkm.getEncapsulatedLogic();
         if (encapsulatedLogic == null) {
-            List<FormalParameter> parameters = new ArrayList<>();
+            List<Parameter> parameters = new ArrayList<>();
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
             DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
             List<DRGElementReference<TInputData>> allInputDataReferences = this.dmnModelRepository.inputDataClosure(outputReference, this.drgElementFilter);

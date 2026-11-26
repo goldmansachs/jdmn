@@ -18,9 +18,9 @@ import com.gs.dmn.ImportPath;
 import com.gs.dmn.QualifiedName;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.SemanticErrorException;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.feel.lib.FEELLib;
 import com.gs.dmn.feel.synthesis.type.NativeTypeFactory;
 import com.gs.dmn.runtime.interpreter.DMNInterpreter;
@@ -32,7 +32,6 @@ import com.gs.dmn.tck.ast.TestCase;
 import com.gs.dmn.tck.ast.TestCases;
 import com.gs.dmn.tck.error.TestLocation;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
-import com.gs.dmn.transformation.basic.FEELParameter;
 import com.gs.dmn.transformation.basic.NativeParameter;
 import org.apache.commons.lang3.StringUtils;
 
@@ -172,8 +171,8 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
                 .map(this::inputDataVariableName)
                 .toList();
         // Calculate missing arguments
-        List<FEELParameter> parameters = this.transformer.drgElementTypeSignature(resultNodeInfo.getReference());
-        List<FEELParameter> missingParameters = parameters.stream().filter(p -> !inputNames.contains(transformer.nativeVariableName(p))).toList();
+        List<Parameter> parameters = this.transformer.drgElementTypeSignature(resultNodeInfo.getReference());
+        List<Parameter> missingParameters = parameters.stream().filter(p -> !inputNames.contains(transformer.nativeVariableName(p))).toList();
         List<NativeParameter> missingArgs = missingParameters.stream()
                 .map(p -> new NativeParameter(transformer.getNativeFactory().nullableParameterType(transformer.toNativeType(p.getType())), transformer.nativeVariableName(p)))
                 .toList();
@@ -517,8 +516,8 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
         List<Object> args = new ArrayList<>();
         if (drgElement instanceof TBusinessKnowledgeModel) {
             // Preserve the order in the call, bound by simple name
-            List<FormalParameter> formalParameters = this.transformer.invocableFormalParameters(drgElement);
-            for (FormalParameter parameter: formalParameters) {
+            List<? extends Parameter> formalParameters = this.transformer.invocableFormalParameters(drgElement);
+            for (Parameter parameter: formalParameters) {
                 for (Map.Entry<QualifiedName, Object> entry : inputs.entrySet()) {
                     if (entry.getKey().getName().equals(parameter.getName())) {
                         args.add(entry.getValue());

@@ -12,6 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
@@ -19,7 +20,7 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.type.TypeExpression;
 
 import java.util.Objects;
 
-public class FormalParameter extends Element {
+public class FormalParameter extends Element implements Parameter {
     protected final String name;
     private TypeExpression typeExpression;
     protected Type type;
@@ -48,6 +49,7 @@ public class FormalParameter extends Element {
         }
     }
 
+    @Override
     public String getName() {
         return name;
     }
@@ -56,18 +58,22 @@ public class FormalParameter extends Element {
         return this.typeExpression;
     }
 
+    @Override
     public Type getType() {
         return type;
     }
 
+    @Override
     public void setType(Type type) {
         this.type = type;
     }
 
+    @Override
     public boolean isOptional() {
         return optional;
     }
 
+    @Override
     public boolean isVarArg() {
         return varArg;
     }

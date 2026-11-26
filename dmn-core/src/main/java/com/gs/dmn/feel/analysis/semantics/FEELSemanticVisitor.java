@@ -22,6 +22,7 @@ import com.gs.dmn.context.environment.Declaration;
 import com.gs.dmn.context.environment.VariableDeclaration;
 import com.gs.dmn.el.analysis.semantics.type.AnyType;
 import com.gs.dmn.el.analysis.semantics.type.NullType;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.LogAndThrowErrorHandler;
 import com.gs.dmn.error.SemanticError;
@@ -286,7 +287,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
     @Override
     public Element visit(FunctionDefinition element, DMNContext context) {
         // Analyze parameters
-        element.getFormalParameters().forEach(p -> p.accept(this, context));
+        element.getFormalParameters().forEach(p -> ((FormalParameter)p).accept(this, context));
 
         // Analyze return type
         Type returnType = null;
@@ -781,14 +782,14 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
             if (listType instanceof ListType) {
                 Type elementType = ((ListType) listType).getElementType();
                 if (lambdaExpression instanceof FunctionDefinition) {
-                    List<FormalParameter> formalParameters = ((FunctionDefinition) lambdaExpression).getFormalParameters();
+                    List<Parameter> formalParameters = ((FunctionDefinition) lambdaExpression).getFormalParameters();
                     formalParameters.forEach(p -> p.setType(elementType));
                     success = true;
                 } else if (lambdaExpression instanceof Name) {
                     Declaration declaration = context.lookupVariableDeclaration(((Name) lambdaExpression).getName());
                     Type type = declaration.getType();
                     if (type instanceof FunctionType && !(type instanceof BuiltinFunctionType)) {
-                        List<FormalParameter> formalParameters = ((FunctionType) type).getParameters();
+                        List<Parameter> formalParameters = ((FunctionType) type).getParameters();
                         formalParameters.forEach(p -> p.setType(elementType));
                         success = true;
                     }
@@ -823,13 +824,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
             if (listType instanceof ListType) {
                 Type elementType = ((ListType) listType).getElementType();
                 if (secondArgument instanceof FunctionDefinition) {
-                    List<FormalParameter> formalParameters = ((FunctionDefinition) secondArgument).getFormalParameters();
+                    List<Parameter> formalParameters = ((FunctionDefinition) secondArgument).getFormalParameters();
                     formalParameters.forEach(p -> p.setType(elementType));
                 } else if (secondArgument instanceof Name) {
                     Declaration declaration = context.lookupVariableDeclaration(((Name) secondArgument).getName());
                     Type type = declaration.getType();
                     if (type instanceof FunctionType && !(type instanceof BuiltinFunctionType)) {
-                        List<FormalParameter> formalParameters = ((FunctionType) type).getParameters();
+                        List<Parameter> formalParameters = ((FunctionType) type).getParameters();
                         formalParameters.forEach(p -> p.setType(elementType));
                     }
                 }
@@ -843,7 +844,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
             }
             // Check cardinality and return type of 'match' parameter
             if (secondParameterType instanceof FunctionType) {
-                List<FormalParameter> matchSignature = ((FunctionType) secondParameterType).getParameters();
+                List<Parameter> matchSignature = ((FunctionType) secondParameterType).getParameters();
                 if (matchSignature.size() != 2) {
                     SemanticError error = makeELExpressionError(context, element, String.format("Argument 'match' should have 2 parameters, found '%s'", matchSignature.size()));
                     handleError(error);
@@ -886,9 +887,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
         }
     }
 
-    private void bindNameToTypes(List<FormalParameter> parameters, Arguments arguments) {
+    private void bindNameToTypes(List<Parameter> parameters, Arguments arguments) {
         if (arguments instanceof NamedArguments) {
-            for (FormalParameter p : parameters) {
+            for (Parameter p : parameters) {
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
                     Type newType = ((NamedArguments) arguments).getArguments().get(p.getName()).getType();
@@ -897,7 +898,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
             }
         } else if (arguments instanceof PositionalArguments) {
             for (int i = 0; i < parameters.size(); i++) {
-                FormalParameter p = parameters.get(i);
+                Parameter p = parameters.get(i);
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
                     Type newType = ((PositionalArguments) arguments).getArguments().get(i).getType();
@@ -1136,7 +1137,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Ele
         element.getReturnType().accept(this, context);
 
         // Derive type
-        List<FormalParameter> parameters = element.getParameters().stream().map(e -> new FormalParameter(null, e.getType())).collect(Collectors.toList());
+        List<Parameter> parameters = element.getParameters().stream().map(e -> new FormalParameter(null, e.getType())).collect(Collectors.toList());
         Type returnType = element.getReturnType().getType();
         FunctionType functionType = new FEELFunctionType(parameters, returnType, false);
         element.setType(functionType);

@@ -21,6 +21,7 @@ import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.context.environment.Declaration;
 import com.gs.dmn.context.environment.VariableDeclaration;
 import com.gs.dmn.el.analysis.semantics.type.AnyType;
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.triple.Triple;
 import com.gs.dmn.el.synthesis.triple.Triples;
@@ -567,7 +568,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         // Generate code for function invocation
         Expression function = element.getFunction();
         FunctionType functionType = (FunctionType) function.getType();
-        List<FormalParameter> formalParameters = functionType.getParameters();
+        List<Parameter> formalParameters = functionType.getParameters();
         List<Object> argList = translatedArguments.argumentList(formalParameters);
         Triple functionCode = (Triple) function.accept(this, context);
         if (functionType instanceof LibraryFunctionType) {

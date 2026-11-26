@@ -12,16 +12,17 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Parameter;
 import com.gs.dmn.el.analysis.semantics.type.Type;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class NamedArgumentTypes extends ArgumentTypes {
-    public static  ArgumentTypes toNamedParameterTypes(PositionalArgumentTypes candidateParameterTypes, List<FormalParameter> formalParameters) {
+    public static  ArgumentTypes toNamedParameterTypes(PositionalArgumentTypes candidateParameterTypes, List<Parameter> formalParameters) {
         Map<String, Type> map = new LinkedHashMap<>();
         for (int i = 0; i< formalParameters.size(); i++) {
-            FormalParameter p = formalParameters.get(i);
+            Parameter p = formalParameters.get(i);
             map.put(p.getName(), candidateParameterTypes.getTypes().get(i));
         }
         return new NamedArgumentTypes(map);
