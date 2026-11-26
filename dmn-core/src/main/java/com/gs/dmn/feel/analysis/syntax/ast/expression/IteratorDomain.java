@@ -12,16 +12,17 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 
-public abstract class IteratorDomain<T> extends Element<T> {
-    private T type;
+public abstract class IteratorDomain extends Element {
+    private Type type;
 
-    public T getType() {
+    public Type getType() {
         return type;
     }
 
-    public void setType(T type) {
+    public void setType(Type type) {
         this.type = type;
     }
 }

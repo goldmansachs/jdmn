@@ -16,7 +16,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
 import com.gs.dmn.el.analysis.ELAnalyzer;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.FEELAnalyzerImpl;
 import com.gs.dmn.transformation.InputParameters;
 import com.gs.dmn.transformation.basic.BasicDMNToJavaTransformer;
@@ -30,7 +29,7 @@ public abstract class AbstractStandardBuiltinFunctionsResolutionTest extends Abs
     private final DMNContext dmnContext = basicTransformer.makeBuiltInContext();
 
     @Override
-    protected ELAnalyzer<Type, DMNContext> getFEELAnalyzer() {
+    protected ELAnalyzer<DMNContext> getFEELAnalyzer() {
         return feelAnalyzer;
     }
 

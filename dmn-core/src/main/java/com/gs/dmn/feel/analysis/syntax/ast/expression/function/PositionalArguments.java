@@ -13,6 +13,7 @@
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
 import com.gs.dmn.ModelCoordinates;
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
@@ -23,21 +24,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class PositionalArguments<T> extends Arguments<T> {
-    private final List<Expression<T>> arguments;
+public class PositionalArguments extends Arguments {
+    private final List<Expression> arguments;
 
-    private PositionalTranslatedArguments<T> originalArguments;
-    private PositionalArgumentConversions<T> parameterConversions;
-    private PositionalTranslatedArguments<T> convertedArguments;
+    private PositionalTranslatedArguments originalArguments;
+    private PositionalArgumentConversions parameterConversions;
+    private PositionalTranslatedArguments convertedArguments;
 
-    public PositionalArguments(List<Expression<T>> params) {
+    public PositionalArguments(List<Expression> params) {
         if (params == null) {
             params = new ArrayList<>();
         }
         this.arguments = params;
     }
 
-    public List<Expression<T>> getArguments() {
+    public List<Expression> getArguments() {
         return this.arguments;
     }
 
@@ -47,7 +48,7 @@ public class PositionalArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public Expression<T> getArgument(int position, String name) {
+    public Expression getArgument(int position, String name) {
         if (0 > position || position > this.arguments.size()) {
             return null;
         } else {
@@ -56,11 +57,11 @@ public class PositionalArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public T getArgumentType(int position, String name) {
+    public Type getArgumentType(int position, String name) {
         if (0 > position || position > this.arguments.size()) {
             return null;
         } else {
-            Expression<T> expression = this.arguments.get(position);
+            Expression expression = this.arguments.get(position);
             if (expression == null) {
                 throw new DMNRuntimeException(String.format("Cannot find parameter '%s'", name));
             }
@@ -69,27 +70,27 @@ public class PositionalArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public ArgumentTypes<T> getSignature() {
-        return new PositionalArgumentTypes<>(this.arguments.stream().map(Expression::getType).collect(Collectors.toList()));
+    public ArgumentTypes getSignature() {
+        return new PositionalArgumentTypes(this.arguments.stream().map(Expression::getType).collect(Collectors.toList()));
     }
 
     @Override
-    public void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments) {
-        this.originalArguments = (PositionalTranslatedArguments<T>) originalTranslatedArguments;
+    public void setOriginalArguments(TranslatedArguments originalTranslatedArguments) {
+        this.originalArguments = (PositionalTranslatedArguments) originalTranslatedArguments;
     }
 
     @Override
-    public void setArgumentConversions(ArgumentConversions<T> argumentConversions) {
-        this.parameterConversions = (PositionalArgumentConversions<T>) argumentConversions;
+    public void setArgumentConversions(ArgumentConversions argumentConversions) {
+        this.parameterConversions = (PositionalArgumentConversions) argumentConversions;
     }
 
     @Override
-    public TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
+    public TranslatedArguments convertArguments(TriFunction<Object, Conversion, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
         if (requiresConversion()) {
-            this.convertedArguments = new PositionalTranslatedArguments<>();
+            this.convertedArguments = new PositionalTranslatedArguments();
             for (int i = 0; i < this.parameterConversions.getConversions().size(); i++) {
                 Object arg = this.originalArguments.getArguments().get(i);
-                Conversion<T> conversion = this.parameterConversions.getConversions().get(i);
+                Conversion conversion = this.parameterConversions.getConversions().get(i);
                 Object convertedArg = convertArgument.apply(arg, conversion, coordinates);
                 this.convertedArguments.add(convertedArg);
             }
@@ -107,7 +108,7 @@ public class PositionalArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

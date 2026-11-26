@@ -41,12 +41,12 @@ import java.util.stream.Collectors;
 public class TestLabUtil {
     protected static final Logger LOGGER = LoggerFactory.getLogger(TestLabUtil.class);
 
-    private final BasicDMNToNativeTransformer<Type, DMNContext> transformer;
+    private final BasicDMNToNativeTransformer<DMNContext> transformer;
     private final SignavioDMNModelRepository repository;
     private final NativeExpressionFactory nativeFactory;
     private final NativeTypeFactory typeFactory;
 
-    public TestLabUtil(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    public TestLabUtil(BasicDMNToNativeTransformer<DMNContext> transformer) {
         DMNModelRepository dmnModelRepository = transformer.getDMNModelRepository();
         if (dmnModelRepository instanceof SignavioDMNModelRepository) {
             this.repository = (SignavioDMNModelRepository) dmnModelRepository;

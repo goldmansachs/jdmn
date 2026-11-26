@@ -55,13 +55,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, DURATION, TEST> extends AbstractTest {
-    protected final ELTranslator<Type, DMNContext> feelTranslator;
+    protected final ELTranslator<DMNContext> feelTranslator;
     protected final DMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> dmnInterpreter;
-    protected final ELInterpreter<Type, DMNContext> feelInterpreter;
+    protected final ELInterpreter<DMNContext> feelInterpreter;
 
     protected final EnvironmentFactory environmentFactory;
     private final FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> lib;
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
 
     protected AbstractFEELProcessorTest() {
         DMNDialectDefinition<NUMBER, DATE, TIME, DATE_TIME, DURATION, TEST> dialectDefinition = makeDialect();
@@ -479,7 +479,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
         TIME time = this.lib.time("12:00:00Z");
         DATE_TIME dateTime = this.lib.dateAndTime("2017-01-03T12:00:00Z");
         List<String> list = this.lib.asList("a", "b", "c");
-        Range range = new Range(true, this.lib.number("1"), true, this.lib.number("10"));
+        Range<NUMBER> range = new Range<>(true, this.lib.number("1"), true, this.lib.number("10"));
         List<EnvironmentEntry> entries = Arrays.asList(
                 new EnvironmentEntry("number", NUMBER, number),
                 new EnvironmentEntry("string", STRING, string),
@@ -3190,11 +3190,11 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                                     String expectedAST, String expectedType, String expectedJavaCode, Object expectedGeneratedValue, Object expectedEvaluatedValue) {
         // Analyze input expression
         DMNContext globalContext = makeContext(entries);
-        Expression<Type> inputExpression = (Expression<Type>) this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
+        Expression inputExpression = (Expression) this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
 
         // Analyze input entry
         DMNContext inputEntryContext = this.dmnTransformer.makeUnaryTestContext(inputExpression, globalContext);
-        UnaryTests<Type> inputEntryTest = (UnaryTests<Type>) this.feelTranslator.analyzeUnaryTests(inputEntryText, inputEntryContext);
+        UnaryTests inputEntryTest = (UnaryTests) this.feelTranslator.analyzeUnaryTests(inputEntryText, inputEntryContext);
 
         // Check input entry
         assertEquals(expectedAST, inputEntryTest.toString());
@@ -3212,16 +3212,16 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
 
     protected void doExpressionTest(List<EnvironmentEntry> entries, String inputExpressionText, String expressionText,
                                     String expectedAST, String expectedType, String expectedJavaCode, Object expectedGeneratedValue, Object expectedEvaluatedValue) {
-        Expression<Type> inputExpression = null;
+        Expression inputExpression = null;
         DMNContext globalContext = makeContext(entries);
         if (!StringUtils.isEmpty(inputExpressionText)) {
             // Analyze input expression
-            inputExpression = (Expression<Type>) this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
+            inputExpression = (Expression) this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
         }
 
         // Analyse expression
         DMNContext expressionContext = this.dmnTransformer.makeUnaryTestContext(inputExpression, globalContext);
-        Expression<Type> actual = (Expression<Type>) this.feelTranslator.analyzeExpression(expressionText, expressionContext);
+        Expression actual = (Expression) this.feelTranslator.analyzeExpression(expressionText, expressionContext);
 
         // Check expression
         assertEquals(expectedAST, actual.toString(), "Augmented AST mismatch");
@@ -3241,7 +3241,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                                             String expectedAST, String expectedType, String expectedJavaCode, Object expectedGeneratedValue, Object expectedEvaluatedValue) {
         // Analyze expression
         DMNContext context = makeContext(entries);
-        Expression<Type> expression = (Expression<Type>) this.feelTranslator.analyzeTextualExpressions(expressionText, context);
+        Expression expression = (Expression) this.feelTranslator.analyzeTextualExpressions(expressionText, context);
 
         // Check analysis result
         assertEquals(expectedAST, expression.toString());
@@ -3261,7 +3261,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                                          String expectedAST, String expectedType, String expectedJavaCode, Object expectedGeneratedValue, Object expectedEvaluatedValue) {
         // Analyze expression
         DMNContext context = makeContext(entries);
-        Expression<Type> actual = (Expression<Type>) this.feelTranslator.analyzeBoxedExpression(expressionText, context);
+        Expression actual = (Expression) this.feelTranslator.analyzeBoxedExpression(expressionText, context);
 
         // Check analysis result
         assertEquals(expectedAST, actual.toString());
@@ -3281,7 +3281,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
         assertEquals(expectedEvaluatedValue, expectedGeneratedValue, "Evaluated and generated value mismatch");
     }
 
-    private Result evaluateInputEntry(Expression<Type> inputExpression, DMNContext inputExpressionContext, UnaryTests<Type> inputEntryTest, DMNContext inputEntryContext) {
+    private Result evaluateInputEntry(Expression inputExpression, DMNContext inputExpressionContext, UnaryTests inputEntryTest, DMNContext inputEntryContext) {
         // Evaluate input expression
         Result inputExpressionResult = this.feelInterpreter.evaluateExpression(inputExpression, inputExpressionContext);
         Object inputExpressionValue = Result.value(inputExpressionResult);
@@ -3290,21 +3290,21 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
         return this.feelInterpreter.evaluateUnaryTests(inputEntryTest, inputEntryContext);
     }
 
-    private void doCodeGenerationTest(UnaryTests<Type> inputEntry, DMNContext inputEntryContext, String expectedJavaCode) {
+    private void doCodeGenerationTest(UnaryTests inputEntry, DMNContext inputEntryContext, String expectedJavaCode) {
         if (expectedJavaCode != null) {
             String javaCode = this.feelTranslator.expressionToNative(inputEntry, inputEntryContext);
             assertEquals(expectedJavaCode, javaCode, "Generated code mismatch");
         }
     }
 
-    private void doCodeGenerationTest(Expression<Type> expression, DMNContext expressionContext, String expectedJavaCode) {
+    private void doCodeGenerationTest(Expression expression, DMNContext expressionContext, String expectedJavaCode) {
         if (expectedJavaCode != null) {
             String javaCode = this.feelTranslator.expressionToNative(expression, expressionContext);
             assertEquals(expectedJavaCode, javaCode, "Generated code mismatch");
         }
     }
 
-    private void doEvaluationTest(Expression<Type> inputExpression, DMNContext inputExpressionContext, UnaryTests<Type> inputEntry, DMNContext inputEntryContext, Object expectedEvaluatedValue) {
+    private void doEvaluationTest(Expression inputExpression, DMNContext inputExpressionContext, UnaryTests inputEntry, DMNContext inputEntryContext, Object expectedEvaluatedValue) {
         if (expectedEvaluatedValue != null) {
             Result actualResult = evaluateInputEntry(inputExpression, inputExpressionContext, inputEntry, inputEntryContext);
             Object actualValue = Result.value(actualResult);
@@ -3312,7 +3312,7 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
         }
     }
 
-    private void doEvaluationTest(Expression<Type> expression, DMNContext context, Object expectedEvaluatedValue) {
+    private void doEvaluationTest(Expression expression, DMNContext context, Object expectedEvaluatedValue) {
         if (expectedEvaluatedValue != null) {
             Result actualResult = this.feelInterpreter.evaluateExpression(expression, context);
             Object actualValue = Result.value(actualResult);

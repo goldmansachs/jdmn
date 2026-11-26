@@ -26,7 +26,7 @@ import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
 import java.util.List;
 
 public class SignavioDMNToManifestTransformer extends DMNToManifestTransformer {
-    public SignavioDMNToManifestTransformer(BasicDMNToNativeTransformer<com.gs.dmn.el.analysis.semantics.type.Type, DMNContext> dmnTransformer, BuildLogger logger) {
+    public SignavioDMNToManifestTransformer(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, BuildLogger logger) {
         super(dmnTransformer, logger);
     }
 

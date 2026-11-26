@@ -19,7 +19,7 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Name;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public class NamesVisitor<T, C> extends TraversalVisitor<T, C> {
+public class NamesVisitor<C> extends TraversalVisitor<C> {
     private final Set<String> names;
 
     public NamesVisitor(ErrorHandler errorHandler) {
@@ -35,7 +35,7 @@ public class NamesVisitor<T, C> extends TraversalVisitor<T, C> {
     // Primary expressions
     //
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         if (element == null) {
             return null;
         }

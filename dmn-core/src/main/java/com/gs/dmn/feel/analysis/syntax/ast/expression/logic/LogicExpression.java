@@ -16,12 +16,12 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public abstract class LogicExpression<T> extends Expression<T> {
+public abstract class LogicExpression extends Expression {
     private final String operator;
-    private final Expression<T> leftOperand;
-    private final Expression<T> rightOperand;
+    private final Expression leftOperand;
+    private final Expression rightOperand;
 
-    protected LogicExpression(String operator, Expression<T> leftOperand, Expression<T> rightOperand) {
+    protected LogicExpression(String operator, Expression leftOperand, Expression rightOperand) {
         this.operator = operator;
         this.leftOperand = leftOperand;
         this.rightOperand = rightOperand;
@@ -31,11 +31,11 @@ public abstract class LogicExpression<T> extends Expression<T> {
         return this.operator;
     }
 
-    public Expression<T> getLeftOperand() {
+    public Expression getLeftOperand() {
         return this.leftOperand;
     }
 
-    public Expression<T> getRightOperand() {
+    public Expression getRightOperand() {
         return this.rightOperand;
     }
 
@@ -43,7 +43,7 @@ public abstract class LogicExpression<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        LogicExpression<?> that = (LogicExpression<?>) o;
+        LogicExpression that = (LogicExpression) o;
         return Objects.equals(operator, that.operator) && Objects.equals(leftOperand, that.leftOperand) && Objects.equals(rightOperand, that.rightOperand);
     }
 

@@ -15,19 +15,14 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.arithmetic;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
-public class Exponentiation<T> extends ArithmeticExpression<T> {
-    public Exponentiation(Expression<T> leftOperand, Expression<T> rightOperand) {
+public class Exponentiation extends ArithmeticExpression {
+    public Exponentiation(Expression leftOperand, Expression rightOperand) {
         super("**", leftOperand, rightOperand);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
-    }
-
-    @Override
-    public String toString() {
-        return String.format("%s(%s,%s)", getClass().getSimpleName(), getLeftOperand(), getRightOperand());
     }
 }
 

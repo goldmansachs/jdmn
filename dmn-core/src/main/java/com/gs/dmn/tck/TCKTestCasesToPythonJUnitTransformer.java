@@ -15,7 +15,6 @@ package com.gs.dmn.tck;
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.serialization.TypeDeserializationConfigurer;
 import com.gs.dmn.tck.ast.TestCases;
@@ -36,7 +35,7 @@ public class TCKTestCasesToPythonJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME,
     }
 
     @Override
-    protected void generateExtra(BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
+    protected void generateExtra(BasicDMNToNativeTransformer<DMNContext> basicTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
         if (basicTransformer.isGenerateExtra()) {
             DMNToPythonTransformer.generateInitFiles(basicTransformer, dmnModelRepository, outputRepository, inputParameters.getCharset(), false);
         }

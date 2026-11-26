@@ -17,31 +17,31 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class IfExpression<T> extends Expression<T> {
-    private final Expression<T> condition;
-    private final Expression<T> thenExpression;
-    private final Expression<T> elseExpression;
+public class IfExpression extends Expression {
+    private final Expression condition;
+    private final Expression thenExpression;
+    private final Expression elseExpression;
 
-    public IfExpression(Expression<T> condition, Expression<T> thenExpression, Expression<T> elseExpression) {
+    public IfExpression(Expression condition, Expression thenExpression, Expression elseExpression) {
         this.condition = condition;
         this.thenExpression = thenExpression;
         this.elseExpression = elseExpression;
     }
 
-    public Expression<T> getCondition() {
+    public Expression getCondition() {
         return this.condition;
     }
 
-    public Expression<T> getThenExpression() {
+    public Expression getThenExpression() {
         return this.thenExpression;
     }
 
-    public Expression<T> getElseExpression() {
+    public Expression getElseExpression() {
         return this.elseExpression;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -49,7 +49,7 @@ public class IfExpression<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        IfExpression<?> that = (IfExpression<?>) o;
+        IfExpression that = (IfExpression) o;
         return Objects.equals(condition, that.condition) && Objects.equals(thenExpression, that.thenExpression) && Objects.equals(elseExpression, that.elseExpression);
     }
 

@@ -12,16 +12,14 @@
  */
 package com.gs.dmn.el.synthesis.triple;
 
-import com.gs.dmn.el.analysis.semantics.type.Type;
-
 public class DateTimeLiteral extends LiteralTriple {
-    private final com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral<Type> element;
+    private final com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral element;
 
-    DateTimeLiteral(com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral<Type> element) {
+    DateTimeLiteral(com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral element) {
         this.element = element;
     }
 
-    com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral<Type> getElement() {
+    com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral getElement() {
         return element;
     }
 

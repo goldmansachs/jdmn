@@ -17,7 +17,7 @@ import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Name;
 import com.gs.dmn.feel.analysis.syntax.ast.visitor.CloneVisitor;
 
-public class ReplaceItemFilterVisitor<T, C> extends CloneVisitor<T, C> {
+public class ReplaceItemFilterVisitor<C> extends CloneVisitor<C> {
     private final String oldLambdaParameterName;
     private final String newLambdaParameterName;
 
@@ -31,7 +31,7 @@ public class ReplaceItemFilterVisitor<T, C> extends CloneVisitor<T, C> {
     // Primary expressions
     //
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         if (element == null) {
             return null;
         }

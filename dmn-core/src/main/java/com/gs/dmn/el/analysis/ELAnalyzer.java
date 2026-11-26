@@ -12,5 +12,5 @@
  */
 package com.gs.dmn.el.analysis;
 
-public interface ELAnalyzer<T, C> extends ELTestsAnalyzer<T, C>, ELExpressionsAnalyzer<T, C> {
+public interface ELAnalyzer<C> extends ELTestsAnalyzer<C>, ELExpressionsAnalyzer<C> {
 }

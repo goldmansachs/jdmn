@@ -16,42 +16,42 @@ import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 
 import java.util.*;
 
-public class NamedArgumentConversions<T> extends ArgumentConversions<T> {
-    public static <T> NamedArgumentConversions<T> toNamedParameterConversions(PositionalArgumentConversions<T> candidateParameterConversions, List<FormalParameter<T>> formalParameters) {
-        NamedArgumentConversions<T> matchParameterConversions = new NamedArgumentConversions<>(formalParameters);
-        List<Conversion<T>> conversions = candidateParameterConversions.getConversions(formalParameters);
+public class NamedArgumentConversions extends ArgumentConversions {
+    public static  NamedArgumentConversions toNamedParameterConversions(PositionalArgumentConversions candidateParameterConversions, List<FormalParameter> formalParameters) {
+        NamedArgumentConversions matchParameterConversions = new NamedArgumentConversions(formalParameters);
+        List<Conversion> conversions = candidateParameterConversions.getConversions(formalParameters);
         for (int i = 0; i< formalParameters.size(); i++) {
-            FormalParameter<T> p = formalParameters.get(i);
+            FormalParameter p = formalParameters.get(i);
             matchParameterConversions.add(p.getName(), conversions.get(i));
         }
         return matchParameterConversions;
     }
 
-    private final Map<String, Conversion<T>> conversions;
+    private final Map<String, Conversion> conversions;
 
     public NamedArgumentConversions() {
         this(new ArrayList<>());
     }
 
-    public NamedArgumentConversions(List<FormalParameter<T>> parameters) {
+    public NamedArgumentConversions(List<FormalParameter> parameters) {
         this.conversions = new LinkedHashMap<>();
-        for (FormalParameter<T> parameter: parameters) {
-            this.conversions.put(parameter.getName(), new Conversion<>(ConversionKind.NONE, parameter.getType()));
+        for (FormalParameter parameter: parameters) {
+            this.conversions.put(parameter.getName(), new Conversion(ConversionKind.NONE, parameter.getType()));
         }
     }
 
-    public Map<String, Conversion<T>> getConversions() {
+    public Map<String, Conversion> getConversions() {
         return this.conversions;
     }
 
-    public void add(String key, Conversion<T> conversion) {
+    public void add(String key, Conversion conversion) {
         this.conversions.put(key, conversion);
     }
 
     @Override
-    public List<Conversion<T>> getConversions(List<FormalParameter<T>> formalParameters) {
-        List<Conversion<T>> conversions = new ArrayList<>();
-        for(FormalParameter<T> parameter: formalParameters) {
+    public List<Conversion> getConversions(List<FormalParameter> formalParameters) {
+        List<Conversion> conversions = new ArrayList<>();
+        for(FormalParameter parameter: formalParameters) {
             conversions.add(this.conversions.get(parameter.getName()));
         }
         return conversions;
@@ -61,7 +61,7 @@ public class NamedArgumentConversions<T> extends ArgumentConversions<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        NamedArgumentConversions<?> that = (NamedArgumentConversions<?>) o;
+        NamedArgumentConversions that = (NamedArgumentConversions) o;
         return Objects.equals(this.conversions, that.conversions);
     }
 

@@ -20,7 +20,6 @@ import com.gs.dmn.ast.TDecisionTable;
 import com.gs.dmn.ast.TDefinitions;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.SemanticError;
 import com.gs.dmn.error.ValidationError;
@@ -53,7 +52,7 @@ public class SweepRuleOverlapValidator extends SweepValidator {
 
             // Find the overlapping rules
             DMNModelRepository repository = context.getRepository();
-            ELTranslator<Type, DMNContext> feelTranslator = context.getElTranslator();
+            ELTranslator<DMNContext> feelTranslator = context.getElTranslator();
             List<Integer> ruleIndexList = new ArrayList<>();
             int totalNumberOfRules = decisionTable.getRule().size();
             for (int i = 0; i< totalNumberOfRules; i++) {

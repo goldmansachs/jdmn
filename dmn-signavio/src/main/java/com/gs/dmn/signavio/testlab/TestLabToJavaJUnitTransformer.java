@@ -17,7 +17,6 @@ import com.gs.dmn.ast.TDRGElement;
 import com.gs.dmn.ast.TDecision;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.ValidationError;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.runtime.DMNRuntimeException;
@@ -89,7 +88,7 @@ public class TestLabToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATI
         handleValidationErrors("TestLab errors", validateTestCases(testLabList));
 
         // Translate the test cases to the native platform
-        BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer = this.dialectDefinition.createBasicTransformer(repository, lazyEvaluationDetector, inputParameters);
+        BasicDMNToNativeTransformer<DMNContext> basicTransformer = this.dialectDefinition.createBasicTransformer(repository, lazyEvaluationDetector, inputParameters);
         transformTestCases(testLabList, basicTransformer, outputRepository);
 
         watch.stop();
@@ -115,7 +114,7 @@ public class TestLabToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATI
         return errors;
     }
 
-    private void transformTestCases(List<TestLab> testLabList, BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer, OutputRepository outputRepository) {
+    private void transformTestCases(List<TestLab> testLabList, BasicDMNToNativeTransformer<DMNContext> basicTransformer, OutputRepository outputRepository) {
         // Enhance test cases with item definition information
         TestLabUtil testLabUtil = new TestLabUtil(basicTransformer);
         TestLabEnhancer testLabEnhancer = new TestLabEnhancer(testLabUtil);
@@ -130,7 +129,7 @@ public class TestLabToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATI
         }
     }
 
-    private void transformTestLab(TestLab testLab, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, TestLabUtil testLabUtil, OutputRepository outputRepository, String testClassName) {
+    private void transformTestLab(TestLab testLab, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, TestLabUtil testLabUtil, OutputRepository outputRepository, String testClassName) {
         try {
             String nativePackageName = dmnTransformer.nativeModelPackageName(testLab.getModelName());
 
@@ -151,13 +150,13 @@ public class TestLabToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATI
         }
     }
 
-    private String testClassName(TestLab testLab, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, TestLabUtil testLabUtil) {
+    private String testClassName(TestLab testLab, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, TestLabUtil testLabUtil) {
         List<OutputParameterDefinition> outputParameterDefinitions = testLab.getOutputParameterDefinitions();
         OutputParameterDefinition outputParameterDefinition = outputParameterDefinitions.get(0);
         return testClassName(dmnTransformer, outputParameterDefinition, testLabUtil);
     }
 
-    private String testClassName(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputParameterDefinition outputParameterDefinition, TestLabUtil testLabUtil) {
+    private String testClassName(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputParameterDefinition outputParameterDefinition, TestLabUtil testLabUtil) {
         TDRGElement decision = testLabUtil.findDRGElement(outputParameterDefinition);
         if (decision instanceof TDecision) {
             String requirementName = decision.getName();

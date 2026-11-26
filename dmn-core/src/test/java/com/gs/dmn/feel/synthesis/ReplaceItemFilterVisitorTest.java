@@ -13,7 +13,6 @@
 package com.gs.dmn.feel.synthesis;
 
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.NopErrorHandler;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
@@ -28,7 +27,7 @@ public class ReplaceItemFilterVisitorTest extends BaseVisitorTest {
     private final String newLambdaParameterName = "newName";
 
     @Override
-    protected Visitor<Type, DMNContext, Element<Type>> getVisitor() {
+    protected Visitor<DMNContext, Element> getVisitor() {
         return new ReplaceItemFilterVisitor<>(this.oldLambdaParameterName, this.newLambdaParameterName, NopErrorHandler.INSTANCE);
     }
 
@@ -37,8 +36,8 @@ public class ReplaceItemFilterVisitorTest extends BaseVisitorTest {
     public void testVisitName() {
         super.testVisitName();
 
-        assertEquals("Name(newName)", getVisitor().visit(new Name<>(this.oldLambdaParameterName), null).toString());
-        assertEquals("Name(otherName)", getVisitor().visit(new Name<>("otherName"), null).toString());
+        assertEquals("Name(newName)", getVisitor().visit(new Name(this.oldLambdaParameterName), null).toString());
+        assertEquals("Name(otherName)", getVisitor().visit(new Name("otherName"), null).toString());
     }
 
 }

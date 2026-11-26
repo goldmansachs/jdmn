@@ -48,10 +48,10 @@ public class JsonDescriptionGeneratorTest {
     @Test
     public void testToJsonConvertsLibrary() throws Exception {
         // Create a library.FunctionDeclaration with a named type and a single parameter
-        com.gs.dmn.feel.analysis.syntax.ast.expression.type.NamedTypeExpression<Object> typeExpr = new com.gs.dmn.feel.analysis.syntax.ast.expression.type.NamedTypeExpression<>("number");
-        com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter<Object> formal = new com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter<>("a", typeExpr, null);
-        com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration<Object> libFunc = new com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration<>("sum", List.of(formal), typeExpr);
-        com.gs.dmn.feel.analysis.syntax.ast.library.Library<Object> library = new com.gs.dmn.feel.analysis.syntax.ast.library.Library<>(null, "my-lib", List.of(libFunc));
+        com.gs.dmn.feel.analysis.syntax.ast.expression.type.NamedTypeExpression typeExpr = new com.gs.dmn.feel.analysis.syntax.ast.expression.type.NamedTypeExpression("number");
+        com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter formal = new com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter("a", typeExpr, null);
+        com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration libFunc = new com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration("sum", List.of(formal), typeExpr);
+        com.gs.dmn.feel.analysis.syntax.ast.library.Library library = new com.gs.dmn.feel.analysis.syntax.ast.library.Library(null, "my-lib", List.of(libFunc));
 
         JsonDescriptionGenerator generator = new JsonDescriptionGenerator();
         FEELLibrary feelLibrary = generator.toJson(library);

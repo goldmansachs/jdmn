@@ -13,7 +13,6 @@
 package com.gs.dmn.feel.analysis.syntax.ast.visitor;
 
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.NopErrorHandler;
 import com.gs.dmn.feel.analysis.syntax.ErrorListener;
 import com.gs.dmn.feel.analysis.syntax.antlrv4.FEELLexer;
@@ -64,8 +63,8 @@ public class NamesVisitorTest {
 
     private void testExpression(String text, List<String> expectedNames) {
         FEELParser parser = makeParser(text);
-        Expression<Type> ast = parser.expressionRoot().ast;
-        NamesVisitor<Type, DMNContext> visitor = new NamesVisitor<>(new NopErrorHandler());
+        Expression ast = parser.expressionRoot().ast;
+        NamesVisitor<DMNContext> visitor = new NamesVisitor<>(new NopErrorHandler());
         ast.accept(visitor, null);
         Set<String> actualNames = visitor.getNames();
 
@@ -74,8 +73,8 @@ public class NamesVisitorTest {
 
     private void testUnaryTests(String text, List<String> expectedNames) {
         FEELParser parser = makeParser(text);
-        UnaryTests<Type> ast = parser.unaryTestsRoot().ast;
-        NamesVisitor<Type, DMNContext> visitor = new NamesVisitor<>(new NopErrorHandler());
+        UnaryTests ast = parser.unaryTestsRoot().ast;
+        NamesVisitor<DMNContext> visitor = new NamesVisitor<>(new NopErrorHandler());
         ast.accept(visitor, null);
         Set<String> actualNames = visitor.getNames();
 
@@ -89,7 +88,7 @@ public class NamesVisitorTest {
         CharStream cs = CharStreams.fromString(text);
         FEELLexer lexer = new FEELLexer(cs);
         CommonTokenStream tokens = new CommonTokenStream(lexer);
-        FEELParser feelParser = FEELParser.makeParser(tokens, new ASTFactory<Type, DMNContext>());
+        FEELParser feelParser = FEELParser.makeParser(tokens, new ASTFactory<DMNContext>());
         feelParser.removeErrorListeners();
         feelParser.addErrorListener(new ErrorListener());
         return feelParser;

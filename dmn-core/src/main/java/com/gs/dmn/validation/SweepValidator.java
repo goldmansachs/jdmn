@@ -18,7 +18,6 @@ import com.gs.dmn.ast.visitor.TraversalVisitor;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.ErrorHandler;
 import com.gs.dmn.error.ValidationError;
@@ -63,7 +62,7 @@ public abstract class SweepValidator extends SimpleDMNValidator {
             return new ArrayList<>();
         }
 
-        ELTranslator<Type, DMNContext> feelTranslator = this.dmnDialectDefinition.createFEELTranslator(dmnModelRepository, this.inputParameters);
+        ELTranslator<DMNContext> feelTranslator = this.dmnDialectDefinition.createFEELTranslator(dmnModelRepository, this.inputParameters);
         SweepValidationContext context = new SweepValidationContext(dmnModelRepository, feelTranslator);
         SweepValidatorVisitor visitor = new SweepValidatorVisitor(this.logger, this.errorHandler, this);
         for (TDefinitions definitions: dmnModelRepository.getAllDefinitions()) {

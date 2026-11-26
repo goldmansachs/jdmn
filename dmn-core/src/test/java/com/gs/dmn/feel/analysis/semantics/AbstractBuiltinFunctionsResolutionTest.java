@@ -67,7 +67,7 @@ public abstract class AbstractBuiltinFunctionsResolutionTest {
 
     protected void testFunctionInvocation(String text, String expectedType, boolean error) {
         try {
-            Expression<Type> expression = (Expression<Type>) getFEELAnalyzer().analyzeExpression(text, getDMNContext());
+            Expression expression = (Expression) getFEELAnalyzer().analyzeExpression(text, getDMNContext());
             if (expression instanceof SimpleLiteral) {
                 assertEquals(expectedType, expression.getClass().getSimpleName());
                 assertFalse(error);
@@ -75,7 +75,7 @@ public abstract class AbstractBuiltinFunctionsResolutionTest {
                 assertEquals(expectedType, expression.getClass().getSimpleName());
                 assertFalse(error);
             } else {
-                FunctionInvocation<Type> functionInvocation = (FunctionInvocation<Type>) expression;
+                FunctionInvocation functionInvocation = (FunctionInvocation) expression;
                 Type actualType = functionInvocation.getFunction().getType();
                 assertEquals(expectedType, actualType.toString());
             }
@@ -86,7 +86,7 @@ public abstract class AbstractBuiltinFunctionsResolutionTest {
         }
     }
 
-    protected abstract ELAnalyzer<Type, DMNContext> getFEELAnalyzer();
+    protected abstract ELAnalyzer<DMNContext> getFEELAnalyzer();
 
     protected abstract DMNContext getDMNContext();
 }

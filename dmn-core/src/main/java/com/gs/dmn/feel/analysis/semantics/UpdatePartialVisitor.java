@@ -12,16 +12,17 @@
  */
 package com.gs.dmn.feel.analysis.semantics;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.ErrorHandler;
-import com.gs.dmn.feel.analysis.syntax.ast.visitor.CloneVisitor;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Name;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.textual.ForExpression;
+import com.gs.dmn.feel.analysis.syntax.ast.visitor.CloneVisitor;
 
-public class UpdatePartialVisitor<T, C> extends CloneVisitor<T, C> {
-    private final T partialType;
+public class UpdatePartialVisitor<C> extends CloneVisitor<C> {
+    private final Type partialType;
 
-    public UpdatePartialVisitor(T partialType, ErrorHandler errorHandler) {
+    public UpdatePartialVisitor(Type partialType, ErrorHandler errorHandler) {
         super(errorHandler);
         this.partialType = partialType;
     }
@@ -30,7 +31,7 @@ public class UpdatePartialVisitor<T, C> extends CloneVisitor<T, C> {
     // Primary expressions
     //
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         if (element == null) {
             return null;
         }

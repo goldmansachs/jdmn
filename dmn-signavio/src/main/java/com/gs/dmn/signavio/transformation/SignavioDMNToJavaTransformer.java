@@ -16,7 +16,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.ast.TDefinitions;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.runtime.DMNRuntimeException;
 import com.gs.dmn.runtime.metadata.DMNMetadata;
@@ -50,14 +49,14 @@ public class SignavioDMNToJavaTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATIO
     }
 
     @Override
-    protected void transformModels(DMNModelRepository dmnModelRepository, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository) {
+    protected void transformModels(DMNModelRepository dmnModelRepository, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository) {
         super.transformModels(dmnModelRepository, dmnTransformer, outputRepository);
 
         // Generate metadata
         processManifest(dmnTransformer, DMN_METADATA_FILE_NAME, outputRepository);
     }
 
-    private void processManifest(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, String jsonFileName, OutputRepository outputRepository) {
+    private void processManifest(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, String jsonFileName, OutputRepository outputRepository) {
         String nativePackageName = dmnTransformer.nativeRootPackageName();
         String fileExtension = ".json";
 

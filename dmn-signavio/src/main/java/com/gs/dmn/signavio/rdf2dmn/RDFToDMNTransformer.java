@@ -17,7 +17,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.runtime.DMNRuntimeException;
 import com.gs.dmn.serialization.DMNSerializer;
@@ -84,7 +83,7 @@ public class RDFToDMNTransformer extends AbstractFileTransformer {
     private RDFModel rdfModel;
     private final RDFReader rdfReader;
     private final DMNDialectDefinition<?, ?, ?, ?, ?, ?> dialectDefinition;
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
     private final DMNSerializer dmnSerializer;
 
     public RDFToDMNTransformer(InputParameters inputParameters, BuildLogger logger) {

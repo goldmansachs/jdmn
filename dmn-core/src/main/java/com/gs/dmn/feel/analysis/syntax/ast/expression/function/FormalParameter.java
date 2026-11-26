@@ -12,32 +12,33 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.type.TypeExpression;
 
 import java.util.Objects;
 
-public class FormalParameter<T> extends Element<T> {
+public class FormalParameter extends Element {
     protected final String name;
-    private TypeExpression<T> typeExpression;
-    protected T type;
+    private TypeExpression typeExpression;
+    protected Type type;
 
     protected final boolean optional;
     protected final boolean varArg;
 
-    public FormalParameter(String name, TypeExpression<T> typeExpression, String qualifier) {
+    public FormalParameter(String name, TypeExpression typeExpression, String qualifier) {
         this.name = name;
         this.typeExpression = typeExpression;
         this.optional = "?".equals(qualifier);
         this.varArg = "...".equals(qualifier);
     }
 
-    public FormalParameter(String name, T type) {
+    public FormalParameter(String name, Type type) {
         this(name, type, false, false);
     }
 
-    public FormalParameter(String name, T type, boolean optional, boolean varArg) {
+    public FormalParameter(String name, Type type, boolean optional, boolean varArg) {
         this.name = name;
         this.type = type;
         this.optional = optional;
@@ -51,15 +52,15 @@ public class FormalParameter<T> extends Element<T> {
         return name;
     }
 
-    public TypeExpression<T> getTypeExpression() {
+    public TypeExpression getTypeExpression() {
         return this.typeExpression;
     }
 
-    public T getType() {
+    public Type getType() {
         return type;
     }
 
-    public void setType(T type) {
+    public void setType(Type type) {
         this.type = type;
     }
 
@@ -75,7 +76,7 @@ public class FormalParameter<T> extends Element<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        FormalParameter<?> that = (FormalParameter<?>) o;
+        FormalParameter that = (FormalParameter) o;
         return Objects.equals(name, that.name) &&
                 Objects.equals(typeExpression, that.typeExpression) &&
                 Objects.equals(type, that.type);
@@ -87,7 +88,7 @@ public class FormalParameter<T> extends Element<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

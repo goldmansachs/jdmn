@@ -69,7 +69,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
 
     private final Triples triples;
 
-    public FEELToTripleNativeVisitor(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    public FEELToTripleNativeVisitor(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         super(dmnTransformer);
         this.triples = new Triples();
     }
@@ -87,12 +87,12 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Libraries
     //
     @Override
-    public Object visit(Library<Type> element, DMNContext context) {
+    public Object visit(Library element, DMNContext context) {
         throw new SemanticErrorException("Not supported");
     }
 
     @Override
-    public Object visit(FunctionDeclaration<Type> element, DMNContext context) {
+    public Object visit(FunctionDeclaration element, DMNContext context) {
         throw new SemanticErrorException("Not supported");
     }
 
@@ -100,35 +100,35 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Tests
     //
     @Override
-    public Triple visit(PositiveUnaryTests<Type> element, DMNContext context) {
-        List<PositiveUnaryTest<Type>> simplePositiveUnaryTests = element.getPositiveUnaryTests();
+    public Triple visit(PositiveUnaryTests element, DMNContext context) {
+        List<PositiveUnaryTest> simplePositiveUnaryTests = element.getPositiveUnaryTests();
         List<Triple> operands = simplePositiveUnaryTests.stream().map(t -> (Triple) t.accept(this, context)).collect(Collectors.toList());
         return toBooleanOr(operands);
     }
 
     @Override
-    public Triple visit(NegatedPositiveUnaryTests<Type> element, DMNContext context) {
-        PositiveUnaryTests<Type> simplePositiveUnaryTests = element.getPositiveUnaryTests();
+    public Triple visit(NegatedPositiveUnaryTests element, DMNContext context) {
+        PositiveUnaryTests simplePositiveUnaryTests = element.getPositiveUnaryTests();
         Triple condition = (Triple) simplePositiveUnaryTests.accept(this, context);
         condition = this.triples.makeBuiltinFunctionInvocation("booleanNot", condition);
         return condition;
     }
 
     @Override
-    public Triple visit(Any<Type> element, DMNContext context) {
+    public Triple visit(Any element, DMNContext context) {
         return this.triples.trueConstant();
     }
 
     @Override
-    public Triple visit(ExpressionTest<Type> element, DMNContext context) {
-        Expression<Type> expression = element.getExpression();
+    public Triple visit(ExpressionTest element, DMNContext context) {
+        Expression expression = element.getExpression();
         return (Triple) expression.accept(this, context);
     }
 
     @Override
-    public Triple visit(OperatorRange<Type> element, DMNContext context) {
+    public Triple visit(OperatorRange element, DMNContext context) {
         String operator = normalizeOperator(element.getOperator());
-        Expression<Type> endpoint = element.getEndpoint();
+        Expression endpoint = element.getEndpoint();
         if (context.isExpressionContext()) {
             // Evaluate as range
             Triple endpointValue = (Triple) endpoint.accept(this, context);
@@ -172,9 +172,9 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(EndpointsRange<Type> element, DMNContext context) {
-        Expression<Type> startEndpoint = element.getStart();
-        Expression<Type> endEndpoint = element.getEnd();
+    public Triple visit(EndpointsRange element, DMNContext context) {
+        Expression startEndpoint = element.getStart();
+        Expression endEndpoint = element.getEnd();
         if (context.isExpressionContext()) {
             // Evaluate as range
             Triple startIncluded = this.triples.booleanValueConstant("" + !element.isOpenStart());
@@ -193,10 +193,10 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(ListTest<Type> element, DMNContext context) {
+    public Triple visit(ListTest element, DMNContext context) {
         Type inputExpressionType = context.getInputExpressionType();
 
-        ListLiteral<Type> optimizedListLiteral = element.getOptimizedListLiteral();
+        ListLiteral optimizedListLiteral = element.getOptimizedListLiteral();
         if (optimizedListLiteral != null) {
             // Optimisation
             Type optimizedListType = optimizedListLiteral.getType();
@@ -216,7 +216,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
             }
         } else {
             // test is list of ranges compatible with input
-            ListLiteral<Type> listLiteral = element.getListLiteral();
+            ListLiteral listLiteral = element.getListLiteral();
             Triple nativeList = (Triple) listLiteral.accept(this, context);
             return this.triples.makeBuiltinFunctionInvocation("listContains", nativeList, this.triples.booleanValueLiteral("true"));
         }
@@ -226,7 +226,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Textual expressions
     //
     @Override
-    public Triple visit(FunctionDefinition<Type> element, DMNContext context) {
+    public Triple visit(FunctionDefinition element, DMNContext context) {
         if (element.isStaticTyped()) {
             Triple body = (Triple) element.getBody().accept(this, context);
             return this.triples.makeFunctionDefinition(context.getElement(), element, false, body);
@@ -238,60 +238,60 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(FormalParameter<Type> element, DMNContext context) {
+    public Triple visit(FormalParameter element, DMNContext context) {
         throw new DMNRuntimeException("FEEL '" + element.getClass().getSimpleName() + "' is not supported yet");
     }
 
     @Override
-    public Triple visit(Context<Type> element, DMNContext context) {
+    public Triple visit(Context element, DMNContext context) {
         List<Triple> addMethods = element.getEntries().stream().map(e -> (Triple) e.accept(this, context)).collect(Collectors.toList());
         return this.triples.fluentConstructor(this.dmnTransformer.contextClassName(), addMethods);
     }
 
     @Override
-    public NamedArguments<Type> visit(NamedArguments<Type> element, DMNContext context) {
+    public NamedArguments visit(NamedArguments element, DMNContext context) {
         Map<String, Object> translatedArguments = new LinkedHashMap<>();
-        Map<String, Expression<Type>> arguments = element.getArguments();
+        Map<String, Expression> arguments = element.getArguments();
 
-        for (Map.Entry<String, Expression<Type>> entry : arguments.entrySet()) {
+        for (Map.Entry<String, Expression> entry : arguments.entrySet()) {
             String key = entry.getKey();
-            Expression<Type> expression = entry.getValue();
+            Expression expression = entry.getValue();
             Object value = expression.accept(this, context);
             translatedArguments.put(key, value);
         }
-        element.setOriginalArguments(new NamedTranslatedArguments<>(translatedArguments));
+        element.setOriginalArguments(new NamedTranslatedArguments(translatedArguments));
         return element;
     }
 
     @Override
-    public PositionalArguments<Type> visit(PositionalArguments<Type> element, DMNContext context) {
+    public PositionalArguments visit(PositionalArguments element, DMNContext context) {
         List<Object> translatedArguments = new ArrayList<>();
         element.getArguments().forEach(p -> translatedArguments.add(p.accept(this, context)));
-        element.setOriginalArguments(new PositionalTranslatedArguments<>(translatedArguments));
+        element.setOriginalArguments(new PositionalTranslatedArguments(translatedArguments));
         return element;
     }
 
     @Override
-    public Triple visit(ContextEntry<Type> element, DMNContext context) {
+    public Triple visit(ContextEntry element, DMNContext context) {
         String key = (String) element.getKey().accept(this, context);
         Triple value = (Triple) element.getExpression().accept(this, context);
         return this.triples.makeContextEntry(key, value);
     }
 
     @Override
-    public String visit(ContextEntryKey<Type> element, DMNContext context) {
+    public String visit(ContextEntryKey element, DMNContext context) {
         return String.format("\"%s\"", element.getKey());
     }
 
     @Override
-    public Triple visit(ForExpression<Type> element, DMNContext context) {
+    public Triple visit(ForExpression element, DMNContext context) {
         DMNContext forContext = this.dmnTransformer.makeForContext(context);
 
         // Translate iterators
-        List<Iterator<Type>> iterators = element.getIterators();
+        List<Iterator> iterators = element.getIterators();
         List<Pair<Triple, String>> domainIterators = new ArrayList<>();
-        for (Iterator<Type> it : iterators) {
-            IteratorDomain<Type> expressionDomain = it.getDomain();
+        for (Iterator it : iterators) {
+            IteratorDomain expressionDomain = it.getDomain();
             Triple domain = (Triple) expressionDomain.accept(this, forContext);
             domainIterators.add(new Pair<>(domain, it.getName()));
         }
@@ -303,13 +303,13 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(Iterator<Type> element, DMNContext context) {
+    public Triple visit(Iterator element, DMNContext context) {
         throw new DMNRuntimeException("FEEL '" + element.getClass().getSimpleName() + "' is not supported yet");
     }
 
     @Override
-    public Triple visit(ExpressionIteratorDomain<Type> element, DMNContext context) {
-        Expression<Type> expressionDomain = element.getExpression();
+    public Triple visit(ExpressionIteratorDomain element, DMNContext context) {
+        Expression expressionDomain = element.getExpression();
         Triple domain;
         if (element.getType() instanceof ListType) {
             domain = (Triple) expressionDomain.accept(this, context);
@@ -325,14 +325,14 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
 
     @Override
     // TODO optimize generated code
-    public Triple visit(RangeIteratorDomain<Type> element, DMNContext context) {
+    public Triple visit(RangeIteratorDomain element, DMNContext context) {
         Triple start = (Triple) element.getStart().accept(this, context);
         Triple end = (Triple) element.getEnd().accept(this, context);
         return this.triples.makeBuiltinFunctionInvocation("rangeToList", start, end);
     }
 
     @Override
-    public Triple visit(IfExpression<Type> element, DMNContext context) {
+    public Triple visit(IfExpression element, DMNContext context) {
         Triple condition = (Triple) element.getCondition().accept(this, context);
         Triple thenExp = (Triple) element.getThenExpression().accept(this, context);
         Triple elseExp = (Triple) element.getElseExpression().accept(this, context);
@@ -340,9 +340,9 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(QuantifiedExpression<Type> element, DMNContext context) {
+    public Triple visit(QuantifiedExpression element, DMNContext context) {
         // Transform into equivalent nested for expressions
-        ForExpression<Type> forExpression = element.toForExpression();
+        ForExpression forExpression = element.toForExpression();
 
         // Translate the for expression
         Triple forList = (Triple) forExpression.accept(this, context);
@@ -359,7 +359,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(FilterExpression<Type> element, DMNContext context) {
+    public Triple visit(FilterExpression element, DMNContext context) {
         // Generate source
         Type sourceType = element.getSource().getType();
         Type filterType = element.getFilter().getType();
@@ -408,7 +408,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(InstanceOfExpression<Type> element, DMNContext context) {
+    public Triple visit(InstanceOfExpression element, DMNContext context) {
         try {
             Triple leftOperand = (Triple) element.getLeftOperand().accept(this, context);
             Type rightOperandType = element.getRightOperand().getType();
@@ -422,7 +422,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Expressions
     //
     @Override
-    public Triple visit(ExpressionList<Type> element, DMNContext context) {
+    public Triple visit(ExpressionList element, DMNContext context) {
         throw new DMNRuntimeException("FEEL '" + element.getClass().getSimpleName() + "' is not supported yet");
     }
 
@@ -430,24 +430,24 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Logic expressions
     //
     @Override
-    public Triple visit(Disjunction<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
-        Expression<Type> rightOperand = element.getRightOperand();
+    public Triple visit(Disjunction element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
+        Expression rightOperand = element.getRightOperand();
         String feelOperator = element.getOperator();
         return makeCondition(feelOperator, leftOperand, rightOperand, context, element);
     }
 
     @Override
-    public Triple visit(Conjunction<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
-        Expression<Type> rightOperand = element.getRightOperand();
+    public Triple visit(Conjunction element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
+        Expression rightOperand = element.getRightOperand();
         String feelOperator = element.getOperator();
         return makeCondition(feelOperator, leftOperand, rightOperand, context, element);
     }
 
     @Override
-    public Triple visit(LogicNegation<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
+    public Triple visit(LogicNegation element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
         Triple leftOpd = (Triple) leftOperand.accept(this, context);
         return this.triples.makeBuiltinFunctionInvocation("booleanNot", leftOpd);
     }
@@ -456,18 +456,18 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Comparison expressions
     //
     @Override
-    public Triple visit(Relational<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
-        Expression<Type> rightOperand = element.getRightOperand();
+    public Triple visit(Relational element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
+        Expression rightOperand = element.getRightOperand();
         String feelOperator = element.getOperator();
         return makeCondition(feelOperator, leftOperand, rightOperand, context, element);
     }
 
     @Override
-    public Triple visit(BetweenExpression<Type> element, DMNContext context) {
+    public Triple visit(BetweenExpression element, DMNContext context) {
         Triple value = (Triple) element.getValue().accept(this, context);
-        Expression<Type> leftEndpoint = element.getLeftEndpoint();
-        Expression<Type> rightEndpoint = element.getRightEndpoint();
+        Expression leftEndpoint = element.getLeftEndpoint();
+        Expression rightEndpoint = element.getRightEndpoint();
         Triple leftOpd = (Triple) leftEndpoint.accept(this, context);
         Triple rightOpd = (Triple) rightEndpoint.accept(this, context);
         String feelOperator = "<=";
@@ -479,16 +479,16 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(InExpression<Type> element, DMNContext context) {
-        Expression<Type> valueExp = element.getValue();
-        List<PositiveUnaryTest<Type>> positiveUnaryTests = element.getTests();
+    public Triple visit(InExpression element, DMNContext context) {
+        Expression valueExp = element.getValue();
+        List<PositiveUnaryTest> positiveUnaryTests = element.getTests();
 
         DMNContext testContext = context.isTestContext() ? context : this.dmnTransformer.makeUnaryTestContext(valueExp, context);
         List<Triple> result = new ArrayList<>();
-        for (PositiveUnaryTest<Type> positiveUnaryTest : positiveUnaryTests) {
+        for (PositiveUnaryTest positiveUnaryTest : positiveUnaryTests) {
             Triple condition;
             if (positiveUnaryTest instanceof ExpressionTest) {
-                condition = makeRangeCondition("=", valueExp, ((ExpressionTest<Type>) positiveUnaryTest).getExpression(), context, element);
+                condition = makeRangeCondition("=", valueExp, ((ExpressionTest) positiveUnaryTest).getExpression(), context, element);
             } else {
                 condition = (Triple) positiveUnaryTest.accept(this, testContext);
             }
@@ -505,31 +505,31 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Arithmetic expressions
     //
     @Override
-    public Triple visit(Addition<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
-        Expression<Type> rightOperand = element.getRightOperand();
+    public Triple visit(Addition element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
+        Expression rightOperand = element.getRightOperand();
         String feelOperator = element.getOperator();
         return makeCondition(feelOperator, leftOperand, rightOperand, context, element);
     }
 
     @Override
-    public Triple visit(Multiplication<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
-        Expression<Type> rightOperand = element.getRightOperand();
+    public Triple visit(Multiplication element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
+        Expression rightOperand = element.getRightOperand();
         String feelOperator = element.getOperator();
         return makeCondition(feelOperator, leftOperand, rightOperand, context, element);
     }
 
     @Override
-    public Triple visit(Exponentiation<Type> element, DMNContext context) {
+    public Triple visit(Exponentiation element, DMNContext context) {
         Triple leftOpd = (Triple) element.getLeftOperand().accept(this, context);
         Triple rightOpd = (Triple) element.getRightOperand().accept(this, context);
         return this.triples.makeBuiltinFunctionInvocation("numericExponentiation", leftOpd, rightOpd);
     }
 
     @Override
-    public Triple visit(ArithmeticNegation<Type> element, DMNContext context) {
-        Expression<Type> leftOperand = element.getLeftOperand();
+    public Triple visit(ArithmeticNegation element, DMNContext context) {
+        Expression leftOperand = element.getLeftOperand();
         Triple leftOpd = (Triple) leftOperand.accept(this, context);
         Type type = element.getType();
         if (type == NUMBER) {
@@ -543,8 +543,8 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Postfix expressions
     //
     @Override
-    public Triple visit(PathExpression<Type> element, DMNContext context) {
-        Expression<Type> sourceExpression = element.getSource();
+    public Triple visit(PathExpression element, DMNContext context) {
+        Expression sourceExpression = element.getSource();
         Type sourceType = sourceExpression.getType();
         Triple source = (Triple) sourceExpression.accept(this, context);
         String member = element.getMember();
@@ -553,21 +553,21 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(FunctionInvocation<Type> element, DMNContext context) {
+    public Triple visit(FunctionInvocation element, DMNContext context) {
         // Required to locate error
         ModelCoordinates coordinates = makeExpressionCoordinates(context, element);
 
         // Generate code for arguments
-        Arguments<Type> arguments = element.getArguments();
+        Arguments arguments = element.getArguments();
         arguments.accept(this, context);
 
         // Generate code for conversion
-        TranslatedArguments<Type> translatedArguments = arguments.convertArguments(this::checkBindingArgument, makeExpressionCoordinates(context, element));
+        TranslatedArguments translatedArguments = arguments.convertArguments(this::checkBindingArgument, makeExpressionCoordinates(context, element));
 
         // Generate code for function invocation
-        Expression<Type> function = element.getFunction();
+        Expression function = element.getFunction();
         FunctionType functionType = (FunctionType) function.getType();
-        List<FormalParameter<Type>> formalParameters = functionType.getParameters();
+        List<FormalParameter> formalParameters = functionType.getParameters();
         List<Object> argList = translatedArguments.argumentList(formalParameters);
         Triple functionCode = (Triple) function.accept(this, context);
         if (functionType instanceof LibraryFunctionType) {
@@ -586,7 +586,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
             if (invocable instanceof TInvocable) {
                 List<Triple> operands = visitArgList(argList, coordinates);
                 if (function instanceof Name) {
-                    if (((Name<Type>) function).getName().equals(invocable.getName())) {
+                    if (((Name) function).getName().equals(invocable.getName())) {
                         String qualifiedName = this.dmnTransformer.singletonInvocableInstance((TInvocable) invocable);
                         return this.triples.makeApplyInvocation(qualifiedName, operands);
                     } else {
@@ -630,7 +630,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         argList.add(this.triples.name(dmnTransformer.executionContextVariableName()));
     }
 
-    protected Triple checkBindingArgument(Object param, Conversion<Type> conversion, ModelCoordinates coordinates) {
+    protected Triple checkBindingArgument(Object param, Conversion conversion, ModelCoordinates coordinates) {
         // TODO check constraints
         if (param instanceof Triple) {
             return this.triples.makeConvertExpression((Triple) param, conversion);
@@ -645,42 +645,42 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Primary expressions
     //
     @Override
-    public Triple visit(NumericLiteral<Type> element, DMNContext context) {
+    public Triple visit(NumericLiteral element, DMNContext context) {
         return this.triples.numericLiteral(element.getLexeme());
     }
 
     @Override
-    public Triple visit(StringLiteral<Type> element, DMNContext context) {
+    public Triple visit(StringLiteral element, DMNContext context) {
         String lexeme = element.getLexeme();
         return this.triples.stringLiteral(lexeme);
     }
 
     @Override
-    public Triple visit(BooleanLiteral<Type> element, DMNContext context) {
+    public Triple visit(BooleanLiteral element, DMNContext context) {
         String value = element.getLexeme();
         return this.triples.booleanLiteral(value);
     }
 
     @Override
-    public Triple visit(DateTimeLiteral<Type> element, DMNContext context) {
+    public Triple visit(DateTimeLiteral element, DMNContext context) {
         return this.triples.dateTimeLiteral(element);
     }
 
     @Override
-    public Triple visit(NullLiteral<Type> element, DMNContext context) {
+    public Triple visit(NullLiteral element, DMNContext context) {
         return this.triples.nullLiteral();
     }
 
     @Override
-    public Triple visit(ListLiteral<Type> element, DMNContext context) {
-        List<Expression<Type>> expressionList = element.getExpressionList();
+    public Triple visit(ListLiteral element, DMNContext context) {
+        List<Expression> expressionList = element.getExpressionList();
         List<Triple> elements = expressionList.stream().map(e -> (Triple) e.accept(this, context)).collect(Collectors.toList());
         Type elementType = ((ListType) element.getType()).getElementType();
         return this.triples.makeAsList(elementType, elements);
     }
 
     @Override
-    public Triple visit(QualifiedName<Type> element, DMNContext context) {
+    public Triple visit(QualifiedName element, DMNContext context) {
         if (element.getNames().size() == 1) {
             return nameToNative(element.getNames().get(0), context);
         } else {
@@ -689,7 +689,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     }
 
     @Override
-    public Triple visit(Name<Type> element, DMNContext context) {
+    public Triple visit(Name element, DMNContext context) {
         String name = element.getName();
         return nameToNative(name, context);
     }
@@ -698,27 +698,27 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
     // Type expressions
     //
     @Override
-    public Triple visit(NamedTypeExpression<Type> element, DMNContext context) {
+    public Triple visit(NamedTypeExpression element, DMNContext context) {
         return handleNotSupportedElement(element);
     }
 
     @Override
-    public Triple visit(ContextTypeExpression<Type> element, DMNContext context) {
+    public Triple visit(ContextTypeExpression element, DMNContext context) {
         return handleNotSupportedElement(element);
     }
 
     @Override
-    public Triple visit(RangeTypeExpression<Type> element, DMNContext context) {
+    public Triple visit(RangeTypeExpression element, DMNContext context) {
         return handleNotSupportedElement(element);
     }
 
     @Override
-    public Triple visit(FunctionTypeExpression<Type> element, DMNContext context) {
+    public Triple visit(FunctionTypeExpression element, DMNContext context) {
         return handleNotSupportedElement(element);
     }
 
     @Override
-    public Triple visit(ListTypeExpression<Type> element, DMNContext context) {
+    public Triple visit(ListTypeExpression element, DMNContext context) {
         return handleNotSupportedElement(element);
     }
 
@@ -764,7 +764,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
             return null;
         } else {
             // Evaluate as test
-            Expression<Type> inputExpression = (Expression) context.getInputExpression();
+            Expression inputExpression = (Expression) context.getInputExpression();
             return (Triple) inputExpression.accept(this, context);
         }
     }
@@ -777,7 +777,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         }
     }
 
-    private Triple makeRangeCondition(String feelOperator, Expression<Type> leftOperand, Expression<Type> rightOperand, DMNContext context, Expression<Type> parentElement) {
+    private Triple makeRangeCondition(String feelOperator, Expression leftOperand, Expression rightOperand, DMNContext context, Expression parentElement) {
         Triple leftOpd = (Triple) leftOperand.accept(this, context);
         Triple rightOpd = (Triple) rightOperand.accept(this, context);
         Triple condition;
@@ -790,11 +790,11 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         return condition;
     }
 
-    protected Triple handleNotSupportedElement(Element<Type> element) {
+    protected Triple handleNotSupportedElement(Element element) {
         throw new DMNRuntimeException("FEEL '" + (element == null ? null : element.getClass().getSimpleName()) + "' is not supported in this context");
     }
 
-    protected Triple makeNavigation(Expression<Type> element, Type sourceType, Triple source, String memberName, String memberVariableName, DMNContext context) {
+    protected Triple makeNavigation(Expression element, Type sourceType, Triple source, String memberName, String memberVariableName, DMNContext context) {
         if (sourceType instanceof ImportContextType importContextType) {
             // Try imported DRG element
             DRGElementReference<? extends TDRGElement> memberReference = importContextType.getMemberReference(memberName);
@@ -847,7 +847,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         }
     }
 
-    protected Triple makeCondition(String feelOperator, Expression<Type> leftOperand, Expression<Type> rightOperand, DMNContext context, Expression<Type> parentElement) {
+    protected Triple makeCondition(String feelOperator, Expression leftOperand, Expression rightOperand, DMNContext context, Expression parentElement) {
         Triple leftOpd = (Triple) leftOperand.accept(this, context);
         Triple rightOpd = (Triple) rightOperand.accept(this, context);
         NativeOperator nativeOperator = OperatorDecisionTable.nativeOperator(feelOperator, leftOperand.getType(), rightOperand.getType());
@@ -881,7 +881,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         }
     }
 
-    protected NativeOperator rangeOperator(String feelOperatorName, Expression<Type> leftOperand, Expression<Type> rightOperand, ModelCoordinates coordinates) {
+    protected NativeOperator rangeOperator(String feelOperatorName, Expression leftOperand, Expression rightOperand, ModelCoordinates coordinates) {
         NativeOperator nativeOperator = OperatorDecisionTable.nativeOperator(feelOperatorName, leftOperand.getType(), rightOperand.getType());
         if (nativeOperator != null) {
             return nativeOperator;

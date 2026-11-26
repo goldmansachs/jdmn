@@ -35,10 +35,10 @@ import com.gs.dmn.transformation.native_.NativeFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public abstract class AbstractAnalysisVisitor<T, C, R> extends AbstractVisitor<T, C, R> {
+public abstract class AbstractAnalysisVisitor<C, R> extends AbstractVisitor<C, R> {
     protected static final Logger LOGGER = LoggerFactory.getLogger(AbstractAnalysisVisitor.class);
 
-    protected final BasicDMNToNativeTransformer<T, C> dmnTransformer;
+    protected final BasicDMNToNativeTransformer<C> dmnTransformer;
 
     protected final DMNModelRepository dmnModelRepository;
     protected final EnvironmentFactory environmentFactory;
@@ -49,7 +49,7 @@ public abstract class AbstractAnalysisVisitor<T, C, R> extends AbstractVisitor<T
     protected final DMNEnvironmentFactory dmnEnvironmentFactory;
     protected final ExternalFunctionExtractor functionExtractor;
 
-    protected AbstractAnalysisVisitor(BasicDMNToNativeTransformer<T, C> dmnTransformer, ErrorHandler errorHandler) {
+    protected AbstractAnalysisVisitor(BasicDMNToNativeTransformer<C> dmnTransformer, ErrorHandler errorHandler) {
         super(errorHandler);
         this.dmnTransformer = dmnTransformer;
 
@@ -62,7 +62,7 @@ public abstract class AbstractAnalysisVisitor<T, C, R> extends AbstractVisitor<T
         this.nativeFactory = dmnTransformer.getNativeFactory();
     }
 
-    public BasicDMNToNativeTransformer<T, C> getDmnTransformer() {
+    public BasicDMNToNativeTransformer<C> getDmnTransformer() {
         return dmnTransformer;
     }
 
@@ -83,7 +83,7 @@ public abstract class AbstractAnalysisVisitor<T, C, R> extends AbstractVisitor<T
         return ErrorFactory.makeDMNError(coordinates, errorMessage);
     }
 
-    protected SemanticError makeELExpressionError(DMNContext context, Expression<Type> expression, String errorMessage) {
+    protected SemanticError makeELExpressionError(DMNContext context, Expression expression, String errorMessage) {
         ModelCoordinates coordinates = makeExpressionCoordinates(context, expression);
         return ErrorFactory.makeExpressionError(coordinates, errorMessage);
     }
@@ -94,7 +94,7 @@ public abstract class AbstractAnalysisVisitor<T, C, R> extends AbstractVisitor<T
         return new ModelCoordinates(model, element);
     }
 
-    protected ModelCoordinates makeExpressionCoordinates(DMNContext context, Expression<Type> expression) {
+    protected ModelCoordinates makeExpressionCoordinates(DMNContext context, Expression expression) {
         TDRGElement element = context == null ? null : context.getElement();
         TDefinitions definitions = this.dmnModelRepository.getModel(element);
         return new ModelCoordinates(definitions, element, expression);

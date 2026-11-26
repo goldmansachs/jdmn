@@ -69,14 +69,14 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
     protected final BuildLogger logger;
     protected final ErrorHandler errorHandler;
 
-    protected final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    protected final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
     protected final FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib;
-    protected ELInterpreter<Type, DMNContext> elInterpreter;
+    protected ELInterpreter<DMNContext> elInterpreter;
     protected TypeChecker typeChecker;
 
     protected InterpreterVisitor visitor;
 
-    protected AbstractDMNInterpreter(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
+    protected AbstractDMNInterpreter(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
         this.logger = new Slf4jBuildLogger(LOGGER);
         this.errorHandler = new LogErrorHandler(LOGGER);
         this.dmnTransformer = dmnTransformer;
@@ -87,12 +87,12 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
     }
 
     @Override
-    public BasicDMNToNativeTransformer<Type, DMNContext> getBasicDMNTransformer() {
+    public BasicDMNToNativeTransformer<DMNContext> getBasicDMNTransformer() {
         return this.dmnTransformer;
     }
 
     @Override
-    public ELInterpreter<Type, DMNContext> getElInterpreter() {
+    public ELInterpreter<DMNContext> getElInterpreter() {
         return this.elInterpreter;
     }
 
@@ -403,9 +403,9 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
     private void bindArguments(TDecisionService service, List<Object> argList, DMNContext serviceContext) {
         // Bind parameters
         List<DRGElementReference<? extends TDRGElement>> inputRefs = this.repository.dsInputs(service);
-        List<FormalParameter<Type>> formalParameterList = this.dmnTransformer.invocableFormalParameters(service);
+        List<FormalParameter> formalParameterList = this.dmnTransformer.invocableFormalParameters(service);
         for (int i = 0; i < formalParameterList.size(); i++) {
-            FormalParameter<Type> param = formalParameterList.get(i);
+            FormalParameter param = formalParameterList.get(i);
             String name = param.getName();
             Type type = param.getType();
             Object value = argList.get(i);
@@ -628,7 +628,7 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
             if (functionType instanceof FunctionType) {
                 // Make args
                 List<Object> argList = new ArrayList<>();
-                for (FormalParameter<Type> param : ((FunctionType) functionType).getParameters()) {
+                for (FormalParameter param : ((FunctionType) functionType).getParameters()) {
                     String paramName = param.getName();
                     if (argBinding.containsKey(paramName)) {
                         Object argValue = argBinding.get(paramName);
@@ -659,20 +659,20 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
             TDefinitions model = repository.getModel(element);
 
             // Make entry context
-            Pair<DMNContext, Map<TContextEntry, Expression<Type>>> pair = dmnTransformer.makeContextEnvironment(element, context, parentContext);
+            Pair<DMNContext, Map<TContextEntry, Expression>> pair = dmnTransformer.makeContextEnvironment(element, context, parentContext);
             DMNContext localContext = pair.getLeft();
 
             // Evaluate entries
             Result returnResult = null;
             Map<TContextEntry, Result> entryResultMap = new LinkedHashMap<>();
-            Map<TContextEntry, Expression<Type>> literalExpressionMap = pair.getRight();
+            Map<TContextEntry, Expression> literalExpressionMap = pair.getRight();
             for (TContextEntry entry : context.getContextEntry()) {
                 // Evaluate entry value
                 Result entryResult;
                 TExpression expression = entry.getExpression();
                 if (expression != null) {
                     if (expression instanceof TLiteralExpression) {
-                        Expression<Type> feelExpression = literalExpressionMap.get(entry);
+                        Expression feelExpression = literalExpressionMap.get(entry);
                         entryResult = elInterpreter.evaluateExpression(feelExpression, localContext);
                     } else {
                         entryResult = this.visit(expression, EvaluationContext.makeExpressionEvaluationContext(element, localContext, elementAnnotation));
@@ -1015,7 +1015,7 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
                 // Evaluate input
                 TLiteralExpression inputExpression = inputClause.getInputExpression();
                 String inputExpressionText = inputExpression.getText();
-                Expression<Type> feelInputExpression = elInterpreter.analyzeExpression(inputExpressionText, context);
+                Expression feelInputExpression = elInterpreter.analyzeExpression(inputExpressionText, context);
                 Result inputExpressionResult = elInterpreter.evaluateExpression(feelInputExpression, context);
 
                 // Check input expression
@@ -1055,13 +1055,13 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
             for (int index = 0; index < inputEntry.size(); index++) {
                 TUnaryTests unaryTest = inputEntry.get(index);
                 String text = unaryTest.getText();
-                Expression<Type> inputExpression = inputClauseList.get(index).getExpression();
+                Expression inputExpression = inputClauseList.get(index).getExpression();
                 DMNContext testContext = dmnTransformer.makeUnaryTestContext(inputExpression, context);
                 testContext.bind(DMNContext.INPUT_ENTRY_PLACE_HOLDER, inputClauseList.get(index).getValue());
                 Result result;
                 try {
-                    Expression<Type> ast = elInterpreter.analyzeUnaryTests(text, testContext);
-                    result = elInterpreter.evaluateUnaryTests((UnaryTests<Type>) ast, testContext);
+                    Expression ast = elInterpreter.analyzeUnaryTests(text, testContext);
+                    result = elInterpreter.evaluateUnaryTests((UnaryTests) ast, testContext);
                 } catch (Exception e) {
                     handleError(model, element, String.format("Incorrect unary tests in column %d", index + 1), e);
                     result = Result.of(null, NullType.NULL);
@@ -1177,7 +1177,7 @@ public abstract class AbstractDMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURA
             }
         }
 
-        private Object evaluateDefaultValue(TDRGElement element, TDecisionTable decisionTable, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, DMNContext context, DRGElement elementAnnotation) {
+        private Object evaluateDefaultValue(TDRGElement element, TDecisionTable decisionTable, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, DMNContext context, DRGElement elementAnnotation) {
             if (repository.hasDefaultValue(decisionTable)) {
                 // Evaluate and collect default values
                 List<TOutputClause> outputClauses = decisionTable.getOutput();

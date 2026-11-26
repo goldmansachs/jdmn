@@ -14,13 +14,13 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.literal;
 
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
-public class BooleanLiteral<T> extends SimpleLiteral<T> {
+public class BooleanLiteral extends SimpleLiteral {
     public BooleanLiteral(String value) {
         super(value);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 }

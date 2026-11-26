@@ -17,19 +17,19 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class ExpressionTest<T> extends PositiveUnaryTest<T> {
-    private final Expression<T> expression;
+public class ExpressionTest extends PositiveUnaryTest {
+    private final Expression expression;
 
-    public ExpressionTest(Expression<T> expression) {
+    public ExpressionTest(Expression expression) {
         this.expression = expression;
     }
 
-    public Expression<T> getExpression() {
+    public Expression getExpression() {
         return this.expression;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -37,7 +37,7 @@ public class ExpressionTest<T> extends PositiveUnaryTest<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ExpressionTest<?> that = (ExpressionTest<?>) o;
+        ExpressionTest that = (ExpressionTest) o;
         return Objects.equals(expression, that.expression);
     }
 

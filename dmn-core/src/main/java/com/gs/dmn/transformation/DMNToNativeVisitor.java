@@ -18,7 +18,6 @@ import com.gs.dmn.ModelCoordinates;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.ast.visitor.TraversalVisitor;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.LogErrorHandler;
 import com.gs.dmn.error.SemanticError;
 import com.gs.dmn.error.SemanticErrorException;
@@ -31,14 +30,14 @@ import java.util.List;
 import java.util.Objects;
 
 public class DMNToNativeVisitor extends TraversalVisitor<NativeVisitorContext> {
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
     private final DMNModelRepository dmnModelRepository;
     private final TemplateProcessor templateProcessor;
     private final OutputRepository outputRepository;
     private final List<String> generatedClasses;
     private final String decisionBaseClass;
 
-    public DMNToNativeVisitor(BuildLogger logger, LogErrorHandler errorHandler, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, TemplateProcessor templateProcessor, OutputRepository outputRepository, List<String> generatedClasses, String decisionBaseClass) {
+    public DMNToNativeVisitor(BuildLogger logger, LogErrorHandler errorHandler, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, TemplateProcessor templateProcessor, OutputRepository outputRepository, List<String> generatedClasses, String decisionBaseClass) {
         super(logger, errorHandler);
         this.dmnTransformer = dmnTransformer;
         this.dmnModelRepository = dmnModelRepository;
@@ -124,7 +123,7 @@ public class DMNToNativeVisitor extends TraversalVisitor<NativeVisitorContext> {
         }
     }
 
-    private void transformItemDefinition(TDefinitions definitions, TItemDefinition itemDefinition, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, String baseTemplatePath, String itemDefinitionTemplate, List<String> generatedClasses, OutputRepository outputRepository, String typePackageName, String typeName) {
+    private void transformItemDefinition(TDefinitions definitions, TItemDefinition itemDefinition, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, String baseTemplatePath, String itemDefinitionTemplate, List<String> generatedClasses, OutputRepository outputRepository, String typePackageName, String typeName) {
         String qualifiedName = dmnTransformer.qualifiedNativeName(typePackageName, typeName);
         if (generatedClasses.contains(qualifiedName)) {
             this.logger.warn(String.format("Class '%s' has already been generated", typeName));
@@ -232,7 +231,7 @@ public class DMNToNativeVisitor extends TraversalVisitor<NativeVisitorContext> {
         return element instanceof TDecision || element instanceof TInvocable;
     }
 
-    private void checkDuplicate(List<String> generatedClasses, String pkg, String className, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    private void checkDuplicate(List<String> generatedClasses, String pkg, String className, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         String qualifiedName = dmnTransformer.qualifiedNativeName(pkg, className);
         if (generatedClasses.contains(qualifiedName)) {
             throw new DMNRuntimeException(String.format("Class '%s' has already been generated", qualifiedName));

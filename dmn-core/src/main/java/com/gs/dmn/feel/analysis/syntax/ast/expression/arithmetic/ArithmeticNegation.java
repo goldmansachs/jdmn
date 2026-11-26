@@ -15,13 +15,13 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.arithmetic;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
-public class ArithmeticNegation<T> extends ArithmeticExpression<T> {
-    public ArithmeticNegation(Expression<T> leftOperand) {
+public class ArithmeticNegation extends ArithmeticExpression {
+    public ArithmeticNegation(Expression leftOperand) {
         super("-", leftOperand, null);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

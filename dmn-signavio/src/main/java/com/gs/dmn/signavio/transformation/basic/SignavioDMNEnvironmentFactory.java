@@ -29,7 +29,7 @@ import com.gs.dmn.transformation.basic.StandardDMNEnvironmentFactory;
 public class SignavioDMNEnvironmentFactory extends StandardDMNEnvironmentFactory {
     private final SignavioDMNModelRepository dmnModelRepository;
 
-    public SignavioDMNEnvironmentFactory(BasicDMNToNativeTransformer<Type, DMNContext> basicDMNToNativeTransformer) {
+    public SignavioDMNEnvironmentFactory(BasicDMNToNativeTransformer<DMNContext> basicDMNToNativeTransformer) {
         super(basicDMNToNativeTransformer);
         this.dmnModelRepository = (SignavioDMNModelRepository) super.dmnModelRepository;
     }
@@ -40,7 +40,7 @@ public class SignavioDMNEnvironmentFactory extends StandardDMNEnvironmentFactory
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision((TBusinessKnowledgeModel) element);
             return super.drgElementOutputFEELType(outputDecision);
         } else if (element instanceof TDecision && this.dmnModelRepository.isFreeTextLiteralExpression(element)) {
-            Expression<Type> feelExpression = analyzeExpression(element);
+            Expression feelExpression = analyzeExpression(element);
             if (feelExpression instanceof FunctionDefinition) {
                 Type type = feelExpression.getType();
                 if (type instanceof FEELFunctionType) {
@@ -60,10 +60,10 @@ public class SignavioDMNEnvironmentFactory extends StandardDMNEnvironmentFactory
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision((TBusinessKnowledgeModel) element);
             return super.drgElementOutputFEELType(outputDecision);
         } else if (element instanceof TDecision && this.dmnModelRepository.isFreeTextLiteralExpression(element)) {
-            Expression<Type> feelExpression = analyzeExpression(element);
+            Expression feelExpression = analyzeExpression(element);
             if (feelExpression instanceof FunctionDefinition) {
-                if (((FunctionDefinition<Type>) feelExpression).isExternal()) {
-                    Expression<Type> body = ((FunctionDefinition<Type>) feelExpression).getBody();
+                if (((FunctionDefinition) feelExpression).isExternal()) {
+                    Expression body = ((FunctionDefinition) feelExpression).getBody();
                     return externalFunctionReturnFEELType(element, body);
                 } else {
                     Type type = feelExpression.getType();
@@ -79,7 +79,7 @@ public class SignavioDMNEnvironmentFactory extends StandardDMNEnvironmentFactory
         }
     }
 
-    private Expression<Type> analyzeExpression(TDRGElement element) {
+    private Expression analyzeExpression(TDRGElement element) {
         TLiteralExpression expression = (TLiteralExpression) this.dmnModelRepository.expression(element);
         DMNContext globalContext = this.dmnTransformer.makeGlobalContext(element);
         return this.feelTranslator.analyzeExpression(expression.getText(), globalContext);
@@ -106,8 +106,7 @@ public class SignavioDMNEnvironmentFactory extends StandardDMNEnvironmentFactory
         Declaration declaration;
         if (child instanceof TInputData) {
             declaration = makeVariableDeclaration(child, ((TInputData) child).getVariable());
-        } else if (child instanceof TBusinessKnowledgeModel) {
-            TBusinessKnowledgeModel bkm = (TBusinessKnowledgeModel) child;
+        } else if (child instanceof TBusinessKnowledgeModel bkm) {
             if (this.dmnModelRepository.isBKMLinkedToDecision(bkm)) {
                 TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
                 declaration = makeVariableDeclaration(child, outputDecision.getVariable());

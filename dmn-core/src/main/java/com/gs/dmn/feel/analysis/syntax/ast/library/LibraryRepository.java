@@ -14,7 +14,6 @@ package com.gs.dmn.feel.analysis.syntax.ast.library;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ErrorListener;
 import com.gs.dmn.feel.analysis.syntax.antlrv4.LibraryLexer;
 import com.gs.dmn.feel.analysis.syntax.antlrv4.LibraryParser;
@@ -81,15 +80,15 @@ public class LibraryRepository {
 
     public ELLib createLibrary(LibraryMetadata metadata, DMNContext context) {
         // Parse library
-        Library<?> library = parseLibrary(metadata.getDescriptionPath());
+        Library library = parseLibrary(metadata.getDescriptionPath());
         // Semantic analysis
         return library.analyze(context, metadata);
     }
 
-    public Library<?> parseLibrary(String libPath) {
+    public Library parseLibrary(String libPath) {
         String text = readLibrary(libPath);
         LibraryParser parser = makeParser(text);
-        return (Library<?>) parser.library().ast;
+        return parser.library().ast;
     }
 
     private String readLibrary(String libPath) {
@@ -112,7 +111,7 @@ public class LibraryRepository {
         CharStream cs = CharStreams.fromString(text);
         LibraryLexer lexer = new LibraryLexer(cs);
         CommonTokenStream tokens = new CommonTokenStream(lexer);
-        LibraryParser parser = LibraryParser.makeLibraryParser(tokens, new ASTFactory<Type, DMNContext>());
+        LibraryParser parser = LibraryParser.makeLibraryParser(tokens, new ASTFactory<DMNContext>());
         parser.removeErrorListeners();
         parser.addErrorListener(new ErrorListener());
         return parser;

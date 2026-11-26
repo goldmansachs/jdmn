@@ -43,8 +43,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
-    private static boolean lowerPrecedence(Expression<?> childNode, Expression<?> parentNode) {
+public class ToStringVisitor<C> extends AbstractVisitor<C, String> {
+    private static boolean lowerPrecedence(Expression childNode, Expression parentNode) {
         String prec1 = PRECDEDENCE.get(childNode.getClass());
         String prec2 = PRECDEDENCE.get(parentNode.getClass());
         return (prec1 != null && prec2 != null) ? prec1.compareTo(prec2) < 0 : false;
@@ -110,7 +110,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Libraries
     //
     @Override
-    public String visit(Library<T> element, C context) {
+    public String visit(Library element, C context) {
         if (element == null) {
             return null;
         }
@@ -120,7 +120,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(FunctionDeclaration<T> element, C context) {
+    public String visit(FunctionDeclaration element, C context) {
         if (element == null) {
             return null;
         }
@@ -136,7 +136,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Tests
     //
     @Override
-    public String visit(PositiveUnaryTests<T> element, C context) {
+    public String visit(PositiveUnaryTests element, C context) {
         if (element == null) {
             return null;
         }
@@ -145,13 +145,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(NegatedPositiveUnaryTests<T> element, C context) {
+    public String visit(NegatedPositiveUnaryTests element, C context) {
         if (element == null) {
             return null;
         }
 
         String tests = "";
-        PositiveUnaryTests<T> positiveUnaryTests = element.getPositiveUnaryTests();
+        PositiveUnaryTests positiveUnaryTests = element.getPositiveUnaryTests();
         if (positiveUnaryTests != null) {
             tests = positiveUnaryTests.accept(this, context);
         }
@@ -159,18 +159,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Any<T> element, C context) {
+    public String visit(Any element, C context) {
         return "-";
     }
 
     @Override
-    public String visit(ExpressionTest<T> element, C context) {
+    public String visit(ExpressionTest element, C context) {
         if (element == null) {
             return null;
         }
 
         String expressionText = "";
-        Expression<T> expression = element.getExpression();
+        Expression expression = element.getExpression();
         if (expression != null) {
             expressionText = expression.accept(this, context);
         }
@@ -178,13 +178,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(OperatorRange<T> element, C context) {
+    public String visit(OperatorRange element, C context) {
         if (element == null) {
             return null;
         }
 
         String endpointText = "";
-        Expression<T> endpoint = element.getEndpoint();
+        Expression endpoint = element.getEndpoint();
         if (endpoint != null) {
             endpointText = endpoint.accept(this, context);
         }
@@ -192,18 +192,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(EndpointsRange<T> element, C context) {
+    public String visit(EndpointsRange element, C context) {
         if (element == null) {
             return null;
         }
 
         String startEndpoint = "";
         String endEndpoint = "";
-        Expression<T> start = element.getStart();
+        Expression start = element.getStart();
         if (start != null) {
             startEndpoint = start.accept(this, context);
         }
-        Expression<T> end = element.getEnd();
+        Expression end = element.getEnd();
         if (end != null) {
             endEndpoint = end.accept(this, context);
         }
@@ -211,13 +211,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ListTest<T> element, C context) {
+    public String visit(ListTest element, C context) {
         if (element == null) {
             return null;
         }
 
         String listText = "";
-        ListLiteral<T> listLiteral = element.getListLiteral();
+        ListLiteral listLiteral = element.getListLiteral();
         if (listLiteral != null) {
             listText = listLiteral.accept(this, context);
         }
@@ -228,19 +228,19 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Textual expressions
     //
     @Override
-    public String visit(FunctionDefinition<T> element, C context) {
+    public String visit(FunctionDefinition element, C context) {
         if (element == null) {
             return null;
         }
 
         String bodyText = "";
-        Expression<T> body = element.getBody();
+        Expression body = element.getBody();
         if (body != null) {
             bodyText = body.accept(this, context);
         }
         List<String> parameters = element.getFormalParameters().stream().map(p -> p.accept(this, context)).collect(Collectors.toList());
         String returnText = "";
-        TypeExpression<T> returnTypeExpression = element.getReturnTypeExpression();
+        TypeExpression returnTypeExpression = element.getReturnTypeExpression();
         if (returnTypeExpression != null) {
             returnText = returnTypeExpression.accept(this, context);
         }
@@ -248,13 +248,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(FormalParameter<T> element, C context) {
+    public String visit(FormalParameter element, C context) {
         if (element == null) {
             return null;
         }
 
         String typeText = "";
-        TypeExpression<T> typeExpression = element.getTypeExpression();
+        TypeExpression typeExpression = element.getTypeExpression();
         if (typeExpression != null) {
             typeText = typeExpression.accept(this, context);
         }
@@ -262,7 +262,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Context<T> element, C context) {
+    public String visit(Context element, C context) {
         if (element == null) {
             return null;
         }
@@ -272,18 +272,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ContextEntry<T> element, C context) {
+    public String visit(ContextEntry element, C context) {
         if (element == null) {
             return null;
         }
 
         String keyText = "";
-        ContextEntryKey<T> key = element.getKey();
+        ContextEntryKey key = element.getKey();
         if (key != null) {
             keyText = key.accept(this, context);
         }
         String valueText = "";
-        Expression<T> expression = element.getExpression();
+        Expression expression = element.getExpression();
         if (expression != null) {
             valueText = expression.accept(this, context);
         }
@@ -291,7 +291,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ContextEntryKey<T> element, C context) {
+    public String visit(ContextEntryKey element, C context) {
         if (element == null) {
             return null;
         }
@@ -300,14 +300,14 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ForExpression<T> element, C context) {
+    public String visit(ForExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         List<String> iterators = element.getIterators().stream().map(it -> it.accept(this, context)).collect(Collectors.toList());
         String bodyText = "";
-        Expression<T> body = element.getBody();
+        Expression body = element.getBody();
         if (body != null) {
             bodyText = body.accept(this, context);
         }
@@ -315,13 +315,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Iterator<T> element, C context) {
+    public String visit(Iterator element, C context) {
         if (element == null) {
             return null;
         }
 
         String domainText = "";
-        IteratorDomain<T> domain = element.getDomain();
+        IteratorDomain domain = element.getDomain();
         if (domain != null) {
             domainText = domain.accept(this, context);
         }
@@ -329,13 +329,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ExpressionIteratorDomain<T> element, C context) {
+    public String visit(ExpressionIteratorDomain element, C context) {
         if (element == null) {
             return null;
         }
 
         String expText = "";
-        Expression<T> expression = element.getExpression();
+        Expression expression = element.getExpression();
         if (expression != null) {
             expText = expression.accept(this, context);
         }
@@ -343,18 +343,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(RangeIteratorDomain<T> element, C context) {
+    public String visit(RangeIteratorDomain element, C context) {
         if (element == null) {
             return null;
         }
 
         String startText = "";
-        Expression<T> start = element.getStart();
+        Expression start = element.getStart();
         if (start != null) {
             startText = start.accept(this, context);
         }
         String endText = "";
-        Expression<T> end = element.getEnd();
+        Expression end = element.getEnd();
         if (end != null) {
             endText = end.accept(this, context);
         }
@@ -362,23 +362,23 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(IfExpression<T> element, C context) {
+    public String visit(IfExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         String conditionText = "";
-        Expression<T> condition = element.getCondition();
+        Expression condition = element.getCondition();
         if (condition != null) {
             conditionText = condition.accept(this, context);
         }
         String thenText = "";
-        Expression<T> thenExpression = element.getThenExpression();
+        Expression thenExpression = element.getThenExpression();
         if (thenExpression != null) {
             thenText = thenExpression.accept(this, context);
         }
         String elseText = "";
-        Expression<T> elseExpression = element.getElseExpression();
+        Expression elseExpression = element.getElseExpression();
         if (elseExpression != null) {
             elseText = elseExpression.accept(this, context);
         }
@@ -386,14 +386,14 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(QuantifiedExpression<T> element, C context) {
+    public String visit(QuantifiedExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         List<String> iterators = element.getIterators().stream().map(it -> it.accept(this, context)).collect(Collectors.toList());
         String bodyText = "";
-        Expression<T> body = element.getBody();
+        Expression body = element.getBody();
         if (body != null) {
             bodyText = body.accept(this, context);
         }
@@ -401,18 +401,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(FilterExpression<T> element, C context) {
+    public String visit(FilterExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         String sourceText = "";
-        Expression<T> source = element.getSource();
+        Expression source = element.getSource();
         if (source != null) {
             sourceText = source.accept(this, context);
         }
         String filterText = "";
-        Expression<T> filter = element.getFilter();
+        Expression filter = element.getFilter();
         if (filter != null) {
             filterText = filter.accept(this, context);
         }
@@ -420,18 +420,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(InstanceOfExpression<T> element, C context) {
+    public String visit(InstanceOfExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         String leftOperandText = "";
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperandText = leftOperand.accept(this, context);
         }
         String rightOperandText = "";
-        TypeExpression<T> rightOperand = element.getRightOperand();
+        TypeExpression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperandText = rightOperand.accept(this, context);
         }
@@ -442,7 +442,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Expressions
     //
     @Override
-    public String visit(ExpressionList<T> element, C context) {
+    public String visit(ExpressionList element, C context) {
         if (element == null) {
             return null;
         }
@@ -454,7 +454,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Logic expressions
     //
     @Override
-    public String visit(Conjunction<T> element, C context) {
+    public String visit(Conjunction element, C context) {
         if (element == null) {
             return null;
         }
@@ -463,7 +463,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Disjunction<T> element, C context) {
+    public String visit(Disjunction element, C context) {
         if (element == null) {
             return null;
         }
@@ -472,7 +472,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(LogicNegation<T> element, C context) {
+    public String visit(LogicNegation element, C context) {
         if (element == null) {
             return null;
         }
@@ -484,7 +484,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Comparison expressions
     //
     @Override
-    public String visit(Relational<T> element, C context) {
+    public String visit(Relational element, C context) {
         if (element == null) {
             return null;
         }
@@ -493,23 +493,23 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(BetweenExpression<T> element, C context) {
+    public String visit(BetweenExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         String valueText = "";
-        Expression<T> value = element.getValue();
+        Expression value = element.getValue();
         if (value != null) {
             valueText = value.accept(this, context);
         }
         String leftEndpointText = "";
-        Expression<T> leftEndpoint = element.getLeftEndpoint();
+        Expression leftEndpoint = element.getLeftEndpoint();
         if (leftEndpoint != null) {
             leftEndpointText = leftEndpoint.accept(this, context);
         }
         String rightEndpointText = "";
-        Expression<T> rightEndpoint = element.getRightEndpoint();
+        Expression rightEndpoint = element.getRightEndpoint();
         if (rightEndpoint != null) {
             rightEndpointText = rightEndpoint.accept(this, context);
         }
@@ -518,13 +518,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
 
 
     @Override
-    public String visit(InExpression<T> element, C context) {
+    public String visit(InExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         String valueText = "";
-        Expression<T> value = element.getValue();
+        Expression value = element.getValue();
         if (value != null) {
             valueText = value.accept(this, context);
         }
@@ -536,7 +536,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Arithmetic expressions
     //
     @Override
-    public String visit(Addition<T> element, C context) {
+    public String visit(Addition element, C context) {
         if (element == null) {
             return null;
         }
@@ -545,7 +545,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Multiplication<T> element, C context) {
+    public String visit(Multiplication element, C context) {
         if (element == null) {
             return null;
         }
@@ -554,7 +554,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Exponentiation<T> element, C context) {
+    public String visit(Exponentiation element, C context) {
         if (element == null) {
             return null;
         }
@@ -563,7 +563,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ArithmeticNegation<T> element, C context) {
+    public String visit(ArithmeticNegation element, C context) {
         if (element == null) {
             return null;
         }
@@ -575,13 +575,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Postfix expressions
     //
     @Override
-    public String visit(PathExpression<T> element, C context) {
+    public String visit(PathExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         String sourceText = "";
-        Expression<T> source = element.getSource();
+        Expression source = element.getSource();
         boolean requiresParenthsisis = false;
         if (source != null) {
             sourceText = source.accept(this, context);
@@ -591,18 +591,18 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(FunctionInvocation<T> element, C context) {
+    public String visit(FunctionInvocation element, C context) {
         if (element == null) {
             return null;
         }
 
         String functionText = "";
-        Expression<T> function = element.getFunction();
+        Expression function = element.getFunction();
         if (function != null) {
             functionText = function.accept(this, context);
         }
         String argsText = "";
-        Arguments<T> arguments = element.getArguments();
+        Arguments arguments = element.getArguments();
         if (arguments != null) {
             argsText = arguments.accept(this, context);
         }
@@ -610,7 +610,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(NamedArguments<T> element, C context) {
+    public String visit(NamedArguments element, C context) {
         if (element == null) {
             return null;
         }
@@ -619,7 +619,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(PositionalArguments<T> element, C context) {
+    public String visit(PositionalArguments element, C context) {
         if (element == null) {
             return "";
         }
@@ -631,32 +631,32 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     // Primary expressions
     //
     @Override
-    public String visit(NumericLiteral<T> element, C context) {
+    public String visit(NumericLiteral element, C context) {
         return makeSimpleLiteral(element);
     }
 
     @Override
-    public String visit(BooleanLiteral<T> element, C context) {
+    public String visit(BooleanLiteral element, C context) {
         return makeSimpleLiteral(element);
     }
 
     @Override
-    public String visit(StringLiteral<T> element, C context) {
+    public String visit(StringLiteral element, C context) {
         return makeSimpleLiteral(element);
     }
 
     @Override
-    public String visit(DateTimeLiteral<T> element, C context) {
+    public String visit(DateTimeLiteral element, C context) {
         return makeFunctionCall(element.getConversionFunction(), element.getLexeme());
     }
 
     @Override
-    public String visit(NullLiteral<T> element, C context) {
+    public String visit(NullLiteral element, C context) {
         return "null";
     }
 
     @Override
-    public String visit(ListLiteral<T> element, C context) {
+    public String visit(ListLiteral element, C context) {
         if (element == null) {
             return null;
         }
@@ -666,7 +666,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(Name<T> element, C context) {
+    public String visit(Name element, C context) {
         if (element == null) {
             return null;
         }
@@ -675,7 +675,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(QualifiedName<T> element, C context) {
+    public String visit(QualifiedName element, C context) {
         if (element == null) {
             return null;
         }
@@ -684,7 +684,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(NamedTypeExpression<T> element, C context) {
+    public String visit(NamedTypeExpression element, C context) {
         if (element == null) {
             return null;
         }
@@ -693,12 +693,12 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ListTypeExpression<T> element, C context) {
+    public String visit(ListTypeExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        TypeExpression<T> elementTypeExpression = element.getElementTypeExpression();
+        TypeExpression elementTypeExpression = element.getElementTypeExpression();
         String elementType = "";
         if (elementTypeExpression != null) {
             elementType = elementTypeExpression.accept(this, context);
@@ -707,12 +707,12 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(RangeTypeExpression<T> element, C context) {
+    public String visit(RangeTypeExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        TypeExpression<T> elementTypeExpression = element.getElementTypeExpression();
+        TypeExpression elementTypeExpression = element.getElementTypeExpression();
         String elementType = "";
         if (elementTypeExpression != null) {
             elementType = elementTypeExpression.accept(this, context);
@@ -721,7 +721,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(ContextTypeExpression<T> element, C context) {
+    public String visit(ContextTypeExpression element, C context) {
         if (element == null) {
             return null;
         }
@@ -731,13 +731,13 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     @Override
-    public String visit(FunctionTypeExpression<T> element, C context) {
+    public String visit(FunctionTypeExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         List<String> parameters = element.getParameters().stream().map(p -> makeFunctionTypeExpressionParameter(p, context)).collect(Collectors.toList());
-        TypeExpression<T> returnTypeExpression = element.getReturnType();
+        TypeExpression returnTypeExpression = element.getReturnType();
         String returnType = "";
         if (returnTypeExpression != null) {
             returnType = returnTypeExpression.accept(this, context);
@@ -776,7 +776,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     //
     // Expressions
     //
-    private String makeBinaryExpression(String operator, Expression<T> element, Expression<T> leftOperand, Expression<T> rightOperand, C context) {
+    private String makeBinaryExpression(String operator, Expression element, Expression leftOperand, Expression rightOperand, C context) {
         String leftOpdText = "";
         Class<?> elementClass = element.getClass();
         if (leftOperand != null) {
@@ -799,7 +799,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
         return String.format("%s %s %s", leftOpdText, operator, rightOpdText);
     }
 
-    private String makeUnaryExpression(String operator, Expression<T> element, Expression<T> operand, C context) {
+    private String makeUnaryExpression(String operator, Expression element, Expression operand, C context) {
         String opd = "";
         if (operand != null) {
             opd = operand.accept(this, context);
@@ -857,7 +857,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
         return String.format("%s(%s)", functionName, args);
     }
 
-    private String makeNamedParameter(Map.Entry<String, Expression<T>> entry, C context) {
+    private String makeNamedParameter(Map.Entry<String, Expression> entry, C context) {
         String name = entry.getKey();
         if (name.contains(" ")) {
             name = String.format("'%s'", name);
@@ -878,7 +878,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
     }
 
     // Primary
-    private String makeSimpleLiteral(SimpleLiteral<T> element) {
+    private String makeSimpleLiteral(SimpleLiteral element) {
         return String.format("%s", element.getLexeme());
     }
 
@@ -923,7 +923,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
         return qualifiedName;
     }
 
-    private String makeMemberTypeExpression(Pair<String, TypeExpression<T>> member, C context) {
+    private String makeMemberTypeExpression(Pair<String, TypeExpression> member, C context) {
         return String.format("%s: %s", member.getLeft(), member.getRight().accept(this, context));
     }
 
@@ -943,7 +943,7 @@ public class ToStringVisitor<T, C> extends AbstractVisitor<T, C, String> {
         return String.format("function<%s> -> %s", String.join(", ", parameters), returnType);
     }
 
-    private String makeFunctionTypeExpressionParameter(TypeExpression<T> parameter, C context) {
+    private String makeFunctionTypeExpressionParameter(TypeExpression parameter, C context) {
         return String.format("%s", parameter.accept(this, context));
     }
 }

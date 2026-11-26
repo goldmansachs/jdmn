@@ -70,7 +70,7 @@ public class MockTCKValueTranslatorTest extends AbstractTest {
     private static final JavaTimeDMNDialectDefinition DIALECT = new JavaTimeDMNDialectDefinition();
     private static DMNModelRepository REPOSITORY;
 
-    private final BasicDMNToNativeTransformer<Type, DMNContext> transformer = DIALECT.createBasicTransformer(REPOSITORY, new NopLazyEvaluationDetector(), new InputParameters());
+    private final BasicDMNToNativeTransformer<DMNContext> transformer = DIALECT.createBasicTransformer(REPOSITORY, new NopLazyEvaluationDetector(), new InputParameters());
     private final StandardFEELLib<Number, LocalDate, TemporalAccessor, TemporalAccessor, TemporalAmount> lib = (StandardFEELLib<Number, LocalDate, TemporalAccessor, TemporalAccessor, TemporalAmount>) DIALECT.createFEELLib();
     private final MockTCKValueTranslator<Number, LocalDate, TemporalAccessor, TemporalAccessor, TemporalAmount> translator = new MockTCKValueTranslator<>(transformer, lib);
 

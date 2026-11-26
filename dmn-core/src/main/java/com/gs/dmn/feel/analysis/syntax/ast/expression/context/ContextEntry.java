@@ -16,25 +16,25 @@ import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
-public class ContextEntry<T> extends Element<T> {
-    private final ContextEntryKey<T> key;
-    private final Expression<T> expression;
+public class ContextEntry extends Element {
+    private final ContextEntryKey key;
+    private final Expression expression;
 
-    public ContextEntry(ContextEntryKey<T> key, Expression<T> expression) {
+    public ContextEntry(ContextEntryKey key, Expression expression) {
         this.key = key;
         this.expression = expression;
     }
 
-    public ContextEntryKey<T> getKey() {
+    public ContextEntryKey getKey() {
         return this.key;
     }
 
-    public Expression<T> getExpression() {
+    public Expression getExpression() {
         return this.expression;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

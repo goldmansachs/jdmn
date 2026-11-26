@@ -13,24 +13,25 @@
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
 import com.gs.dmn.ModelCoordinates;
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 import org.apache.commons.lang3.function.TriFunction;
 
-public abstract class Arguments<T> extends Element<T> {
+public abstract class Arguments extends Element {
     // API for initial status
     public abstract boolean isEmpty();
 
-    public abstract Expression<T> getArgument(int position, String name);
+    public abstract Expression getArgument(int position, String name);
 
-    public abstract T getArgumentType(int position, String name);
+    public abstract Type getArgumentType(int position, String name);
 
-    public abstract ArgumentTypes<T> getSignature();
+    public abstract ArgumentTypes getSignature();
 
     // API during and after conversion
-    public abstract void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments);
+    public abstract void setOriginalArguments(TranslatedArguments originalTranslatedArguments);
 
-    public abstract void setArgumentConversions(ArgumentConversions<T> argumentConversions);
+    public abstract void setArgumentConversions(ArgumentConversions argumentConversions);
 
-    public abstract TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates);
+    public abstract TranslatedArguments convertArguments(TriFunction<Object, Conversion, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates);
 }

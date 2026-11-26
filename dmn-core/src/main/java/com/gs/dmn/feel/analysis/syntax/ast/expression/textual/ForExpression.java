@@ -22,41 +22,41 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class ForExpression<T> extends Expression<T> {
+public class ForExpression extends Expression {
     public static final String PARTIAL_PARAMETER_NAME = "partial";
 
-    private final List<Iterator<T>> iterators = new ArrayList<>();
-    private final Expression<T> body;
+    private final List<Iterator> iterators = new ArrayList<>();
+    private final Expression body;
 
-    public ForExpression(List<Iterator<T>> iterators, Expression<T> body) {
+    public ForExpression(List<Iterator> iterators, Expression body) {
         if (iterators != null) {
             this.iterators.addAll(iterators);
         }
         this.body = body;
     }
 
-    public List<Iterator<T>> getIterators() {
+    public List<Iterator> getIterators() {
         return this.iterators;
     }
 
-    public Expression<T> getBody() {
+    public Expression getBody() {
         return this.body;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
-    public ForExpression<T> toNestedForExpression() {
+    public ForExpression toNestedForExpression() {
         if (this.iterators.size() == 1) {
             return this;
         } else {
-            Expression<T> newBody = this.body;
+            Expression newBody = this.body;
             for(int i=this.iterators.size()-1; i>=0; i--) {
-                newBody = new ForExpression<>(Collections.singletonList(this.iterators.get(i)), newBody);
+                newBody = new ForExpression(Collections.singletonList(this.iterators.get(i)), newBody);
             }
-            return (ForExpression<T>) newBody;
+            return (ForExpression) newBody;
         }
     }
 
@@ -64,7 +64,7 @@ public class ForExpression<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ForExpression<?> that = (ForExpression<?>) o;
+        ForExpression that = (ForExpression) o;
         return Objects.equals(iterators, that.iterators) && Objects.equals(body, that.body);
     }
 

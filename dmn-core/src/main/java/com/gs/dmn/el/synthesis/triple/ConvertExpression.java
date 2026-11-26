@@ -12,14 +12,13 @@
  */
 package com.gs.dmn.el.synthesis.triple;
 
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.Conversion;
 
 public class ConvertExpression extends ConversionTriple {
     private final Triple expression;
-    private final Conversion<Type> conversion;
+    private final Conversion conversion;
 
-    ConvertExpression(Triple expression, Conversion<Type> conversion) {
+    ConvertExpression(Triple expression, Conversion conversion) {
         this.expression = expression;
         this.conversion = conversion;
     }
@@ -28,7 +27,7 @@ public class ConvertExpression extends ConversionTriple {
         return expression;
     }
 
-    Conversion<Type> getConversion() {
+    Conversion getConversion() {
         return conversion;
     }
 

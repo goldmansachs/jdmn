@@ -15,7 +15,6 @@ package com.gs.dmn.tck;
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.runtime.Pair;
@@ -91,7 +90,7 @@ public class TCKTestCasesToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, D
         handleValidationErrors("TCK errors", this.testCasesValidator.validate(testCasesList));
 
         // Translate the test cases to the native platform
-        BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer = this.dialectDefinition.createBasicTransformer(repository, lazyEvaluationDetector, inputParameters);
+        BasicDMNToNativeTransformer<DMNContext> basicTransformer = this.dialectDefinition.createBasicTransformer(repository, lazyEvaluationDetector, inputParameters);
         transformTestCases(testCasesList, basicTransformer, outputRepository);
 
         watch.stop();
@@ -109,7 +108,7 @@ public class TCKTestCasesToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, D
         return testCasesList;
     }
 
-    private void transformTestCases(List<TestCases> testCasesList, BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer, OutputRepository outputRepository) {
+    private void transformTestCases(List<TestCases> testCasesList, BasicDMNToNativeTransformer<DMNContext> basicTransformer, OutputRepository outputRepository) {
         TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckUtil = new TCKUtil<>(basicTransformer, dialectDefinition.createFEELLib());
         TemplateProvider templateProvider = templateProcessor.getTemplateProvider();
         for (TestCases testCases: testCasesList) {
@@ -119,14 +118,14 @@ public class TCKTestCasesToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, D
         generateExtra(basicTransformer, basicTransformer.getDMNModelRepository(), outputRepository);
     }
 
-    private void transformTestCase(TestCases testCases, TemplateProvider templateProvider, BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer, TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckUtil, OutputRepository outputRepository, String nativeClassName) {
+    private void transformTestCase(TestCases testCases, TemplateProvider templateProvider, BasicDMNToNativeTransformer<DMNContext> basicTransformer, TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckUtil, OutputRepository outputRepository, String nativeClassName) {
         processTemplate(testCases, templateProvider.testBaseTemplatePath(), templateProvider.testTemplateName(), basicTransformer, tckUtil, outputRepository, nativeClassName);
     }
 
-    protected void generateExtra(BasicDMNToNativeTransformer<Type, DMNContext> basicTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
+    protected void generateExtra(BasicDMNToNativeTransformer<DMNContext> basicTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
     }
 
-    protected void processTemplate(TestCases testCases, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckUtil, OutputRepository outputRepository, String testClassName) {
+    protected void processTemplate(TestCases testCases, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckUtil, OutputRepository outputRepository, String testClassName) {
         try {
             // Make output file
             String nativePackageName = dmnTransformer.nativeModelPackageName(testCases.getModelName());
@@ -146,7 +145,7 @@ public class TCKTestCasesToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, D
         }
     }
 
-    protected String testClassName(TestCases testCases, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    protected String testClassName(TestCases testCases, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         String testCasesName = TCKUtil.getTestCasesName(testCases.getTestCasesName());
         if (!StringUtils.isBlank(testCasesName)) {
             return testClassName(testCasesName, dmnTransformer);
@@ -155,7 +154,7 @@ public class TCKTestCasesToJavaJUnitTransformer<NUMBER, DATE, TIME, DATE_TIME, D
         }
     }
 
-    private static String testClassName(String testCasesName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    private static String testClassName(String testCasesName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         String testName = dmnTransformer.upperCaseFirst(testCasesName + "Test");
         if (!Character.isJavaIdentifierStart(testCasesName.charAt(0))) {
             return "_" + testName;

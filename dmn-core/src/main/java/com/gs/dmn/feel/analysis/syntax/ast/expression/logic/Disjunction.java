@@ -15,13 +15,13 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.logic;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
-public class Disjunction<T> extends LogicExpression<T> {
-    public Disjunction(Expression<T> leftOperand, Expression<T> rightOperand) {
+public class Disjunction extends LogicExpression {
+    public Disjunction(Expression leftOperand, Expression rightOperand) {
         super("or", leftOperand, rightOperand);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 }

@@ -17,31 +17,31 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class BetweenExpression<T> extends Comparison<T> {
-    private final Expression<T> value;
-    private final Expression<T> leftEndpoint;
-    private final Expression<T> rightEndpoint;
+public class BetweenExpression extends Comparison {
+    private final Expression value;
+    private final Expression leftEndpoint;
+    private final Expression rightEndpoint;
 
-    public BetweenExpression(Expression<T> value, Expression<T> leftEndpoint, Expression<T> rightEndpoint) {
+    public BetweenExpression(Expression value, Expression leftEndpoint, Expression rightEndpoint) {
         this.value = value;
         this.leftEndpoint = leftEndpoint;
         this.rightEndpoint = rightEndpoint;
     }
 
-    public Expression<T> getValue() {
+    public Expression getValue() {
         return this.value;
     }
 
-    public Expression<T> getLeftEndpoint() {
+    public Expression getLeftEndpoint() {
         return this.leftEndpoint;
     }
 
-    public Expression<T> getRightEndpoint() {
+    public Expression getRightEndpoint() {
         return this.rightEndpoint;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -49,7 +49,7 @@ public class BetweenExpression<T> extends Comparison<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        BetweenExpression<?> that = (BetweenExpression<?>) o;
+        BetweenExpression that = (BetweenExpression) o;
         return Objects.equals(value, that.value) && Objects.equals(leftEndpoint, that.leftEndpoint) && Objects.equals(rightEndpoint, that.rightEndpoint);
     }
 

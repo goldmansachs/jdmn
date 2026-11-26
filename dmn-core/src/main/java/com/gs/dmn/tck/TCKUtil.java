@@ -12,7 +12,10 @@
  */
 package com.gs.dmn.tck;
 
-import com.gs.dmn.*;
+import com.gs.dmn.DMNModelRepository;
+import com.gs.dmn.DRGElementReference;
+import com.gs.dmn.ImportPath;
+import com.gs.dmn.QualifiedName;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.el.analysis.semantics.type.Type;
@@ -96,12 +99,12 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
 
     private final DMNModelRepository dmnModelRepository;
 
-    private final BasicDMNToNativeTransformer<Type, DMNContext> transformer;
+    private final BasicDMNToNativeTransformer<DMNContext> transformer;
     private final NativeTypeFactory typeFactory;
     private final TCKValueInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckValueInterpreter;
     private final TCKValueTranslator<NUMBER, DATE, TIME, DATE_TIME, DURATION> tckValueTranslator;
 
-    public TCKUtil(BasicDMNToNativeTransformer<Type, DMNContext> transformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
+    public TCKUtil(BasicDMNToNativeTransformer<DMNContext> transformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
         this.transformer = transformer;
         this.dmnModelRepository = transformer.getDMNModelRepository();
         this.typeFactory = transformer.getNativeTypeFactory();
@@ -109,7 +112,7 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
         this.tckValueTranslator = transformer.isMockTesting() ? new MockTCKValueTranslator<>(transformer, feelLib) : new TCKValueTranslator<>(transformer, feelLib);
     }
 
-    public BasicDMNToNativeTransformer<Type, DMNContext> getTransformer() {
+    public BasicDMNToNativeTransformer<DMNContext> getTransformer() {
         return this.transformer;
     }
 
@@ -514,8 +517,8 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
         List<Object> args = new ArrayList<>();
         if (drgElement instanceof TBusinessKnowledgeModel) {
             // Preserve the order in the call, bound by simple name
-            List<FormalParameter<Type>> formalParameters = this.transformer.invocableFormalParameters(drgElement);
-            for (FormalParameter<Type> parameter: formalParameters) {
+            List<FormalParameter> formalParameters = this.transformer.invocableFormalParameters(drgElement);
+            for (FormalParameter parameter: formalParameters) {
                 for (Map.Entry<QualifiedName, Object> entry : inputs.entrySet()) {
                     if (entry.getKey().getName().equals(parameter.getName())) {
                         args.add(entry.getValue());

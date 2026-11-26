@@ -16,8 +16,8 @@ import com.gs.dmn.el.analysis.ELExpressionsAnalyzer;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.runtime.interpreter.Result;
 
-interface ELExpressionsInterpreter<T, C> extends ELExpressionsAnalyzer<T, C> {
+interface ELExpressionsInterpreter<C> extends ELExpressionsAnalyzer<C> {
     Result evaluateExpression(String text, C context);
 
-    Result evaluateExpression(Expression<T> expression, C context);
+    Result evaluateExpression(Expression expression, C context);
 }

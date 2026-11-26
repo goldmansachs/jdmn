@@ -16,7 +16,7 @@ import com.gs.dmn.NameUtils;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
-public class ContextEntryKey<T> extends Element<T> {
+public class ContextEntryKey extends Element {
     private final String key;
 
     public ContextEntryKey(String key) {
@@ -32,7 +32,7 @@ public class ContextEntryKey<T> extends Element<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

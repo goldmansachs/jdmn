@@ -12,7 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
-public abstract class ArgumentTypes<T> {
+public abstract class ArgumentTypes {
     public abstract int size();
 }
 

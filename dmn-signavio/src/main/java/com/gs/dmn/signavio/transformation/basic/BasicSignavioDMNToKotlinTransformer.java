@@ -33,7 +33,7 @@ public class BasicSignavioDMNToKotlinTransformer extends BasicSignavioDMNToJavaT
     }
 
     @Override
-    protected void setNativeFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setNativeFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.nativeFactory = new KotlinFactory(this);
     }
 
@@ -80,10 +80,10 @@ public class BasicSignavioDMNToKotlinTransformer extends BasicSignavioDMNToJavaT
     @Override
     public String convertExpression(String nativeExpression, Type expectedType, String expectedNativeType) {
         if (isComplexType(expectedType)) {
-            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_ITEM_DEFINITION, expectedType));
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion(ConversionKind.TO_ITEM_DEFINITION, expectedType));
         } else if (isListOfComplexType(expectedType)) {
             nativeExpression = "(%s as java.util.List<*>)".formatted(nativeExpression);
-            String convertExpression = this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
+            String convertExpression = this.nativeFactory.convertExpression(nativeExpression, new Conversion(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
             return "%s as %s".formatted(convertExpression, expectedNativeType);
         } else {
             return "%s as %s".formatted(nativeExpression, expectedNativeType);

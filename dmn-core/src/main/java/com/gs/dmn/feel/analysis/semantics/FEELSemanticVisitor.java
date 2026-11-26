@@ -63,8 +63,8 @@ import static com.gs.dmn.feel.analysis.semantics.type.BooleanType.BOOLEAN;
 import static com.gs.dmn.feel.analysis.semantics.type.NumberType.NUMBER;
 import static com.gs.dmn.feel.analysis.syntax.ast.expression.textual.ForExpression.PARTIAL_PARAMETER_NAME;
 
-public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContext, Element<Type>> {
-    public FEELSemanticVisitor(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+public class FEELSemanticVisitor extends AbstractAnalysisVisitor<DMNContext, Element> {
+    public FEELSemanticVisitor(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         super(dmnTransformer, new LogAndThrowErrorHandler(LOGGER));
     }
 
@@ -72,9 +72,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Libraries
     //
     @Override
-    public Element<Type> visit(Library<Type> element, DMNContext context) {
+    public Element visit(Library element, DMNContext context) {
         // Visit children
-        List<FunctionDeclaration<Type>> functions = element.getFunctions();
+        List<FunctionDeclaration> functions = element.getFunctions();
         functions.forEach(f -> f.accept(this, context));
 
         // Calculate declarations
@@ -84,7 +84,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return element;
     }
 
-    private Declaration makeLibraryFunctionDeclaration(FunctionDeclaration<Type> decl, DMNContext context) {
+    private Declaration makeLibraryFunctionDeclaration(FunctionDeclaration decl, DMNContext context) {
         Type functionType = decl.getType();
         if (functionType instanceof LibraryFunctionType libraryFunctionType) {
             return this.environmentFactory.makeVariableDeclaration(decl.getName(), libraryFunctionType);
@@ -96,13 +96,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(FunctionDeclaration<Type> element, DMNContext context) {
+    public Element visit(FunctionDeclaration element, DMNContext context) {
         // Visit children
         element.getFormalParameters().forEach(fp -> fp.accept(this, context));
         element.getReturnTypeExpression().accept(this, context);
 
         // Set function type
-        List<FormalParameter<Type>> formalParameters = element.getFormalParameters();
+        List<FormalParameter> formalParameters = element.getFormalParameters();
         Type returnType = element.getReturnTypeExpression().getType();
         Type type = new LibraryFunctionType(formalParameters, returnType);
         element.setType(type);
@@ -114,9 +114,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Tests
     //
     @Override
-    public Element<Type> visit(PositiveUnaryTests<Type> element, DMNContext context) {
+    public Element visit(PositiveUnaryTests element, DMNContext context) {
         // Visit children
-        List<PositiveUnaryTest<Type>> positiveUnaryTests = element.getPositiveUnaryTests();
+        List<PositiveUnaryTest> positiveUnaryTests = element.getPositiveUnaryTests();
         positiveUnaryTests.forEach(ut -> ut.accept(this, context));
 
         // Derive type
@@ -127,9 +127,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(NegatedPositiveUnaryTests<Type> element, DMNContext context) {
+    public Element visit(NegatedPositiveUnaryTests element, DMNContext context) {
         // Visit children
-        PositiveUnaryTests<Type> positiveUnaryTests = element.getPositiveUnaryTests();
+        PositiveUnaryTests positiveUnaryTests = element.getPositiveUnaryTests();
         positiveUnaryTests.accept(this, context);
 
         // Derive type
@@ -150,7 +150,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(Any<Type> element, DMNContext context) {
+    public Element visit(Any element, DMNContext context) {
         // Derive type
         element.setType(BooleanType.BOOLEAN);
 
@@ -158,9 +158,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ExpressionTest<Type> element, DMNContext context) {
+    public Element visit(ExpressionTest element, DMNContext context) {
         // Visit children
-        Expression<Type> expression = element.getExpression();
+        Expression expression = element.getExpression();
         expression.accept(this, context);
 
         // Derive type
@@ -170,9 +170,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(OperatorRange<Type> element, DMNContext context) {
+    public Element visit(OperatorRange element, DMNContext context) {
         // Visit children
-        Expression<Type> endpoint = element.getEndpoint();
+        Expression endpoint = element.getEndpoint();
         String operator = element.getOperator();
         endpoint.accept(this, context);
 
@@ -205,9 +205,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(EndpointsRange<Type> element, DMNContext context) {
-        Expression<Type> start = element.getStart();
-        Expression<Type> end = element.getEnd();
+    public Element visit(EndpointsRange element, DMNContext context) {
+        Expression start = element.getStart();
+        Expression end = element.getEnd();
         if (start == null && end == null) {
             SemanticError error = makeELExpressionError(context, element, String.format("Illegal range, both endpoints are null in context of element '%s'", context.getElementName()));
             handleError(error);
@@ -240,15 +240,15 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ListTest<Type> element, DMNContext context) {
+    public Element visit(ListTest element, DMNContext context) {
         // Visit children
-        ListLiteral<Type> listLiteral = element.getListLiteral();
+        ListLiteral listLiteral = element.getListLiteral();
 
         // Calculate optimization
         if (listLiteral.allTestsAreEqualityTest()) {
-            List<Expression<Type>> expressionList = listLiteral.getExpressionList();
-            List<Expression<Type>> newListElements = expressionList.stream().map(e -> e instanceof OperatorRange ? ((OperatorRange<Type>) e).getEndpoint() : e).collect(Collectors.toList());
-            ListLiteral<Type> newListLiteral = new ListLiteral<>(newListElements);
+            List<Expression> expressionList = listLiteral.getExpressionList();
+            List<Expression> newListElements = expressionList.stream().map(e -> e instanceof OperatorRange ? ((OperatorRange) e).getEndpoint() : e).collect(Collectors.toList());
+            ListLiteral newListLiteral = new ListLiteral(newListElements);
             newListLiteral.accept(this, context);
 
             element.setOptimizedListLiteral(newListLiteral);
@@ -259,7 +259,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         // Derive type
         element.setType(BOOLEAN);
         Type inputExpressionType = context.getInputExpressionType();
-        ListLiteral<Type> optimizedListLiteral = element.getOptimizedListLiteral();
+        ListLiteral optimizedListLiteral = element.getOptimizedListLiteral();
         if (optimizedListLiteral != null) {
             // Optimisation
             Type optimizedListType = optimizedListLiteral.getType();
@@ -284,13 +284,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Textual expressions
     //
     @Override
-    public Element<Type> visit(FunctionDefinition<Type> element, DMNContext context) {
+    public Element visit(FunctionDefinition element, DMNContext context) {
         // Analyze parameters
         element.getFormalParameters().forEach(p -> p.accept(this, context));
 
         // Analyze return type
         Type returnType = null;
-        TypeExpression<Type> returnTypeExpression = element.getReturnTypeExpression();
+        TypeExpression returnTypeExpression = element.getReturnTypeExpression();
         if (returnTypeExpression != null) {
             returnTypeExpression.accept(this, context);
             returnType = returnTypeExpression.getType();
@@ -300,7 +300,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         DMNContext bodyContext = this.dmnTransformer.makeFunctionContext(element, context);
 
         // Analyze body
-        Expression<Type> body = element.getBody();
+        Expression body = element.getBody();
         if (element.isStaticTyped()) {
             // Analyze body
             body.accept(this, bodyContext);
@@ -321,9 +321,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(FormalParameter<Type> element, DMNContext context) {
+    public Element visit(FormalParameter element, DMNContext context) {
         if (element.getType() == null) {
-            TypeExpression<Type> typeExpression = element.getTypeExpression();
+            TypeExpression typeExpression = element.getTypeExpression();
             if (typeExpression != null) {
                 typeExpression.accept(this, context);
                 element.setType(typeExpression.getType());
@@ -333,10 +333,10 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(Context<Type> element, DMNContext context) {
+    public Element visit(Context element, DMNContext context) {
         // Visit children
         DMNContext localContext = this.dmnTransformer.makeLocalContext(context);
-        List<ContextEntry<Type>> entries = element.getEntries();
+        List<ContextEntry> entries = element.getEntries();
         entries.forEach(ce -> ce.accept(this, localContext));
 
         // Derive type
@@ -348,10 +348,10 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ContextEntry<Type> element, DMNContext context) {
+    public Element visit(ContextEntry element, DMNContext context) {
         // Visit children
-        ContextEntryKey<Type> key = (ContextEntryKey<Type>) element.getKey().accept(this, context);
-        Expression<Type> expression = (Expression<Type>) element.getExpression().accept(this, context);
+        ContextEntryKey key = (ContextEntryKey) element.getKey().accept(this, context);
+        Expression expression = (Expression) element.getExpression().accept(this, context);
 
         // Add declaration
         context.addDeclaration(this.environmentFactory.makeVariableDeclaration(key.getKey(), expression.getType()));
@@ -360,20 +360,20 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ContextEntryKey<Type> element, DMNContext context) {
+    public Element visit(ContextEntryKey element, DMNContext context) {
         return element;
     }
 
     @Override
-    public Element<Type> visit(ForExpression<Type> element, DMNContext context) {
+    public Element visit(ForExpression element, DMNContext context) {
         // Visit iterators
-        List<Iterator<Type>> iterators = element.getIterators();
+        List<Iterator> iterators = element.getIterators();
         DMNContext qParamsContext = visitIterators(element, context, iterators);
 
         // Visit body
         Type partialType = ListType.ANY_LIST;
         qParamsContext.addDeclaration(this.environmentFactory.makeVariableDeclaration(PARTIAL_PARAMETER_NAME, partialType));
-        Expression<Type> body = element.getBody();
+        Expression body = element.getBody();
         body.accept(this, qParamsContext);
 
         // Derive type
@@ -387,7 +387,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(Iterator<Type> element, DMNContext context) {
+    public Element visit(Iterator element, DMNContext context) {
         // Visit children
         element.getDomain().accept(this, context);
 
@@ -395,9 +395,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ExpressionIteratorDomain<Type> element, DMNContext context) {
+    public Element visit(ExpressionIteratorDomain element, DMNContext context) {
         // Visit children
-        Expression<Type> expression = element.getExpression();
+        Expression expression = element.getExpression();
         expression.accept(this, context);
 
         // Derive type
@@ -407,9 +407,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(RangeIteratorDomain<Type> element, DMNContext context) {
+    public Element visit(RangeIteratorDomain element, DMNContext context) {
         // Visit children
-        Expression<Type> start = element.getStart();
+        Expression start = element.getStart();
         start.accept(this, context);
         element.getEnd().accept(this, context);
 
@@ -420,13 +420,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(IfExpression<Type> element, DMNContext context) {
+    public Element visit(IfExpression element, DMNContext context) {
         // Visit children
-        Expression<Type> condition = element.getCondition();
+        Expression condition = element.getCondition();
         condition.accept(this, context);
-        Expression<Type> thenExpression = element.getThenExpression();
+        Expression thenExpression = element.getThenExpression();
         thenExpression.accept(this, context);
-        Expression<Type> elseExpression = element.getElseExpression();
+        Expression elseExpression = element.getElseExpression();
         elseExpression.accept(this, context);
 
         // Derive type
@@ -463,13 +463,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(QuantifiedExpression<Type> element, DMNContext context) {
+    public Element visit(QuantifiedExpression element, DMNContext context) {
         // Visit iterators
-        List<Iterator<Type>> iterators = element.getIterators();
+        List<Iterator> iterators = element.getIterators();
         DMNContext qParamsContext = visitIterators(element, context, iterators);
 
         // Visit body
-        Expression<Type> body = element.getBody();
+        Expression body = element.getBody();
         body.accept(this, qParamsContext);
 
         // Derive type
@@ -479,13 +479,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(FilterExpression<Type> element, DMNContext context) {
+    public Element visit(FilterExpression element, DMNContext context) {
         // analyse source
-        Expression<Type> source = element.getSource();
+        Expression source = element.getSource();
         source.accept(this, context);
 
         // transform filter (add missing 'item' in front of members)
-        Expression<Type> filter = transformFilter(source, element.getFilter(), FilterExpression.FILTER_PARAMETER_NAME, context);
+        Expression filter = transformFilter(source, element.getFilter(), FilterExpression.FILTER_PARAMETER_NAME, context);
         element.setFilter(filter);
 
         // analyse filter
@@ -518,16 +518,16 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return element;
     }
 
-    private Expression<Type> transformFilter(Expression<Type> source, Expression<Type> filter, String filterVariableName, DMNContext context) {
+    private Expression transformFilter(Expression source, Expression filter, String filterVariableName, DMNContext context) {
         Type elementType = source.getType();
         if (elementType instanceof ListType) {
             elementType = ((ListType) elementType).getElementType();
         }
-        return (Expression<Type>) filter.accept(new AddItemFilterVisitor<>(filterVariableName, elementType, this.errorHandler), context);
+        return (Expression) filter.accept(new AddItemFilterVisitor<>(filterVariableName, elementType, this.errorHandler), context);
     }
 
     @Override
-    public Element<Type> visit(InstanceOfExpression<Type> element, DMNContext context) {
+    public Element visit(InstanceOfExpression element, DMNContext context) {
         // Visit children
         element.getLeftOperand().accept(this, context);
         element.getRightOperand().accept(this, context);
@@ -542,9 +542,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Expressions
     //
     @Override
-    public Element<Type> visit(ExpressionList<Type> element, DMNContext context) {
+    public Element visit(ExpressionList element, DMNContext context) {
         // Visit children
-        List<Expression<Type>> expressionList = element.getExpressionList();
+        List<Expression> expressionList = element.getExpressionList();
         expressionList.forEach(e -> e.accept(this, context));
 
         // Derive type
@@ -558,7 +558,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Logic expressions
     //
     @Override
-    public Element<Type> visit(Conjunction<Type> element, DMNContext context) {
+    public Element visit(Conjunction element, DMNContext context) {
         // Visit children
         element.getLeftOperand().accept(this, context);
         element.getRightOperand().accept(this, context);
@@ -571,7 +571,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(Disjunction<Type> element, DMNContext context) {
+    public Element visit(Disjunction element, DMNContext context) {
         // Visit children
         element.getLeftOperand().accept(this, context);
         element.getRightOperand().accept(this, context);
@@ -584,7 +584,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(LogicNegation<Type> element, DMNContext context) {
+    public Element visit(LogicNegation element, DMNContext context) {
         // Visit children
         element.getLeftOperand().accept(this, context);
 
@@ -599,11 +599,11 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Comparison expressions
     //
     @Override
-    public Element<Type> visit(Relational<Type> element, DMNContext context) {
+    public Element visit(Relational element, DMNContext context) {
         // Visit children
-        Expression<Type> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         leftOperand.accept(this, context);
-        Expression<Type> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         rightOperand.accept(this, context);
         String operator = element.getOperator();
 
@@ -615,13 +615,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(BetweenExpression<Type> element, DMNContext context) {
+    public Element visit(BetweenExpression element, DMNContext context) {
         // Visit children
-        Expression<Type> value = element.getValue();
+        Expression value = element.getValue();
         value.accept(this, context);
-        Expression<Type> leftEndpoint = element.getLeftEndpoint();
+        Expression leftEndpoint = element.getLeftEndpoint();
         leftEndpoint.accept(this, context);
-        Expression<Type> rightEndpoint = element.getRightEndpoint();
+        Expression rightEndpoint = element.getRightEndpoint();
         rightEndpoint.accept(this, context);
 
         // Derive type
@@ -633,9 +633,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(InExpression<Type> element, DMNContext parentContext) {
+    public Element visit(InExpression element, DMNContext parentContext) {
         // Visit children
-        Expression<Type> value = element.getValue();
+        Expression value = element.getValue();
         value.accept(this, parentContext);
 
         // Visit tests with value type injected in scope
@@ -652,11 +652,11 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Arithmetic expressions
     //
     @Override
-    public Element<Type> visit(Addition<Type> element, DMNContext context) {
+    public Element visit(Addition element, DMNContext context) {
         // Visit children
-        Expression<Type> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         leftOperand.accept(this, context);
-        Expression<Type> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         rightOperand.accept(this, context);
 
         // Derive type
@@ -667,11 +667,11 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(Multiplication<Type> element, DMNContext context) {
+    public Element visit(Multiplication element, DMNContext context) {
         // Visit children
-        Expression<Type> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         leftOperand.accept(this, context);
-        Expression<Type> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         rightOperand.accept(this, context);
 
         // Derive type
@@ -682,11 +682,11 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(Exponentiation<Type> element, DMNContext context) {
+    public Element visit(Exponentiation element, DMNContext context) {
         // Visit children
-        Expression<Type> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         leftOperand.accept(this, context);
-        Expression<Type> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         rightOperand.accept(this, context);
 
         // Derive type
@@ -697,7 +697,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ArithmeticNegation<Type> element, DMNContext context) {
+    public Element visit(ArithmeticNegation element, DMNContext context) {
         // Visit children
         element.getLeftOperand().accept(this, context);
 
@@ -717,9 +717,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Postfix expressions
     //
     @Override
-    public Element<Type> visit(PathExpression<Type> element, DMNContext context) {
+    public Element visit(PathExpression element, DMNContext context) {
         // Visit children
-        Expression<Type> source = element.getSource();
+        Expression source = element.getSource();
         source.accept(this, context);
 
         // Derive type
@@ -731,13 +731,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(FunctionInvocation<Type> element, DMNContext context) {
+    public Element visit(FunctionInvocation element, DMNContext context) {
         // Visit children
-        Expression<Type> function = element.getFunction();
-        Arguments<Type> arguments = element.getArguments();
-        if (function instanceof Name && "sort".equals(((Name<Type>) function).getName())) {
+        Expression function = element.getFunction();
+        Arguments arguments = element.getArguments();
+        if (function instanceof Name && "sort".equals(((Name) function).getName())) {
             visitSortParameters(element, context, arguments);
-        } else if (function instanceof Name && "list replace".equals(((Name<Type>) function).getName())) {
+        } else if (function instanceof Name && "list replace".equals(((Name) function).getName())) {
             visitListReplaceParameters(element, context, arguments);
         } else {
             arguments.accept(this, context);
@@ -747,23 +747,23 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         // Derive type
         inferMissingTypesInFEELFunction(element.getFunction(), element.getArguments(), context);
         if (function instanceof Name) {
-            String functionName = ((Name<Type>) function).getName();
+            String functionName = ((Name) function).getName();
             FunctionInvocationUtils.deriveType(element, context, functionName);
-        } else if (function instanceof QualifiedName && ((QualifiedName<Type>) function).getNames().size() == 1) {
-            String functionName = ((QualifiedName<Type>) function).getQualifiedName();
+        } else if (function instanceof QualifiedName && ((QualifiedName) function).getNames().size() == 1) {
+            String functionName = ((QualifiedName) function).getQualifiedName();
             FunctionInvocationUtils.deriveType(element, context, functionName);
-        } else if (function instanceof PathExpression<Type>) {
-            String functionName = ((PathExpression<Type>) function).getMember();
+        } else if (function instanceof PathExpression) {
+            String functionName = ((PathExpression) function).getMember();
             FunctionInvocationUtils.derivePathType(element, functionName, arguments, element.getFunction().getType());
         } else {
             FunctionType functionType = (FunctionType) function.getType();
 
             FunctionInvocationUtils.setInvocationType(element, functionType);
-            ArgumentConversions<Type> argumentConversions;
+            ArgumentConversions argumentConversions;
             if (arguments instanceof NamedArguments) {
-                argumentConversions = new NamedArgumentConversions<>(functionType.getParameters());
+                argumentConversions = new NamedArgumentConversions(functionType.getParameters());
             } else {
-                argumentConversions = new PositionalArgumentConversions<>(functionType.getParameterTypes());
+                argumentConversions = new PositionalArgumentConversions(functionType.getParameterTypes());
             }
             arguments.setArgumentConversions(argumentConversions);
         }
@@ -771,24 +771,24 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return element;
     }
 
-    private void visitSortParameters(FunctionInvocation<Type> element, DMNContext context, Arguments<Type> arguments) {
+    private void visitSortParameters(FunctionInvocation element, DMNContext context, Arguments arguments) {
         boolean success = false;
         if (arguments.getSignature().size() == 2) {
-            Expression<Type> listExpression = arguments.getArgument(0, "list");
-            Expression<Type> lambdaExpression = arguments.getArgument(1, "function");
+            Expression listExpression = arguments.getArgument(0, "list");
+            Expression lambdaExpression = arguments.getArgument(1, "function");
             listExpression.accept(this, context);
             Type listType = listExpression.getType();
             if (listType instanceof ListType) {
                 Type elementType = ((ListType) listType).getElementType();
                 if (lambdaExpression instanceof FunctionDefinition) {
-                    List<FormalParameter<Type>> formalParameters = ((FunctionDefinition<Type>) lambdaExpression).getFormalParameters();
+                    List<FormalParameter> formalParameters = ((FunctionDefinition) lambdaExpression).getFormalParameters();
                     formalParameters.forEach(p -> p.setType(elementType));
                     success = true;
                 } else if (lambdaExpression instanceof Name) {
-                    Declaration declaration = context.lookupVariableDeclaration(((Name<Type>) lambdaExpression).getName());
+                    Declaration declaration = context.lookupVariableDeclaration(((Name) lambdaExpression).getName());
                     Type type = declaration.getType();
                     if (type instanceof FunctionType && !(type instanceof BuiltinFunctionType)) {
-                        List<FormalParameter<Type>> formalParameters = ((FunctionType) type).getParameters();
+                        List<FormalParameter> formalParameters = ((FunctionType) type).getParameters();
                         formalParameters.forEach(p -> p.setType(elementType));
                         success = true;
                     }
@@ -802,11 +802,11 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         }
     }
 
-    private void visitListReplaceParameters(FunctionInvocation<Type> element, DMNContext context, Arguments<Type> arguments) {
-        ArgumentTypes<Type> signature = arguments.getSignature();
+    private void visitListReplaceParameters(FunctionInvocation element, DMNContext context, Arguments arguments) {
+        ArgumentTypes signature = arguments.getSignature();
         if (signature.size() == 3) {
-            Expression<Type> listExpression = arguments.getArgument(0, "list");
-            Expression<Type> secondArgument;
+            Expression listExpression = arguments.getArgument(0, "list");
+            Expression secondArgument;
             boolean hasMatch = false;
             if (arguments instanceof PositionalArguments) {
                 secondArgument = arguments.getArgument(1, "position");
@@ -817,19 +817,19 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
                     secondArgument = arguments.getArgument(1, "match");
                 }
             }
-            Expression<Type> newItemExpression = arguments.getArgument(2, "newItem");
+            Expression newItemExpression = arguments.getArgument(2, "newItem");
             listExpression.accept(this, context);
             Type listType = listExpression.getType();
             if (listType instanceof ListType) {
                 Type elementType = ((ListType) listType).getElementType();
                 if (secondArgument instanceof FunctionDefinition) {
-                    List<FormalParameter<Type>> formalParameters = ((FunctionDefinition<Type>) secondArgument).getFormalParameters();
+                    List<FormalParameter> formalParameters = ((FunctionDefinition) secondArgument).getFormalParameters();
                     formalParameters.forEach(p -> p.setType(elementType));
                 } else if (secondArgument instanceof Name) {
-                    Declaration declaration = context.lookupVariableDeclaration(((Name<Type>) secondArgument).getName());
+                    Declaration declaration = context.lookupVariableDeclaration(((Name) secondArgument).getName());
                     Type type = declaration.getType();
                     if (type instanceof FunctionType && !(type instanceof BuiltinFunctionType)) {
-                        List<FormalParameter<Type>> formalParameters = ((FunctionType) type).getParameters();
+                        List<FormalParameter> formalParameters = ((FunctionType) type).getParameters();
                         formalParameters.forEach(p -> p.setType(elementType));
                     }
                 }
@@ -843,7 +843,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
             }
             // Check cardinality and return type of 'match' parameter
             if (secondParameterType instanceof FunctionType) {
-                List<FormalParameter<Type>> matchSignature = ((FunctionType) secondParameterType).getParameters();
+                List<FormalParameter> matchSignature = ((FunctionType) secondParameterType).getParameters();
                 if (matchSignature.size() != 2) {
                     SemanticError error = makeELExpressionError(context, element, String.format("Argument 'match' should have 2 parameters, found '%s'", matchSignature.size()));
                     handleError(error);
@@ -861,7 +861,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         }
     }
 
-    private void inferMissingTypesInFEELFunction(Expression<Type> function, Arguments<Type> arguments, DMNContext context) {
+    private void inferMissingTypesInFEELFunction(Expression function, Arguments arguments, DMNContext context) {
         Type functionType = function.getType();
         if (functionType instanceof FEELFunctionType feelFunctionType) {
             if (!feelFunctionType.isFullySpecified()) {
@@ -869,7 +869,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
                 bindNameToTypes(feelFunctionType.getParameters(), arguments);
 
                 // Process function definition
-                FunctionDefinition<Type> functionDefinition = feelFunctionType.getFunctionDefinition();
+                FunctionDefinition functionDefinition = feelFunctionType.getFunctionDefinition();
                 if (functionDefinition != null) {
                     // Bind names to types in function definition
                     bindNameToTypes(functionDefinition.getFormalParameters(), arguments);
@@ -886,21 +886,21 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         }
     }
 
-    private void bindNameToTypes(List<FormalParameter<Type>> parameters, Arguments<Type> arguments) {
-        if (arguments instanceof NamedArguments<Type>) {
-            for (FormalParameter<Type> p : parameters) {
+    private void bindNameToTypes(List<FormalParameter> parameters, Arguments arguments) {
+        if (arguments instanceof NamedArguments) {
+            for (FormalParameter p : parameters) {
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
-                    Type newType = ((NamedArguments<Type>) arguments).getArguments().get(p.getName()).getType();
+                    Type newType = ((NamedArguments) arguments).getArguments().get(p.getName()).getType();
                     p.setType(newType);
                 }
             }
-        } else if (arguments instanceof PositionalArguments<Type>) {
+        } else if (arguments instanceof PositionalArguments) {
             for (int i = 0; i < parameters.size(); i++) {
-                FormalParameter<Type> p = parameters.get(i);
+                FormalParameter p = parameters.get(i);
                 Type type = p.getType();
                 if (com.gs.dmn.el.analysis.semantics.type.Type.isNullOrAny(type)) {
-                    Type newType = ((PositionalArguments<Type>) arguments).getArguments().get(i).getType();
+                    Type newType = ((PositionalArguments) arguments).getArguments().get(i).getType();
                     p.setType(newType);
                 }
             }
@@ -908,7 +908,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(NamedArguments<Type> element, DMNContext context) {
+    public Element visit(NamedArguments element, DMNContext context) {
         // Visit children
         element.getArguments().values().forEach(p -> p.accept(this, context));
 
@@ -916,7 +916,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(PositionalArguments<Type> element, DMNContext context) {
+    public Element visit(PositionalArguments element, DMNContext context) {
         // Visit children
         element.getArguments().forEach(p -> p.accept(this, context));
 
@@ -927,7 +927,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     // Primary expressions
     //
     @Override
-    public Element<Type> visit(BooleanLiteral<Type> element, DMNContext context) {
+    public Element visit(BooleanLiteral element, DMNContext context) {
         // Derive type
         element.setType(BOOLEAN);
 
@@ -935,7 +935,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(DateTimeLiteral<Type> element, DMNContext context) {
+    public Element visit(DateTimeLiteral element, DMNContext context) {
         String conversionFunction = element.getConversionFunction();
         // Derive type
         if (DateType.DATE.hasConversionFunction(conversionFunction)) {
@@ -964,7 +964,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(NullLiteral<Type> element, DMNContext context) {
+    public Element visit(NullLiteral element, DMNContext context) {
         // Derive type
         element.setType(NullType.NULL);
 
@@ -972,7 +972,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(NumericLiteral<Type> element, DMNContext context) {
+    public Element visit(NumericLiteral element, DMNContext context) {
         // Derive type
         element.setType(NUMBER);
 
@@ -980,7 +980,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(StringLiteral<Type> element, DMNContext context) {
+    public Element visit(StringLiteral element, DMNContext context) {
         // Derive type
         element.setType(StringType.STRING);
 
@@ -988,9 +988,9 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ListLiteral<Type> element, DMNContext context) {
+    public Element visit(ListLiteral element, DMNContext context) {
         // Visit children
-        List<Expression<Type>> expressionList = element.getExpressionList();
+        List<Expression> expressionList = element.getExpressionList();
         expressionList.forEach(e -> e.accept(this, context));
 
         // Derive type
@@ -1004,7 +1004,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return element;
     }
 
-    private void checkListElementTypes(ListLiteral<Type> element) {
+    private void checkListElementTypes(ListLiteral element) {
         List<Type> types = element.getExpressionList().stream().map(Expression::getType).toList();
         // Find root type if possible
         if (types.isEmpty()) {
@@ -1030,7 +1030,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(QualifiedName<Type> element, DMNContext context) {
+    public Element visit(QualifiedName element, DMNContext context) {
         // Derive type
         List<String> names = element.getNames();
         if (names == null || names.isEmpty()) {
@@ -1053,17 +1053,17 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return element;
     }
 
-    private void deriveType(QualifiedName<Type> element, DMNContext context) {
+    private void deriveType(QualifiedName element, DMNContext context) {
         deriveType(element, context, element.getName());
     }
 
     @Override
-    public Element<Type> visit(Name<Type> element, DMNContext context) {
+    public Element visit(Name element, DMNContext context) {
         deriveType(element, context, element.getName());
         return element;
     }
 
-    private void deriveType(NamedExpression<Type> element, DMNContext context, String name) {
+    private void deriveType(NamedExpression element, DMNContext context, String name) {
         // Lookup for variables
         Declaration declaration = context.lookupVariableDeclaration(name);
         if (declaration instanceof VariableDeclaration) {
@@ -1095,7 +1095,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     //
 
     @Override
-    public Element<Type> visit(NamedTypeExpression<Type> element, DMNContext context) {
+    public Element visit(NamedTypeExpression element, DMNContext context) {
         // Derive type
         TDefinitions model = null;
         if (context != null && context.getElement() != null) {
@@ -1107,10 +1107,10 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ContextTypeExpression<Type> element, DMNContext context) {
+    public Element visit(ContextTypeExpression element, DMNContext context) {
         // Derive type
         ContextType contextType = new ContextType();
-        for (Pair<String, TypeExpression<Type>> member : element.getMembers()) {
+        for (Pair<String, TypeExpression> member : element.getMembers()) {
             member.getRight().accept(this, context);
             contextType.addMember(member.getLeft(), new ArrayList<>(), member.getRight().getType());
         }
@@ -1119,7 +1119,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(RangeTypeExpression<Type> element, DMNContext context) {
+    public Element visit(RangeTypeExpression element, DMNContext context) {
         // Visit children
         element.getElementTypeExpression().accept(this, context);
 
@@ -1130,13 +1130,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(FunctionTypeExpression<Type> element, DMNContext context) {
+    public Element visit(FunctionTypeExpression element, DMNContext context) {
         // Visit children
         element.getParameters().forEach(e -> e.accept(this, context));
         element.getReturnType().accept(this, context);
 
         // Derive type
-        List<FormalParameter<Type>> parameters = element.getParameters().stream().map(e -> new FormalParameter<>(null, e.getType())).collect(Collectors.toList());
+        List<FormalParameter> parameters = element.getParameters().stream().map(e -> new FormalParameter(null, e.getType())).collect(Collectors.toList());
         Type returnType = element.getReturnType().getType();
         FunctionType functionType = new FEELFunctionType(parameters, returnType, false);
         element.setType(functionType);
@@ -1144,7 +1144,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
     }
 
     @Override
-    public Element<Type> visit(ListTypeExpression<Type> element, DMNContext context) {
+    public Element visit(ListTypeExpression element, DMNContext context) {
         // Visit children
         element.getElementTypeExpression().accept(this, context);
 
@@ -1154,13 +1154,13 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return element;
     }
 
-    private DMNContext visitIterators(final Expression<Type> element, DMNContext context, List<Iterator<Type>> iterators) {
+    private DMNContext visitIterators(final Expression element, DMNContext context, List<Iterator> iterators) {
         FEELSemanticVisitor visitor = this;
         DMNContext qContext = this.dmnTransformer.makeIteratorContext(context);
         iterators.forEach(it -> {
             it.accept(visitor, qContext);
             String itName = it.getName();
-            IteratorDomain<Type> domain = it.getDomain();
+            IteratorDomain domain = it.getDomain();
             Type domainType = domain.getType();
             Type itType = null;
             SemanticError error = makeELExpressionError(context, element, String.format("Type '%s' is not supported for iteration domains", domainType));
@@ -1186,7 +1186,7 @@ public class FEELSemanticVisitor extends AbstractAnalysisVisitor<Type, DMNContex
         return qContext;
     }
 
-    protected void checkType(Expression<Type> element, String operator, Type leftOperandType, Type rightOperandType, DMNContext context) {
+    protected void checkType(Expression element, String operator, Type leftOperandType, Type rightOperandType, DMNContext context) {
         SemanticError error = makeELExpressionError(context, element, String.format("Operator '%s' cannot be applied to '%s', '%s'", operator, leftOperandType, rightOperandType));
         try {
             Type resultType = OperatorDecisionTable.resultType(operator, normalize(leftOperandType), normalize(rightOperandType));

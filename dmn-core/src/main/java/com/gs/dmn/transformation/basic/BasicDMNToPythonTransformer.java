@@ -20,7 +20,6 @@ import com.gs.dmn.ast.TInvocable;
 import com.gs.dmn.ast.TItemDefinition;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.runtime.Pair;
 import com.gs.dmn.runtime.Range;
 import com.gs.dmn.transformation.DMNToJavaTransformer;
@@ -39,7 +38,7 @@ public class BasicDMNToPythonTransformer extends BasicDMNToJavaTransformer {
     }
 
     @Override
-    protected void setNativeFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setNativeFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.nativeFactory = new PythonFactory(this);
     }
 

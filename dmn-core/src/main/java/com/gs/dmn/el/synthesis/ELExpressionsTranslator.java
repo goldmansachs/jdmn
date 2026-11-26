@@ -15,8 +15,8 @@ package com.gs.dmn.el.synthesis;
 import com.gs.dmn.el.analysis.ELExpressionsAnalyzer;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 
-interface ELExpressionsTranslator<T, C> extends ELExpressionsAnalyzer<T, C> {
+interface ELExpressionsTranslator<C> extends ELExpressionsAnalyzer<C> {
     String expressionToNative(String text, C context);
 
-    String expressionToNative(Expression<T> expression, C context);
+    String expressionToNative(Expression expression, C context);
 }

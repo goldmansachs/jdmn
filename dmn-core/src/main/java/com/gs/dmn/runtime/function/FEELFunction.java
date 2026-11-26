@@ -17,21 +17,21 @@ import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 
 public class FEELFunction extends Function {
-    public static Function of(FunctionDefinition<Type> functionDefinition, DMNContext definitionContext) {
+    public static Function of(FunctionDefinition functionDefinition, DMNContext definitionContext) {
         return new FEELFunction(functionDefinition, definitionContext);
     }
 
-    private final FunctionDefinition<Type> functionDefinition;
+    private final FunctionDefinition functionDefinition;
     private final Type type;
     private final DMNContext definitionContext;
 
-    private FEELFunction(FunctionDefinition<Type> functionDefinition, DMNContext definitionContext) {
+    private FEELFunction(FunctionDefinition functionDefinition, DMNContext definitionContext) {
         this.functionDefinition = functionDefinition;
         this.type = this.functionDefinition.getType();
         this.definitionContext = definitionContext;
     }
 
-    public FunctionDefinition<Type> getFunctionDefinition() {
+    public FunctionDefinition getFunctionDefinition() {
         return functionDefinition;
     }
 

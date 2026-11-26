@@ -12,7 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression;
 
-public abstract class NamedExpression<T> extends Expression<T> {
+public abstract class NamedExpression extends Expression {
 
     protected abstract String getName();
 }

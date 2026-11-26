@@ -16,7 +16,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.ast.TDefinitions;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.serialization.TypeDeserializationConfigurer;
 import com.gs.dmn.tck.ast.TestCases;
@@ -37,13 +36,13 @@ public class DMNToPythonTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATION> ext
     }
 
     @Override
-    protected void generateExtra(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
+    protected void generateExtra(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
         if (dmnTransformer.isGenerateExtra()) {
             generateInitFiles(dmnTransformer, dmnModelRepository, outputRepository, inputParameters.getCharset(), true);
         }
     }
 
-    public static void generateInitFiles(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository, Charset charset, boolean srcFolder) {
+    public static void generateInitFiles(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository, Charset charset, boolean srcFolder) {
         for (TDefinitions definitions : dmnModelRepository.getAllDefinitions()) {
             String packageName = dmnTransformer.nativeModelPackageName(definitions.getName());
             if (srcFolder) {

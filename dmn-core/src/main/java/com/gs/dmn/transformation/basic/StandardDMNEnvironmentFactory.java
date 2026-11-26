@@ -47,17 +47,17 @@ import static com.gs.dmn.feel.analysis.semantics.type.BooleanType.BOOLEAN;
 public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
     protected static final Logger LOGGER = LoggerFactory.getLogger(StandardDMNEnvironmentFactory.class);
 
-    protected final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    protected final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
 
     protected final DMNModelRepository dmnModelRepository;
     protected final EnvironmentFactory environmentFactory;
 
-    protected final ELTranslator<Type, DMNContext> feelTranslator;
+    protected final ELTranslator<DMNContext> feelTranslator;
 
     private final FEELTypeMemoizer feelTypeMemoizer;
     private final EnvironmentMemoizer environmentMemoizer;
 
-    public StandardDMNEnvironmentFactory(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    public StandardDMNEnvironmentFactory(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         this.dmnTransformer = dmnTransformer;
 
         this.dmnModelRepository = dmnTransformer.getDMNModelRepository();
@@ -627,7 +627,7 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
         if (!this.dmnModelRepository.isNull(typeRef)) {
             type = toFEELType(model, typeRef);
         } else if (functionItem != null) {
-            List<FormalParameter<Type>> formalParameters = makeFormalParameters(model, functionItem.getParameters());
+            List<FormalParameter> formalParameters = makeFormalParameters(model, functionItem.getParameters());
             Type outputType = toFEELType(model, TypeReference.toName(functionItem.getOutputTypeRef()));
             type = new DMNFunctionType(formalParameters, outputType);
         } else {
@@ -716,7 +716,7 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
     }
 
     private FunctionType makeDSVariableType(TDecisionService decisionService) {
-        List<FormalParameter<Type>> parameters = this.dmnTransformer.invocableFormalParameters(decisionService);
+        List<FormalParameter> parameters = this.dmnTransformer.invocableFormalParameters(decisionService);
         return new DMNFunctionType(parameters, makeDSOutputType(decisionService), decisionService);
     }
 
@@ -743,7 +743,7 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
                 }
             }
             // Make function type
-            List<FormalParameter<Type>> parameters = makeFormalParameters(model, functionDefinition.getFormalParameter());
+            List<FormalParameter> parameters = makeFormalParameters(model, functionDefinition.getFormalParameter());
             if (bodyType != null) {
                 return new DMNFunctionType(parameters, bodyType, element, functionDefinition);
             }
@@ -751,15 +751,15 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
         return null;
     }
 
-    private List<FormalParameter<Type>> makeFormalParameters(TDefinitions model, List<TInformationItem> informationItems) {
-        List<FormalParameter<Type>> parameters = new ArrayList<>();
+    private List<FormalParameter> makeFormalParameters(TDefinitions model, List<TInformationItem> informationItems) {
+        List<FormalParameter> parameters = new ArrayList<>();
         for(TInformationItem param: informationItems) {
             String paramTypeRef = TypeReference.toName(param.getTypeRef());
             Type paramType = null;
             if (!StringUtils.isEmpty(paramTypeRef)) {
                 paramType = toFEELType(model, TypeReference.toTypeReference(model, paramTypeRef));
             }
-            parameters.add(new FormalParameter<>(param.getName(), paramType));
+            parameters.add(new FormalParameter(param.getName(), paramType));
         }
         return parameters;
     }
@@ -773,23 +773,23 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
     }
 
     private Type literalExpressionType(TNamedElement element, TLiteralExpression body, DMNContext context) {
-        Expression<Type> expression = this.feelTranslator.analyzeExpression(body.getText(), context);
+        Expression expression = this.feelTranslator.analyzeExpression(body.getText(), context);
         return expression.getType();
     }
 
     @Override
-    public Type externalFunctionReturnFEELType(TNamedElement element, Expression<Type> body) {
+    public Type externalFunctionReturnFEELType(TNamedElement element, Expression body) {
         TDefinitions model = this.dmnModelRepository.getModel(element);
         if (body instanceof Context) {
-            ContextEntry<Type> javaEntry = ((Context<Type>) body).entry("java");
+            ContextEntry javaEntry = ((Context) body).entry("java");
             if (javaEntry != null) {
-                Expression<Type> javaExpression = javaEntry.getExpression();
+                Expression javaExpression = javaEntry.getExpression();
                 if (javaExpression instanceof Context) {
-                    ContextEntry<Type> returnTypeEntry = ((Context<Type>) javaExpression).entry("returnType");
+                    ContextEntry returnTypeEntry = ((Context) javaExpression).entry("returnType");
                     if (returnTypeEntry != null) {
-                        Expression<Type> returnTypeExp = returnTypeEntry.getExpression();
+                        Expression returnTypeExp = returnTypeEntry.getExpression();
                         if (returnTypeExp instanceof StringLiteral) {
-                            String lexeme = ((StringLiteral<Type>) returnTypeExp).getLexeme();
+                            String lexeme = ((StringLiteral) returnTypeExp).getLexeme();
                             String typeName = StringEscapeUtil.stripQuotes(lexeme);
                             return toFEELType(model, TypeReference.toTypeReference(model, typeName));
                         }
@@ -925,7 +925,7 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
     // Decision Table
     //
     @Override
-    public Environment makeUnaryTestEnvironment(TDRGElement element, Expression<Type> inputExpression) {
+    public Environment makeUnaryTestEnvironment(TDRGElement element, Expression inputExpression) {
         try {
             Environment environment = this.environmentFactory.makeEnvironment(inputExpression);
             if (inputExpression != null) {
@@ -1020,7 +1020,7 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
             SemanticError error = makeDMNError(model, bkm, errorMessage);
             throw new SemanticErrorException(error.toText());
         }
-        List<FormalParameter<Type>> parameters = this.dmnTransformer.invocableFormalParameters(bkm);
+        List<FormalParameter> parameters = this.dmnTransformer.invocableFormalParameters(bkm);
         Type returnType = drgElementOutputFEELType(bkm);
         return this.environmentFactory.makeVariableDeclaration(name, new DMNFunctionType(parameters, returnType, bkm));
     }
@@ -1029,13 +1029,13 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
     // Context
     //
     @Override
-    public Pair<DMNContext, Map<TContextEntry, Expression<Type>>> makeContextEnvironment(TDRGElement element, TContext context, DMNContext parentContext) {
+    public Pair<DMNContext, Map<TContextEntry, Expression>> makeContextEnvironment(TDRGElement element, TContext context, DMNContext parentContext) {
         DMNContext localContext = this.dmnTransformer.makeLocalContext(element, parentContext);
-        Map<TContextEntry, Expression<Type>> literalExpressionMap = new LinkedHashMap<>();
+        Map<TContextEntry, Expression> literalExpressionMap = new LinkedHashMap<>();
         for(TContextEntry entry: context.getContextEntry()) {
             TInformationItem variable = entry.getVariable();
             TExpression expression = entry.getExpression();
-            Expression<Type> feelExpression = null;
+            Expression feelExpression = null;
             if (expression instanceof TLiteralExpression) {
                 feelExpression = this.feelTranslator.analyzeExpression(((TLiteralExpression) expression).getText(), localContext);
                 literalExpressionMap.put(entry, feelExpression);
@@ -1055,7 +1055,7 @@ public class StandardDMNEnvironmentFactory implements DMNEnvironmentFactory {
     }
 
     @Override
-    public Type entryType(TDRGElement element, TContextEntry entry, TExpression expression, Expression<Type> feelExpression) {
+    public Type entryType(TDRGElement element, TContextEntry entry, TExpression expression, Expression feelExpression) {
         // Derive FEEL type from context entry
         TDefinitions model = this.dmnModelRepository.getModel(element);
         TInformationItem variable = entry.getVariable();

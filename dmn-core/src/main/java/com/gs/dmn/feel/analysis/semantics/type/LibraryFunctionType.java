@@ -27,7 +27,7 @@ public class LibraryFunctionType extends BuiltinFunctionType {
         this.lib = elLib;
     }
 
-    public LibraryFunctionType(List<FormalParameter<Type>> parameters, Type returnType) {
+    public LibraryFunctionType(List<FormalParameter> parameters, Type returnType) {
         super(new ArrayList<>(parameters), returnType);
     }
 

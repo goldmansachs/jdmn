@@ -65,11 +65,11 @@ public class JavaFactory implements NativeFactory {
             "transient", "try", "void", "volatile", "while"
     );
 
-    protected final BasicDMNToNativeTransformer<Type, DMNContext> transformer;
+    protected final BasicDMNToNativeTransformer<DMNContext> transformer;
     protected final NativeTypeFactory typeFactory;
     protected final DMNModelRepository repository;
 
-    public JavaFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    public JavaFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.transformer = transformer;
         this.repository = transformer.getDMNModelRepository();
         this.typeFactory = transformer.getNativeTypeFactory();
@@ -294,10 +294,10 @@ public class JavaFactory implements NativeFactory {
                 returnType, signature, parametersAssignment, body);
     }
 
-    protected String parametersAssignment(List<FormalParameter<Type>> formalParameters, boolean convertTypeToContext) {
+    protected String parametersAssignment(List<FormalParameter> formalParameters, boolean convertTypeToContext) {
         List<String> parameters = new ArrayList<>();
         for(int i=0; i<formalParameters.size(); i++) {
-            FormalParameter<Type> p = formalParameters.get(i);
+            FormalParameter p = formalParameters.get(i);
             String type = transformer.toNativeType(transformer.convertType(p.getType(), convertTypeToContext));
             String name = transformer.nativeFriendlyVariableName(p.getName());
             parameters.add(makeLambdaParameterAssignment(type, name, i));
@@ -393,7 +393,7 @@ public class JavaFactory implements NativeFactory {
     }
 
     @Override
-    public String dateTimeLiteral(DateTimeLiteral<Type> element) {
+    public String dateTimeLiteral(DateTimeLiteral element) {
         Type type = element.getType();
         String value = element.getLexeme();
         String functionName;
@@ -415,7 +415,7 @@ public class JavaFactory implements NativeFactory {
     // Conversions
     //
     @Override
-    public String convertExpression(String nativeExpression, Conversion<Type> conversion) {
+    public String convertExpression(String nativeExpression, Conversion conversion) {
         ConversionKind kind = conversion.getKind();
         Type expectedType = conversion.getTargetType();
 

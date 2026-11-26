@@ -17,28 +17,28 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.literal.ListLiteral;
 
 import java.util.Objects;
 
-public class ListTest<T> extends SimplePositiveUnaryTest<T> {
-    private final ListLiteral<T> listLiteral;
-    private ListLiteral<T> optimizedListLiteral;
+public class ListTest extends SimplePositiveUnaryTest {
+    private final ListLiteral listLiteral;
+    private ListLiteral optimizedListLiteral;
 
-    public ListTest(ListLiteral<T> listLiteral) {
+    public ListTest(ListLiteral listLiteral) {
         this.listLiteral = listLiteral;
     }
 
-    public ListLiteral<T> getListLiteral() {
+    public ListLiteral getListLiteral() {
         return this.listLiteral;
     }
 
-    public void setOptimizedListLiteral(ListLiteral<T> optimizedListLiteral) {
+    public void setOptimizedListLiteral(ListLiteral optimizedListLiteral) {
         this.optimizedListLiteral = optimizedListLiteral;
     }
 
-    public ListLiteral<T> getOptimizedListLiteral() {
+    public ListLiteral getOptimizedListLiteral() {
         return optimizedListLiteral;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -46,7 +46,7 @@ public class ListTest<T> extends SimplePositiveUnaryTest<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ListTest<?> listTest = (ListTest<?>) o;
+        ListTest listTest = (ListTest) o;
         return Objects.equals(listLiteral, listTest.listLiteral);
     }
 

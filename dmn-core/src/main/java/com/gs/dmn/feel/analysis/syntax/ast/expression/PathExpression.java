@@ -16,11 +16,11 @@ import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
 import java.util.Objects;
 
-public class PathExpression<T> extends Expression<T> {
-    private final Expression<T> source;
+public class PathExpression extends Expression {
+    private final Expression source;
     private final String member;
 
-    public PathExpression(Expression<T> source, String member) {
+    public PathExpression(Expression source, String member) {
         this.source = source;
         this.member = member;
     }
@@ -29,7 +29,7 @@ public class PathExpression<T> extends Expression<T> {
         return this.member;
     }
 
-    public Expression<T> getSource() {
+    public Expression getSource() {
         return this.source;
     }
 
@@ -37,13 +37,12 @@ public class PathExpression<T> extends Expression<T> {
         return getPath(this);
     }
 
-    private String getPath(Expression<T> exp) {
+    private String getPath(Expression exp) {
         if (exp instanceof Name) {
-            return ((Name<T>) exp).getName();
+            return ((Name) exp).getName();
         } else if (exp instanceof QualifiedName) {
-            return ((QualifiedName<T>) exp).getQualifiedName();
-        } else if (exp instanceof PathExpression) {
-            PathExpression<T> expPath = (PathExpression<T>) exp;
+            return ((QualifiedName) exp).getQualifiedName();
+        } else if (exp instanceof PathExpression expPath) {
             return String.format("%s.%s", getPath(expPath.source), expPath.member);
         } else {
             return String.format("%s.%s", this.source, this.member);
@@ -51,7 +50,7 @@ public class PathExpression<T> extends Expression<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -59,7 +58,7 @@ public class PathExpression<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PathExpression<?> that = (PathExpression<?>) o;
+        PathExpression that = (PathExpression) o;
         return Objects.equals(source, that.source) && Objects.equals(member, that.member);
     }
 

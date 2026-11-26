@@ -19,7 +19,7 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Name;
 import com.gs.dmn.feel.analysis.syntax.ast.test.EndpointsRange;
 import com.gs.dmn.feel.analysis.syntax.ast.test.OperatorRange;
 
-public class ContainsNameVisitor<T, C> extends TraversalVisitor<T, C> {
+public class ContainsNameVisitor<C> extends TraversalVisitor<C> {
     private boolean found;
 
     public ContainsNameVisitor() {
@@ -31,7 +31,7 @@ public class ContainsNameVisitor<T, C> extends TraversalVisitor<T, C> {
     }
 
     @Override
-    public Element<T> visit(OperatorRange<T> element, C context) {
+    public Element visit(OperatorRange element, C context) {
         super.visit(element, context);
 
         this.found = true;
@@ -40,7 +40,7 @@ public class ContainsNameVisitor<T, C> extends TraversalVisitor<T, C> {
     }
 
     @Override
-    public Element<T> visit(EndpointsRange<T> element, C context) {
+    public Element visit(EndpointsRange element, C context) {
         super.visit(element, context);
 
         this.found = true;
@@ -49,7 +49,7 @@ public class ContainsNameVisitor<T, C> extends TraversalVisitor<T, C> {
     }
 
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         if (element.getName().equals(DMNContext.INPUT_ENTRY_PLACE_HOLDER)) {
             this.found = true;
         }

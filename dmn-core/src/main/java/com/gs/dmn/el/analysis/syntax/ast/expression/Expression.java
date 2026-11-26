@@ -12,8 +12,10 @@
  */
 package com.gs.dmn.el.analysis.syntax.ast.expression;
 
-public interface Expression<T> {
-    T getType();
+import com.gs.dmn.el.analysis.semantics.type.Type;
 
-    void setType(T type);
+public interface Expression {
+    Type getType();
+
+    void setType(Type type);
 }

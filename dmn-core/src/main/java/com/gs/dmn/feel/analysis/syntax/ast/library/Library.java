@@ -16,7 +16,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.context.environment.Declaration;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.semantics.FEELSemanticVisitor;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
@@ -28,14 +27,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class Library<T> extends Element<T> {
+public class Library extends Element {
     private final String namespace;
     private final String name;
-    private final List<FunctionDeclaration<T>> functions = new ArrayList<>();
+    private final List<FunctionDeclaration> functions = new ArrayList<>();
     private final List<Declaration> declarations = new ArrayList<>();
 
 
-    public Library(String namespace, String name, List<FunctionDeclaration<T>> functions) {
+    public Library(String namespace, String name, List<FunctionDeclaration> functions) {
         this.namespace = namespace;
         this.name = name;
         if (functions != null) {
@@ -51,7 +50,7 @@ public class Library<T> extends Element<T> {
         return name;
     }
 
-    public List<FunctionDeclaration<T>> getFunctions() {
+    public List<FunctionDeclaration> getFunctions() {
         return functions;
     }
 
@@ -60,7 +59,7 @@ public class Library<T> extends Element<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -68,7 +67,7 @@ public class Library<T> extends Element<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Library<?> library = (Library<?>) o;
+        Library library = (Library) o;
         return Objects.equals(namespace, library.namespace) && Objects.equals(name, library.name) && Objects.equals(functions, library.functions);
     }
 
@@ -83,9 +82,9 @@ public class Library<T> extends Element<T> {
     }
 
     public ELLib analyze(DMNContext context, LibraryMetadata metadata) {
-        BasicDMNToNativeTransformer<Type, DMNContext> transformer = new JavaTimeDMNDialectDefinition().createBasicTransformer(new DMNModelRepository(), new NopLazyEvaluationDetector(), new InputParameters());
+        BasicDMNToNativeTransformer<DMNContext> transformer = new JavaTimeDMNDialectDefinition().createBasicTransformer(new DMNModelRepository(), new NopLazyEvaluationDetector(), new InputParameters());
         FEELSemanticVisitor semanticVisitor = new FEELSemanticVisitor(transformer);
-        Library<Type> library = (Library<Type>) semanticVisitor.visit((Library<Type>) this, context);
+        Library library = (Library) semanticVisitor.visit(this, context);
         return new ELLib(metadata, library.namespace, library.name, library.getDeclarations());
     }
 }

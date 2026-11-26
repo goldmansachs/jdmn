@@ -12,6 +12,6 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast;
 
-public abstract class Element<T> implements Visitable<T> {
+public abstract class Element implements Visitable {
 }
  

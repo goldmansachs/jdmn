@@ -29,10 +29,10 @@ import static com.gs.dmn.feel.analysis.semantics.type.BooleanType.BOOLEAN;
 import static com.gs.dmn.feel.analysis.semantics.type.DateTimeType.*;
 import static com.gs.dmn.feel.analysis.semantics.type.DateType.DATE;
 import static com.gs.dmn.feel.analysis.semantics.type.DaysAndTimeDurationType.DAYS_AND_TIME_DURATION;
-import static com.gs.dmn.feel.analysis.semantics.type.YearsAndMonthsDurationType.YEARS_AND_MONTHS_DURATION;
 import static com.gs.dmn.feel.analysis.semantics.type.NumberType.NUMBER;
 import static com.gs.dmn.feel.analysis.semantics.type.StringType.STRING;
 import static com.gs.dmn.feel.analysis.semantics.type.TimeType.TIME;
+import static com.gs.dmn.feel.analysis.semantics.type.YearsAndMonthsDurationType.YEARS_AND_MONTHS_DURATION;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TypeEqualsTest extends AbstractTest {
@@ -97,9 +97,9 @@ public class TypeEqualsTest extends AbstractTest {
 
     @Test
     public void testFunctionType() {
-        FEELFunctionType type1 = new FEELFunctionType(Collections.singletonList(new FormalParameter<>("p", STRING)), STRING, false);
-        FEELFunctionType type2 = new FEELFunctionType(Collections.singletonList(new FormalParameter<>("p1", NUMBER)), STRING, false);
-        FEELFunctionType tyep3 = new FEELFunctionType(Arrays.asList(new FormalParameter<>("p1", STRING), new FormalParameter<>("p2", NUMBER)), STRING, false);
+        FEELFunctionType type1 = new FEELFunctionType(Collections.singletonList(new FormalParameter("p", STRING)), STRING, false);
+        FEELFunctionType type2 = new FEELFunctionType(Collections.singletonList(new FormalParameter("p1", NUMBER)), STRING, false);
+        FEELFunctionType tyep3 = new FEELFunctionType(Arrays.asList(new FormalParameter("p1", STRING), new FormalParameter("p2", NUMBER)), STRING, false);
 
         checkEquals(true, type1, type1);
 

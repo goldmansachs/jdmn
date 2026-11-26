@@ -14,19 +14,19 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression;
 
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
-public class ExpressionIteratorDomain<T> extends IteratorDomain<T> {
-    private final Expression<T> expression;
+public class ExpressionIteratorDomain extends IteratorDomain {
+    private final Expression expression;
 
-    public ExpressionIteratorDomain(Expression<T> expression) {
+    public ExpressionIteratorDomain(Expression expression) {
         this.expression = expression;
     }
 
-    public Expression<T> getExpression() {
+    public Expression getExpression() {
         return this.expression;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

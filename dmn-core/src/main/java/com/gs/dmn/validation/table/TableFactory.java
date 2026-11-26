@@ -16,7 +16,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.TypeReference;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.literal.BooleanLiteral;
@@ -33,7 +32,7 @@ import static com.gs.dmn.validation.table.Bound.MINUS_INFINITY;
 import static com.gs.dmn.validation.table.Bound.PLUS_INFINITY;
 
 public class TableFactory {
-    public Table makeTable(int totalNumberOfRules, int totalNumberOfColumns, DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, ELTranslator<Type, DMNContext> feelTranslator) {
+    public Table makeTable(int totalNumberOfRules, int totalNumberOfColumns, DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, ELTranslator<DMNContext> feelTranslator) {
         List<Input> inputs = makeInputs(repository, element, decisionTable);
         List<Rule> rules = makeRules(totalNumberOfRules, totalNumberOfColumns, inputs, repository, element, decisionTable, feelTranslator);
         return new Table(inputs, rules);
@@ -113,7 +112,7 @@ public class TableFactory {
         return inputs;
     }
 
-    private List<Rule> makeRules(int totalNumberOfRules, int totalNumberOfColumns, List<Input> inputs, DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, ELTranslator<Type, DMNContext> feelTranslator) {
+    private List<Rule> makeRules(int totalNumberOfRules, int totalNumberOfColumns, List<Input> inputs, DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, ELTranslator<DMNContext> feelTranslator) {
         List<Rule> rules = new ArrayList<>();
         if (inputs.isEmpty()) {
             return rules;
@@ -140,26 +139,26 @@ public class TableFactory {
         return rules;
     }
 
-    private Interval makeInterval(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int ruleIndex, int columnIndex, TUnaryTests cell, Input input, ELTranslator<Type, DMNContext> feelTranslator) {
+    private Interval makeInterval(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int ruleIndex, int columnIndex, TUnaryTests cell, Input input, ELTranslator<DMNContext> feelTranslator) {
         if (cell == null) {
             return null;
         }
 
         // Parse unary tests
         String text = cell.getText();
-        UnaryTests<Type> unaryTests = (UnaryTests<Type>) feelTranslator.parseUnaryTests(text);
+        UnaryTests unaryTests = (UnaryTests) feelTranslator.parseUnaryTests(text);
         if (unaryTests instanceof Any) {
             return makeAnyInterval(ruleIndex, columnIndex, input);
         } else if (unaryTests instanceof PositiveUnaryTests) {
-            List<PositiveUnaryTest<Type>> positiveUnaryTests = ((PositiveUnaryTests<Type>) unaryTests).getPositiveUnaryTests();
+            List<PositiveUnaryTest> positiveUnaryTests = ((PositiveUnaryTests) unaryTests).getPositiveUnaryTests();
             // Check simple expressions only
             if (positiveUnaryTests.size() == 1) {
-                PositiveUnaryTest<Type> positiveUnaryTest = positiveUnaryTests.get(0);
+                PositiveUnaryTest positiveUnaryTest = positiveUnaryTests.get(0);
                 // Check intervals
                 if (positiveUnaryTest instanceof EndpointsRange) {
-                    return makeInterval(repository, element, decisionTable, ruleIndex, columnIndex, input, (EndpointsRange<Type>) positiveUnaryTest);
+                    return makeInterval(repository, element, decisionTable, ruleIndex, columnIndex, input, (EndpointsRange) positiveUnaryTest);
                 } else if (positiveUnaryTest instanceof OperatorRange) {
-                    return makeInterval(repository, element, decisionTable, ruleIndex, columnIndex, input, (OperatorRange<Type>) positiveUnaryTest);
+                    return makeInterval(repository, element, decisionTable, ruleIndex, columnIndex, input, (OperatorRange) positiveUnaryTest);
                 }
             }
         }
@@ -184,9 +183,9 @@ public class TableFactory {
         return null;
     }
 
-    private Interval makeInterval(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int ruleIndex, int columnIndex, Input input, EndpointsRange<Type> astRange) {
-        Expression<Type> start = astRange.getStart();
-        Expression<Type> end = astRange.getEnd();
+    private Interval makeInterval(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int ruleIndex, int columnIndex, Input input, EndpointsRange astRange) {
+        Expression start = astRange.getStart();
+        Expression end = astRange.getEnd();
         if (start instanceof NumericLiteral && end instanceof NumericLiteral) {
             Double startValue = makeBoundValue(repository, element, decisionTable, columnIndex, start);
             Double endValue = makeBoundValue(repository, element, decisionTable, columnIndex, end);
@@ -205,12 +204,12 @@ public class TableFactory {
         return null;
     }
 
-    private Interval makeInterval(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int ruleIndex, int columnIndex, Input input, OperatorRange<Type> operatorRange) {
+    private Interval makeInterval(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int ruleIndex, int columnIndex, Input input, OperatorRange operatorRange) {
         String operator = operatorRange.getOperator();
-        Expression<Type> endpoint = operatorRange.getEndpoint();
+        Expression endpoint = operatorRange.getEndpoint();
         if (endpoint instanceof NumericLiteral) {
             // Number
-            String lexeme = ((NumericLiteral<Type>) endpoint).getLexeme();
+            String lexeme = ((NumericLiteral) endpoint).getLexeme();
             Double value = Double.parseDouble(lexeme);
             if (operator == null) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, value, true, value);
@@ -226,14 +225,14 @@ public class TableFactory {
         } else if (endpoint instanceof BooleanLiteral) {
             // Boolean
             if (operator == null) {
-                String value = ((BooleanLiteral<Type>) endpoint).getLexeme();
+                String value = ((BooleanLiteral) endpoint).getLexeme();
                 // create interval [i..i+1)
                 return new EnumerationInterval(ruleIndex, columnIndex, input, value);
             }
         } else if (endpoint instanceof StringLiteral) {
             // Enumeration
             if (operator == null) {
-                String value = ((SimpleLiteral<Type>) endpoint).getLexeme();
+                String value = ((SimpleLiteral) endpoint).getLexeme();
                 List<String> allowedValues = findAllowedValues(repository, element, decisionTable, columnIndex);
                 if (!allowedValues.isEmpty()) {
                     // create interval [i..i+1)
@@ -244,17 +243,17 @@ public class TableFactory {
         return null;
     }
 
-    private Double makeBoundValue(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int columnIndex, Expression<Type> exp) {
+    private Double makeBoundValue(DMNModelRepository repository, TDRGElement element, TDecisionTable decisionTable, int columnIndex, Expression exp) {
         Double value = null;
         if (exp instanceof NumericLiteral) {
-            String lexeme = ((SimpleLiteral<Type>) exp).getLexeme();
+            String lexeme = ((SimpleLiteral) exp).getLexeme();
             value = Double.parseDouble(lexeme);
         } else if (exp instanceof BooleanLiteral) {
-            String lexeme = ((SimpleLiteral<Type>) exp).getLexeme();
+            String lexeme = ((SimpleLiteral) exp).getLexeme();
             boolean bValue = Boolean.parseBoolean(lexeme);
             value = bValue ? Bound.ONE : Bound.ZERO;
         } else if (exp instanceof StringLiteral) {
-            String lexeme = ((SimpleLiteral<Type>) exp).getLexeme();
+            String lexeme = ((SimpleLiteral) exp).getLexeme();
             List<String> allowedValues = findAllowedValues(repository, element, decisionTable, columnIndex);
             for (int i=0; i<allowedValues.size(); i++) {
                 String enumValue = allowedValues.get(i);

@@ -16,8 +16,8 @@ import com.gs.dmn.el.analysis.ELTestsAnalyzer;
 import com.gs.dmn.el.analysis.syntax.ast.test.UnaryTests;
 import com.gs.dmn.runtime.interpreter.Result;
 
-interface ELTestsInterpreter<T, C> extends ELTestsAnalyzer<T, C> {
+interface ELTestsInterpreter<C> extends ELTestsAnalyzer<C> {
     Result evaluateUnaryTests(String text, C context);
 
-    Result evaluateUnaryTests(UnaryTests<T> expression, C context);
+    Result evaluateUnaryTests(UnaryTests expression, C context);
 }

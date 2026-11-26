@@ -12,5 +12,5 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.test;
 
-public abstract class SimplePositiveUnaryTest<T> extends PositiveUnaryTest<T> {
+public abstract class SimplePositiveUnaryTest extends PositiveUnaryTest {
 }

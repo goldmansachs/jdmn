@@ -53,12 +53,12 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     }
 
     @Override
-    protected void setDMNEnvironmentFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setDMNEnvironmentFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.dmnEnvironmentFactory = new SignavioDMNEnvironmentFactory(transformer);
     }
 
     @Override
-    protected void setExpressionToNativeTransformer(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setExpressionToNativeTransformer(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.expressionToNativeTransformer = new SignavioDMNExpressionToNativeTransformer(transformer);
     }
 
@@ -92,13 +92,13 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
         }
     }
 
-    public String externalFunctionClassName(Expression<Type> body) {
+    public String externalFunctionClassName(Expression body) {
         if (body instanceof Context) {
-            Expression<Type> javaExpression = ((Context<Type>) body).entry("java").getExpression();
+            Expression javaExpression = ((Context) body).entry("java").getExpression();
             if (javaExpression instanceof Context) {
-                Expression<Type> returnTypeExp = ((Context<Type>) javaExpression).entry("class").getExpression();
+                Expression returnTypeExp = ((Context) javaExpression).entry("class").getExpression();
                 if (returnTypeExp instanceof StringLiteral) {
-                    String lexeme = ((StringLiteral<Type>) returnTypeExp).getLexeme();
+                    String lexeme = ((StringLiteral) returnTypeExp).getLexeme();
                     return StringEscapeUtil.stripQuotes(lexeme);
                 }
             }
@@ -106,14 +106,14 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
         throw new DMNRuntimeException(String.format("Missing class in '%s'", body));
     }
 
-    public String externalFunctionMethodName(Expression<Type> body) {
+    public String externalFunctionMethodName(Expression body) {
         if (body instanceof Context) {
-            Expression<Type> javaExpression = ((Context<Type>) body).entry("java").getExpression();
+            Expression javaExpression = ((Context) body).entry("java").getExpression();
             if (javaExpression instanceof Context) {
-                Expression<Type> returnTypeExp = ((Context<Type>) javaExpression).entry("methodSignature").getExpression();
+                Expression returnTypeExp = ((Context) javaExpression).entry("methodSignature").getExpression();
                 if (returnTypeExp instanceof StringLiteral) {
                     // Signature should be methodName(arg1, arg2, ..., argN)
-                    String lexeme = ((StringLiteral<Type>) returnTypeExp).getLexeme();
+                    String lexeme = ((StringLiteral) returnTypeExp).getLexeme();
                     String signature = StringEscapeUtil.stripQuotes(lexeme);
                     int index = signature.indexOf('(');
                     if (index != -1) {
@@ -193,17 +193,17 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     }
 
     @Override
-    public List<FormalParameter<Type>> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
+    public List<FormalParameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
         TFunctionDefinition encapsulatedLogic = bkm.getEncapsulatedLogic();
         if (encapsulatedLogic == null) {
-            List<FormalParameter<Type>> parameters = new ArrayList<>();
+            List<FormalParameter> parameters = new ArrayList<>();
             TDecision outputDecision = this.dmnModelRepository.getOutputDecision(bkm);
             DRGElementReference<TDecision> outputReference = this.dmnModelRepository.makeDRGElementReference(outputDecision);
             List<DRGElementReference<TInputData>> allInputDataReferences = this.dmnModelRepository.inputDataClosure(outputReference, this.drgElementFilter);
             this.dmnModelRepository.sortNamedElementReferences(allInputDataReferences);
             for (DRGElementReference<TInputData> reference: allInputDataReferences) {
                 TInputData id = reference.getElement();
-                parameters.add(new FormalParameter<>(id.getName(), drgElementOutputFEELType(id)));
+                parameters.add(new FormalParameter(id.getName(), drgElementOutputFEELType(id)));
             }
             return parameters;
         } else {
@@ -261,11 +261,11 @@ public class BasicSignavioDMNToJavaTransformer extends BasicDMNToJavaTransformer
     public String freeTextLiteralExpressionToNative(TDRGElement element) {
         TLiteralExpression expression = (TLiteralExpression) this.dmnModelRepository.expression(element);
         DMNContext globalContext = this.makeGlobalContext(element);
-        Expression<Type> literalExpression = this.feelTranslator.analyzeExpression(expression.getText(), globalContext);
+        Expression literalExpression = this.feelTranslator.analyzeExpression(expression.getText(), globalContext);
         if (literalExpression instanceof FunctionDefinition) {
-            Expression<Type> body = ((FunctionDefinition<Type>) literalExpression).getBody();
+            Expression body = ((FunctionDefinition) literalExpression).getBody();
             String javaCode;
-            if (((FunctionDefinition<Type>) literalExpression).isExternal()) {
+            if (((FunctionDefinition) literalExpression).isExternal()) {
                 Type type = literalExpression.getType();
                 if (type instanceof FEELFunctionType) {
                     type = ((FEELFunctionType) type).getReturnType();

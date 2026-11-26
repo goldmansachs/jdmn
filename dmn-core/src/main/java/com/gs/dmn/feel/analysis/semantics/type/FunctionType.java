@@ -27,7 +27,7 @@ import static com.gs.dmn.feel.analysis.semantics.type.DateTimeType.DATE_AND_TIME
 import static com.gs.dmn.feel.analysis.syntax.ConversionKind.*;
 
 public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.type.FunctionType, FEELType {
-    public static final FunctionType PREDICATE_FUNCTION = new FunctionType(Arrays.asList(new FormalParameter<>("first", NullType.NULL), new FormalParameter<>("second", NullType.NULL)), BooleanType.BOOLEAN) {
+    public static final FunctionType PREDICATE_FUNCTION = new FunctionType(Arrays.asList(new FormalParameter("first", NullType.NULL), new FormalParameter("second", NullType.NULL)), BooleanType.BOOLEAN) {
         @Override
         public boolean equivalentTo(Type other) {
             return this == other;
@@ -41,12 +41,12 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         }
 
         @Override
-        public Pair<Boolean, ArgumentConversions<Type>> match(ArgumentTypes<Type> argumentTypes) {
+        public Pair<Boolean, ArgumentConversions> match(ArgumentTypes argumentTypes) {
             return new Pair<>(false, null);
         }
 
         @Override
-        protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+        protected List<Pair<ArgumentTypes, ArgumentConversions>> matchCandidates(List<Type> argumentTypes) {
             return null;
         }
 
@@ -57,11 +57,11 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         }
     };
 
-    protected final List<FormalParameter<Type>> parameters = new ArrayList<>();
+    protected final List<FormalParameter> parameters = new ArrayList<>();
     protected final List<Type> parameterTypes = new ArrayList<>();
     protected Type returnType;
 
-    protected FunctionType(List<FormalParameter<Type>> parameters, Type returnType) {
+    protected FunctionType(List<FormalParameter> parameters, Type returnType) {
         this.returnType = returnType;
         if (parameters != null) {
             this.parameters.addAll(parameters);
@@ -69,7 +69,7 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         }
     }
 
-    public List<FormalParameter<Type>> getParameters() {
+    public List<FormalParameter> getParameters() {
         return this.parameters;
     }
 
@@ -103,14 +103,14 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         return String.format("function<%s> -> %s", types, this.returnType.typeExpression());
     }
 
-    public List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(ArgumentTypes<Type> parameterTypes) {
+    public List<Pair<ArgumentTypes, ArgumentConversions>> matchCandidates(ArgumentTypes parameterTypes) {
         if (parameterTypes instanceof PositionalArgumentTypes) {
-            List<Type> argumentTypes = ((PositionalArgumentTypes<Type>) parameterTypes).getTypes();
+            List<Type> argumentTypes = ((PositionalArgumentTypes) parameterTypes).getTypes();
             return matchCandidates(argumentTypes);
         } else {
-            NamedArgumentTypes<Type> namedSignature = (NamedArgumentTypes<Type>) parameterTypes;
+            NamedArgumentTypes namedSignature = (NamedArgumentTypes) parameterTypes;
             List<Type> argumentTypes = new ArrayList<>();
-            for(FormalParameter<Type> parameter: this.parameters) {
+            for(FormalParameter parameter: this.parameters) {
                 Type type = namedSignature.getType(parameter.getName());
                 if (!com.gs.dmn.el.analysis.semantics.type.Type.isNull(type)) {
                     argumentTypes.add(type);
@@ -122,13 +122,13 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
         }
     }
 
-    protected ArrayList<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> calculateCandidates(List<Type> parameterTypes, List<Type> argumentTypes) {
+    protected ArrayList<Pair<ArgumentTypes, ArgumentConversions>> calculateCandidates(List<Type> parameterTypes, List<Type> argumentTypes) {
         // calculate candidates
-        Set<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> candidates = new LinkedHashSet<>();
+        Set<Pair<ArgumentTypes, ArgumentConversions>> candidates = new LinkedHashSet<>();
 
         // Calculate the new types and conversions for every argument
         List<Type> newTypes = new ArrayList<>();
-        PositionalArgumentConversions<Type> conversions = new PositionalArgumentConversions<>();
+        PositionalArgumentConversions conversions = new PositionalArgumentConversions();
         boolean different = false;
         boolean failed = false;
         ConversionKind kind = NONE;
@@ -174,34 +174,34 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
                 break;
             } else {
                 newTypes.add(newArgumentType);
-                conversions.add(new Conversion<>(kind, newArgumentType));
+                conversions.add(new Conversion(kind, newArgumentType));
             }
         }
 
         // Add new candidate
         if (different && !failed) {
-            PositionalArgumentTypes<Type> newSignature = new PositionalArgumentTypes<>(newTypes);
+            PositionalArgumentTypes newSignature = new PositionalArgumentTypes(newTypes);
             candidates.add(new Pair<>(newSignature, conversions));
         }
 
         return new ArrayList<>(candidates);
     }
 
-    protected Pair<Boolean, ArgumentConversions<Type>> compatible(ArgumentTypes<Type> argumentTypes, List<FormalParameter<Type>> parameters) {
+    protected Pair<Boolean, ArgumentConversions> compatible(ArgumentTypes argumentTypes, List<FormalParameter> parameters) {
         if (argumentTypes instanceof PositionalArgumentTypes) {
-            return compatible((PositionalArgumentTypes<Type>) argumentTypes, parameters);
+            return compatible((PositionalArgumentTypes) argumentTypes, parameters);
         } else {
-            return compatible((NamedArgumentTypes<Type>) argumentTypes, parameters);
+            return compatible((NamedArgumentTypes) argumentTypes, parameters);
         }
     }
 
-    private Pair<Boolean, ArgumentConversions<Type>> compatible(PositionalArgumentTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
+    private Pair<Boolean, ArgumentConversions> compatible(PositionalArgumentTypes parameterTypes, List<FormalParameter> parameters) {
         if (parameterTypes.size() != parameters.size()) {
             return new Pair<>(false, null);
         }
 
         boolean compatible = true;
-        PositionalArgumentConversions<Type> conversions = new PositionalArgumentConversions<>();
+        PositionalArgumentConversions conversions = new PositionalArgumentConversions();
         for (int i = 0; i < parameters.size(); i++) {
             Type formalParameterType = parameters.get(i).getType();
             Type argumentType = parameterTypes.getTypes().get(i);
@@ -209,19 +209,19 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
                 compatible = false;
             }
             ConversionKind kind = FEELType.conversionKind(formalParameterType, argumentType);
-            conversions.add(new Conversion<>(kind, formalParameterType));
+            conversions.add(new Conversion(kind, formalParameterType));
         }
         return new Pair<>(compatible, conversions);
     }
 
-    private Pair<Boolean, ArgumentConversions<Type>> compatible(NamedArgumentTypes<Type> parameterTypes, List<FormalParameter<Type>> parameters) {
+    private Pair<Boolean, ArgumentConversions> compatible(NamedArgumentTypes parameterTypes, List<FormalParameter> parameters) {
         if (parameterTypes.size() != parameters.size()) {
             return new Pair<>(false, null);
         }
 
         boolean compatible = true;
-        NamedArgumentConversions<Type> conversions = new NamedArgumentConversions<>();
-        for (FormalParameter<Type> formalParameter : parameters) {
+        NamedArgumentConversions conversions = new NamedArgumentConversions();
+        for (FormalParameter formalParameter : parameters) {
             String parameterName = formalParameter.getName();
             Type argumentType = parameterTypes.getType(parameterName);
             Type parameterType = formalParameter.getType();
@@ -229,12 +229,12 @@ public abstract class FunctionType implements com.gs.dmn.el.analysis.semantics.t
                 compatible = false;
             }
             ConversionKind kind = FEELType.conversionKind(parameterType, argumentType);
-            conversions.add(parameterName, new Conversion<>(kind, parameterType));
+            conversions.add(parameterName, new Conversion(kind, parameterType));
         }
         return new Pair<>(compatible, conversions);
     }
 
-    public abstract Pair<Boolean, ArgumentConversions<Type>> match(ArgumentTypes<Type> argumentTypes);
+    public abstract Pair<Boolean, ArgumentConversions> match(ArgumentTypes argumentTypes);
 
-    protected abstract List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes);
+    protected abstract List<Pair<ArgumentTypes, ArgumentConversions>> matchCandidates(List<Type> argumentTypes);
 }

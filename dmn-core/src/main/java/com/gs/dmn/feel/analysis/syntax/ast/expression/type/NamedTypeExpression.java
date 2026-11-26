@@ -16,7 +16,7 @@ import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
 import java.util.Objects;
 
-public class NamedTypeExpression<T> extends TypeExpression<T> {
+public class NamedTypeExpression extends TypeExpression {
     private final String qualifiedName;
 
     public NamedTypeExpression(String qualifiedName) {
@@ -28,7 +28,7 @@ public class NamedTypeExpression<T> extends TypeExpression<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -36,7 +36,7 @@ public class NamedTypeExpression<T> extends TypeExpression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        NamedTypeExpression<?> that = (NamedTypeExpression<?>) o;
+        NamedTypeExpression that = (NamedTypeExpression) o;
         return Objects.equals(qualifiedName, that.qualifiedName);
     }
 

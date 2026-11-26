@@ -20,7 +20,6 @@ import com.gs.dmn.context.DMNContextKind;
 import com.gs.dmn.context.environment.EnvironmentFactory;
 import com.gs.dmn.context.environment.RuntimeEnvironment;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.el.synthesis.triple.Triple;
 import com.gs.dmn.el.synthesis.triple.Triples;
@@ -45,8 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class FEELToTripleNativeVisitorTest extends AbstractTest {
     private final EnvironmentFactory environmentFactory;
     private final FEELLib<Number, LocalDate, TemporalAccessor, TemporalAccessor, TemporalAmount> lib;
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
-    private final ELTranslator<Type, DMNContext> feelTranslator;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
+    private final ELTranslator<DMNContext> feelTranslator;
     private FEELToTripleNativeVisitor nativeVisitor;
 
     public FEELToTripleNativeVisitorTest() {
@@ -78,16 +77,16 @@ public class FEELToTripleNativeVisitorTest extends AbstractTest {
     }
 
     private void doExpressionTest(List<EnvironmentEntry> entries, String inputExpressionText, String expressionText, String expectedTriples, String expectedRoot) {
-        Expression<Type> inputExpression = null;
+        Expression inputExpression = null;
         DMNContext globalContext = makeContext(entries);
         if (!StringUtils.isEmpty(inputExpressionText)) {
             // Analyze input expression
-            inputExpression = (Expression<Type>) this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
+            inputExpression = (Expression) this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
         }
 
         // Analyse expression
         DMNContext expressionContext = this.dmnTransformer.makeUnaryTestContext(inputExpression, globalContext);
-        Expression<Type> expression = (Expression<Type>) this.feelTranslator.analyzeExpression(expressionText, expressionContext);
+        Expression expression = (Expression) this.feelTranslator.analyzeExpression(expressionText, expressionContext);
 
         // Translate to triples
         this.nativeVisitor = new FEELToTripleNativeVisitor(this.dmnTransformer);

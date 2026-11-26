@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class NamedTranslatedArguments<T> extends TranslatedArguments<T> {
+public class NamedTranslatedArguments extends TranslatedArguments {
     private final Map<String, Object> arguments;
 
     public NamedTranslatedArguments() {
@@ -40,12 +40,12 @@ public class NamedTranslatedArguments<T> extends TranslatedArguments<T> {
     }
 
     @Override
-    public List<Object> argumentList(List<FormalParameter<T>> formalParameters) {
+    public List<Object> argumentList(List<FormalParameter> formalParameters) {
         List<Object> argList = new ArrayList<>();
         if (arguments == null) {
             return argList;
         }
-        for(FormalParameter<T> parameter: formalParameters) {
+        for(FormalParameter parameter: formalParameters) {
             if (arguments.containsKey(parameter.getName())) {
                 Object arg = arguments.get(parameter.getName());
                 argList.add(arg);

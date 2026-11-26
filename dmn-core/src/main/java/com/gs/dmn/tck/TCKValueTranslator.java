@@ -34,7 +34,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class TCKValueTranslator<NUMBER, DATE, TIME, DATE_TIME, DURATION> extends TCKValueProcessor<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
-    public TCKValueTranslator(BasicDMNToNativeTransformer<Type, DMNContext> transformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
+    public TCKValueTranslator(BasicDMNToNativeTransformer<DMNContext> transformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
         super(transformer, feelLib);
     }
 

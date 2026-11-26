@@ -13,16 +13,15 @@
 package com.gs.dmn.feel.analysis.semantics;
 
 import com.gs.dmn.context.environment.Declaration;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
 
 public class DeclarationMatch {
     private final Declaration declaration;
-    private final ArgumentTypes<Type> argumentTypes;
-    private final ArgumentConversions<Type> argumentConversions;
+    private final ArgumentTypes argumentTypes;
+    private final ArgumentConversions argumentConversions;
 
-    public DeclarationMatch(Declaration declaration, ArgumentTypes<Type> argumentTypes, ArgumentConversions<Type> argumentConversions) {
+    public DeclarationMatch(Declaration declaration, ArgumentTypes argumentTypes, ArgumentConversions argumentConversions) {
         this.declaration = declaration;
         this.argumentTypes = argumentTypes;
         this.argumentConversions = argumentConversions;
@@ -32,11 +31,11 @@ public class DeclarationMatch {
         return this.declaration;
     }
 
-    public ArgumentTypes<Type> getParameterTypes() {
+    public ArgumentTypes getParameterTypes() {
         return this.argumentTypes;
     }
 
-    public ArgumentConversions<Type> getParameterConversions() {
+    public ArgumentConversions getParameterConversions() {
         return this.argumentConversions;
     }
 

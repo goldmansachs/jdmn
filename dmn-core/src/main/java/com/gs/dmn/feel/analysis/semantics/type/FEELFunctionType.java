@@ -13,10 +13,10 @@
 package com.gs.dmn.feel.analysis.semantics.type;
 
 import com.gs.dmn.el.analysis.semantics.type.Type;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
-import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentConversions;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.ArgumentTypes;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
+import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition;
 import com.gs.dmn.runtime.Pair;
 
 import java.util.ArrayList;
@@ -26,20 +26,20 @@ import java.util.stream.Collectors;
 import static com.gs.dmn.el.analysis.semantics.type.AnyType.ANY;
 
 public class FEELFunctionType extends FunctionType {
-    private final FunctionDefinition<Type> functionDefinition;
+    private final FunctionDefinition functionDefinition;
     private final boolean external;
 
-    public FEELFunctionType(List<FormalParameter<Type>> parameters, Type returnType, boolean external) {
+    public FEELFunctionType(List<FormalParameter> parameters, Type returnType, boolean external) {
         this(parameters, returnType, external, null);
     }
 
-    public FEELFunctionType(List<FormalParameter<Type>> parameters, Type returnType, boolean external, FunctionDefinition<Type> functionDefinition) {
+    public FEELFunctionType(List<FormalParameter> parameters, Type returnType, boolean external, FunctionDefinition functionDefinition) {
         super(parameters, returnType);
         this.functionDefinition = functionDefinition;
         this.external = external;
     }
 
-    public FunctionDefinition<Type> getFunctionDefinition() {
+    public FunctionDefinition getFunctionDefinition() {
         return this.functionDefinition;
     }
 
@@ -66,8 +66,8 @@ public class FEELFunctionType extends FunctionType {
     }
 
     @Override
-    public Pair<Boolean, ArgumentConversions<Type>> match(ArgumentTypes<Type> argumentTypes) {
-        List<FormalParameter<Type>> parameters = getParameters();
+    public Pair<Boolean, ArgumentConversions> match(ArgumentTypes argumentTypes) {
+        List<FormalParameter> parameters = getParameters();
         if (parameters.size() != argumentTypes.size()) {
             return new Pair<>(false, null);
         }
@@ -75,7 +75,7 @@ public class FEELFunctionType extends FunctionType {
     }
 
     @Override
-    protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+    protected List<Pair<ArgumentTypes, ArgumentConversions>> matchCandidates(List<Type> argumentTypes) {
         // check size constraint
         if (argumentTypes.size() != this.parameterTypes.size()) {
             return new ArrayList<>();

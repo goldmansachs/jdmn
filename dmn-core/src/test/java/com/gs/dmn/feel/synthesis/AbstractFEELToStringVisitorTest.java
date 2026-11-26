@@ -16,7 +16,6 @@ import com.gs.dmn.AbstractTest;
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.NopErrorHandler;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
@@ -28,9 +27,9 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public abstract class AbstractFEELToStringVisitorTest extends AbstractTest {
-    protected final ELTranslator<Type, DMNContext> feelTranslator;
+    protected final ELTranslator<DMNContext> feelTranslator;
 
-    private final ToStringVisitor<Type, DMNContext> visitor;
+    private final ToStringVisitor<DMNContext> visitor;
 
     protected AbstractFEELToStringVisitorTest() {
         JavaTimeDMNDialectDefinition dialectDefinition = new JavaTimeDMNDialectDefinition();
@@ -78,7 +77,7 @@ public abstract class AbstractFEELToStringVisitorTest extends AbstractTest {
 
     protected void doUnaryTestsTest(String actualText, String expectedAST, String expectedText) {
         // Parse input entry
-        UnaryTests<Type> actualTest = (UnaryTests<Type>) this.feelTranslator.parseUnaryTests(actualText);
+        UnaryTests actualTest = (UnaryTests) this.feelTranslator.parseUnaryTests(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualTest.toString());
@@ -87,13 +86,13 @@ public abstract class AbstractFEELToStringVisitorTest extends AbstractTest {
         checkSerialization(expectedText, actualTest);
 
         // Check if tests are equivalent
-        UnaryTests<Type> expectedTest = (UnaryTests<Type>) this.feelTranslator.parseUnaryTests(expectedText);
+        UnaryTests expectedTest = (UnaryTests) this.feelTranslator.parseUnaryTests(expectedText);
         assertEquals(expectedAST, expectedTest.toString(), "Augmented AST mismatch");
     }
 
     protected void doExpressionTest(String actualText, String expectedAST, String expectedText) {
         // Parse expression
-        Expression<Type> actualExpression = (Expression<Type>) this.feelTranslator.parseExpression(actualText);
+        Expression actualExpression = (Expression) this.feelTranslator.parseExpression(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualExpression.toString(), "Augmented AST mismatch");
@@ -102,13 +101,13 @@ public abstract class AbstractFEELToStringVisitorTest extends AbstractTest {
         checkSerialization(expectedText, actualExpression);
 
         // Check if expressions are equivalent
-        Expression<Type> expectecExpression = (Expression<Type>) this.feelTranslator.parseExpression(expectedText);
+        Expression expectecExpression = (Expression) this.feelTranslator.parseExpression(expectedText);
         assertEquals(expectedAST, expectecExpression.toString(), "Augmented AST mismatch");
     }
 
     protected void doTextualExpressionsTest(String actualText, String expectedAST, String expectedText) {
         // Parse expression
-        Expression<Type> actualExpression = (Expression<Type>) this.feelTranslator.parseTextualExpressions(actualText);
+        Expression actualExpression = (Expression) this.feelTranslator.parseTextualExpressions(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualExpression.toString());
@@ -117,13 +116,13 @@ public abstract class AbstractFEELToStringVisitorTest extends AbstractTest {
         checkSerialization(expectedText, actualExpression);
 
         // Check if expressions are equivalent
-        Expression<Type> expectecExpression = (Expression<Type>) this.feelTranslator.parseTextualExpressions(expectedText);
+        Expression expectecExpression = (Expression) this.feelTranslator.parseTextualExpressions(expectedText);
         assertEquals(expectedAST, expectecExpression.toString(), "Augmented AST mismatch");
     }
 
     protected void doBoxedExpressionTest(String actualText, String expectedAST, String expectedText) {
         // Parse expression
-        Expression<Type> actualExpression = (Expression<Type>) this.feelTranslator.parseBoxedExpression(actualText);
+        Expression actualExpression = (Expression) this.feelTranslator.parseBoxedExpression(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualExpression.toString());
@@ -132,11 +131,11 @@ public abstract class AbstractFEELToStringVisitorTest extends AbstractTest {
         checkSerialization(expectedText, actualExpression);
 
         // Check if expressions are equivalent
-        Expression<Type> expectecExpression = (Expression<Type>) this.feelTranslator.parseBoxedExpression(expectedText);
+        Expression expectecExpression = (Expression) this.feelTranslator.parseBoxedExpression(expectedText);
         assertEquals(expectedAST, expectecExpression.toString(), "Augmented AST mismatch");
     }
 
-    private void checkSerialization(String expectedText, Expression<Type> expression) {
+    private void checkSerialization(String expectedText, Expression expression) {
         String actualText = expression.accept(this.visitor, null);
         assertEquals(expectedText, actualText);
     }

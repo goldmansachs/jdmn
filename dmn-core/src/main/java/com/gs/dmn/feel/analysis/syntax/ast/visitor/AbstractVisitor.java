@@ -15,7 +15,7 @@ package com.gs.dmn.feel.analysis.syntax.ast.visitor;
 import com.gs.dmn.error.ErrorHandler;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
-public abstract class AbstractVisitor<T, C, R> implements Visitor<T, C, R> {
+public abstract class AbstractVisitor<C, R> implements Visitor<C, R> {
     protected final ErrorHandler errorHandler;
 
     public AbstractVisitor(ErrorHandler errorHandler) {

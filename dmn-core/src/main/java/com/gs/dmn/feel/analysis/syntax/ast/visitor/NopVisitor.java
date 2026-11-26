@@ -32,11 +32,11 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.logic.Disjunction;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.logic.LogicNegation;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.textual.*;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.type.*;
-import com.gs.dmn.feel.analysis.syntax.ast.library.Library;
 import com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration;
+import com.gs.dmn.feel.analysis.syntax.ast.library.Library;
 import com.gs.dmn.feel.analysis.syntax.ast.test.*;
 
-public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
+public class NopVisitor<C> extends AbstractVisitor<C, Element> {
     public NopVisitor() {
         super(NopErrorHandler.INSTANCE);
     }
@@ -45,12 +45,12 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Libraries
     //
     @Override
-    public Element<T> visit(Library<T> element, C context) {
+    public Element visit(Library element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(FunctionDeclaration<T> element, C context) {
+    public Element visit(FunctionDeclaration element, C context) {
         return element;
     }
 
@@ -58,37 +58,37 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Tests
     //
     @Override
-    public Element<T> visit(PositiveUnaryTests<T> element, C context) {
+    public Element visit(PositiveUnaryTests element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NegatedPositiveUnaryTests<T> element, C context) {
+    public Element visit(NegatedPositiveUnaryTests element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Any<T> element, C context) {
+    public Element visit(Any element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ExpressionTest<T> element, C context) {
+    public Element visit(ExpressionTest element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(OperatorRange<T> element, C context) {
+    public Element visit(OperatorRange element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(EndpointsRange<T> element, C context) {
+    public Element visit(EndpointsRange element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ListTest<T> element, C context) {
+    public Element visit(ListTest element, C context) {
         return element;
     }
 
@@ -96,67 +96,67 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Textual expressions
     //
     @Override
-    public Element<T> visit(FunctionDefinition<T> element, C context) {
+    public Element visit(FunctionDefinition element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(FormalParameter<T> element, C context) {
+    public Element visit(FormalParameter element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Context<T> element, C context) {
+    public Element visit(Context element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ContextEntry<T> element, C context) {
+    public Element visit(ContextEntry element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ContextEntryKey<T> element, C context) {
+    public Element visit(ContextEntryKey element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ForExpression<T> element, C context) {
+    public Element visit(ForExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Iterator<T> element, C context) {
+    public Element visit(Iterator element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ExpressionIteratorDomain<T> element, C context) {
+    public Element visit(ExpressionIteratorDomain element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(RangeIteratorDomain<T> element, C context) {
+    public Element visit(RangeIteratorDomain element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(IfExpression<T> element, C context) {
+    public Element visit(IfExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(QuantifiedExpression<T> element, C context) {
+    public Element visit(QuantifiedExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(FilterExpression<T> element, C context) {
+    public Element visit(FilterExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(InstanceOfExpression<T> element, C context) {
+    public Element visit(InstanceOfExpression element, C context) {
         return element;
     }
 
@@ -164,7 +164,7 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Expressions
     //
     @Override
-    public Element<T> visit(ExpressionList<T> element, C context) {
+    public Element visit(ExpressionList element, C context) {
         return element;
     }
 
@@ -172,17 +172,17 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Logic expressions
     //
     @Override
-    public Element<T> visit(Conjunction<T> element, C context) {
+    public Element visit(Conjunction element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Disjunction<T> element, C context) {
+    public Element visit(Disjunction element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(LogicNegation<T> element, C context) {
+    public Element visit(LogicNegation element, C context) {
         return element;
     }
 
@@ -190,17 +190,17 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Comparison expressions
     //
     @Override
-    public Element<T> visit(Relational<T> element, C context) {
+    public Element visit(Relational element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(BetweenExpression<T> element, C context) {
+    public Element visit(BetweenExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(InExpression<T> element, C context) {
+    public Element visit(InExpression element, C context) {
         return element;
     }
 
@@ -208,22 +208,22 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Arithmetic expressions
     //
     @Override
-    public Element<T> visit(Addition<T> element, C context) {
+    public Element visit(Addition element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Multiplication<T> element, C context) {
+    public Element visit(Multiplication element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Exponentiation<T> element, C context) {
+    public Element visit(Exponentiation element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ArithmeticNegation<T> element, C context) {
+    public Element visit(ArithmeticNegation element, C context) {
         return element;
     }
 
@@ -231,22 +231,22 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Postfix expressions
     //
     @Override
-    public Element<T> visit(PathExpression<T> element, C context) {
+    public Element visit(PathExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(FunctionInvocation<T> element, C context) {
+    public Element visit(FunctionInvocation element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NamedArguments<T> element, C context) {
+    public Element visit(NamedArguments element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(PositionalArguments<T> element, C context) {
+    public Element visit(PositionalArguments element, C context) {
         return element;
     }
 
@@ -254,42 +254,42 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Primary expressions
     //
     @Override
-    public Element<T> visit(BooleanLiteral<T> element, C context) {
+    public Element visit(BooleanLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(DateTimeLiteral<T> element, C context) {
+    public Element visit(DateTimeLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NullLiteral<T> element, C context) {
+    public Element visit(NullLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NumericLiteral<T> element, C context) {
+    public Element visit(NumericLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(StringLiteral<T> element, C context) {
+    public Element visit(StringLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ListLiteral<T> element, C context) {
+    public Element visit(ListLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(QualifiedName<T> element, C context) {
+    public Element visit(QualifiedName element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         return element;
     }
 
@@ -297,27 +297,27 @@ public class NopVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Type expressions
     //
     @Override
-    public Element<T> visit(NamedTypeExpression<T> element, C context) {
+    public Element visit(NamedTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ContextTypeExpression<T> element, C context) {
+    public Element visit(ContextTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(RangeTypeExpression<T> element, C context) {
+    public Element visit(RangeTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(FunctionTypeExpression<T> element, C context) {
+    public Element visit(FunctionTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ListTypeExpression<T> element, C context) {
+    public Element visit(ListTypeExpression element, C context) {
         return element;
     }
 }

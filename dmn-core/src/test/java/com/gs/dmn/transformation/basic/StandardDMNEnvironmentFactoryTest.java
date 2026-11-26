@@ -19,7 +19,6 @@ import com.gs.dmn.ast.TDefinitions;
 import com.gs.dmn.ast.TItemDefinition;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.feel.analysis.semantics.type.StringType;
 import com.gs.dmn.log.NopBuildLogger;
@@ -62,7 +61,7 @@ class StandardDMNEnvironmentFactoryTest extends AbstractTest {
         TItemDefinition next = findItemDefinition(node, "next");
 
         // Create factory
-        BasicDMNToNativeTransformer<Type, DMNContext> transformer = DIALECT_DEFINITION.createBasicTransformer(repository, new NopLazyEvaluationDetector(), INPUT_PARAMETERS);
+        BasicDMNToNativeTransformer<DMNContext> transformer = DIALECT_DEFINITION.createBasicTransformer(repository, new NopLazyEvaluationDetector(), INPUT_PARAMETERS);
         this.environmentFactory = new StandardDMNEnvironmentFactory(transformer);
 
         // Test model-a

@@ -19,28 +19,28 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class ExpressionList<T> extends Expression<T> {
-    private final List<Expression<T>> expressionList = new ArrayList<>();
+public class ExpressionList extends Expression {
+    private final List<Expression> expressionList = new ArrayList<>();
 
     public ExpressionList() {
     }
 
-    public ExpressionList(List<Expression<T>> expressionList) {
+    public ExpressionList(List<Expression> expressionList) {
         if (expressionList != null) {
             this.expressionList.addAll(expressionList);
         }
    }
 
-    public List<Expression<T>> getExpressionList() {
+    public List<Expression> getExpressionList() {
         return this.expressionList;
     }
 
-    public void add(Expression<T> ast) {
+    public void add(Expression ast) {
         this.expressionList.add(ast);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -48,7 +48,7 @@ public class ExpressionList<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ExpressionList<?> that = (ExpressionList<?>) o;
+        ExpressionList that = (ExpressionList) o;
         return Objects.equals(expressionList, that.expressionList);
     }
 

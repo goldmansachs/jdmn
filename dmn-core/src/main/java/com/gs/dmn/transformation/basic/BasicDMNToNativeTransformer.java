@@ -48,7 +48,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public interface BasicDMNToNativeTransformer<T, C> {
+public interface BasicDMNToNativeTransformer<C> {
     DMNDialectDefinition<?, ?, ?, ?, ?, ?> getDialect();
 
     DMNModelRepository getDMNModelRepository();
@@ -59,7 +59,7 @@ public interface BasicDMNToNativeTransformer<T, C> {
 
     DMNEnvironmentFactory getDMNEnvironmentFactory();
 
-    ELTranslator<T, C> getFEELTranslator();
+    ELTranslator<C> getFEELTranslator();
 
     NativeTypeFactory getNativeTypeFactory();
 
@@ -266,7 +266,7 @@ public interface BasicDMNToNativeTransformer<T, C> {
     //
     // Invocable  related functions
     //
-    List<FormalParameter<Type>> invocableFormalParameters(TDRGElement invocable);
+    List<FormalParameter> invocableFormalParameters(TDRGElement invocable);
 
     List<String> invocableFormalParameterNames(TDRGElement invocable);
 
@@ -482,7 +482,7 @@ public interface BasicDMNToNativeTransformer<T, C> {
 
     String literalExpressionToNative(TDRGElement element, String expressionText);
 
-    String functionDefinitionToNative(TDRGElement element, FunctionDefinition<Type> functionDefinition, boolean convertTypeToContext, String body);
+    String functionDefinitionToNative(TDRGElement element, FunctionDefinition functionDefinition, boolean convertTypeToContext, String body);
 
     boolean isCompoundStatement(Statement stm);
 
@@ -561,7 +561,7 @@ public interface BasicDMNToNativeTransformer<T, C> {
 
     Environment makeFunctionDefinitionEnvironment(TNamedElement element, TFunctionDefinition functionDefinition);
 
-    Pair<DMNContext, Map<TContextEntry, Expression<Type>>> makeContextEnvironment(TDRGElement element, TContext context, DMNContext parentContext);
+    Pair<DMNContext, Map<TContextEntry, Expression>> makeContextEnvironment(TDRGElement element, TContext context, DMNContext parentContext);
 
     Environment makeRelationEnvironment(TNamedElement element, TRelation relation);
 
@@ -631,7 +631,7 @@ public interface BasicDMNToNativeTransformer<T, C> {
         );
     }
 
-    default DMNContext makeUnaryTestContext(Expression<Type> inputExpression, DMNContext parentContext) {
+    default DMNContext makeUnaryTestContext(Expression inputExpression, DMNContext parentContext) {
         return DMNContext.of(
                 parentContext,
                 DMNContextKind.UNARY_TEST,
@@ -705,15 +705,15 @@ public interface BasicDMNToNativeTransformer<T, C> {
         return functionContext;
     }
 
-    default DMNContext makeFunctionContext(FunctionDefinition<Type> functionDefinition, DMNContext parentContext) {
+    default DMNContext makeFunctionContext(FunctionDefinition functionDefinition, DMNContext parentContext) {
         DMNContext functionContext = DMNContext.of(
                 parentContext,
                 DMNContextKind.FUNCTION,
                 parentContext.getElement(),
                 getEnvironmentFactory().emptyEnvironment(),
                 RuntimeEnvironment.of());
-        List<FormalParameter<Type>> formalParameterList = functionDefinition.getFormalParameters();
-        for (FormalParameter<Type> param : formalParameterList) {
+        List<FormalParameter> formalParameterList = functionDefinition.getFormalParameters();
+        for (FormalParameter param : formalParameterList) {
             String name = param.getName();
             Type type = param.getType();
             functionContext.addDeclaration(getEnvironmentFactory().makeVariableDeclaration(name, type));
@@ -741,8 +741,8 @@ public interface BasicDMNToNativeTransformer<T, C> {
         );
     }
 
-    default DMNContext makeFilterContext(FilterExpression<Type> filterExpression, String filterParameterName, DMNContext parentContext) {
-        Expression<Type> source = filterExpression.getSource();
+    default DMNContext makeFilterContext(FilterExpression filterExpression, String filterParameterName, DMNContext parentContext) {
+        Expression source = filterExpression.getSource();
         Type sourceType = source.getType();
         return makeFilterContext(sourceType, filterParameterName, parentContext);
     }

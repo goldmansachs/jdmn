@@ -14,7 +14,6 @@ package com.gs.dmn.feel.analysis.syntax.ast.visitor;
 
 import com.gs.dmn.AbstractTest;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.ASTFactory;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
@@ -51,20 +50,20 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 public abstract class BaseVisitorTest extends AbstractTest {
-    private final ASTFactory<Type, ?> factory = new ASTFactory<>();
+    private final ASTFactory<?> factory = new ASTFactory<>();
 
     //
     // Libraries
     //
     @Test
     public void testVisitLibrary() {
-        assertNull(getVisitor().visit((Library<Type>) null, null));
+        assertNull(getVisitor().visit((Library) null, null));
         assertNotNull(getVisitor().visit(factory.toLibrary(factory.toPathExpression(null, null), null, Collections.emptyList()), null));
     }
 
     @Test
     public void testVisitFunctionDeclaration() {
-        assertNull(getVisitor().visit((FunctionDeclaration<Type>) null, null));
+        assertNull(getVisitor().visit((FunctionDeclaration) null, null));
         assertNotNull(getVisitor().visit(factory.toFunctionDeclaration(null, null, null), null));
     }
 
@@ -73,44 +72,44 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitPositiveUnaryTests() {
-        assertNull(getVisitor().visit((PositiveUnaryTests<Type>) null, null));
+        assertNull(getVisitor().visit((PositiveUnaryTests) null, null));
         assertNotNull(getVisitor().visit(factory.toPositiveUnaryTests(null), null));
     }
 
     @Test
     public void testVisitNegatedPositiveUnaryTests() {
-        assertNull(getVisitor().visit((NegatedPositiveUnaryTests<Type>) null, null));
-        assertNotNull(getVisitor().visit((NegatedPositiveUnaryTests<Type>) factory.toNegatedUnaryTests(null), null));
+        assertNull(getVisitor().visit((NegatedPositiveUnaryTests) null, null));
+        assertNotNull(getVisitor().visit((NegatedPositiveUnaryTests) factory.toNegatedUnaryTests(null), null));
     }
 
     @Test
     public void testVisitAny() {
-        assertNull(getVisitor().visit((Any<Type>) null, null));
-        assertNotNull(getVisitor().visit((Any<Type>) factory.toAny(), null));
+        assertNull(getVisitor().visit((Any) null, null));
+        assertNotNull(getVisitor().visit((Any) factory.toAny(), null));
     }
 
     @Test
     public void testVisitExpressionTest() {
-        assertNull(getVisitor().visit((ExpressionTest<Type>) null, null));
+        assertNull(getVisitor().visit((ExpressionTest) null, null));
         assertNotNull(getVisitor().visit(factory.toExpressionTest(null), null));
     }
 
     @Test
     public void testVisitOperatorRangeTest() {
-        assertNull(getVisitor().visit((OperatorRange<Type>) null, null));
+        assertNull(getVisitor().visit((OperatorRange) null, null));
         assertNotNull(getVisitor().visit(factory.toOperatorRange(null, null), null));
     }
 
     @Test
     public void testVisitRangeTest() {
-        assertNull(getVisitor().visit((EndpointsRange<Type>) null, null));
+        assertNull(getVisitor().visit((EndpointsRange) null, null));
         assertNotNull(getVisitor().visit(factory.toEndpointsRange(null, null, null, null), null));
     }
 
     @Test
     public void testVisitListTest() {
-        assertNull(getVisitor().visit((ListTest<Type>) null, null));
-        assertNotNull(getVisitor().visit(factory.toListTest((ListLiteral<Type>) null), null));
+        assertNull(getVisitor().visit((ListTest) null, null));
+        assertNotNull(getVisitor().visit(factory.toListTest((ListLiteral) null), null));
     }
 
     //
@@ -118,80 +117,80 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitFunctionDefinition() {
-        assertNull(getVisitor().visit((FunctionDefinition<Type>) null, null));
-        assertNotNull(getVisitor().visit((FunctionDefinition<Type>) factory.toFunctionDefinition(null, null, null, false), null));
+        assertNull(getVisitor().visit((FunctionDefinition) null, null));
+        assertNotNull(getVisitor().visit((FunctionDefinition) factory.toFunctionDefinition(null, null, null, false), null));
     }
 
     @Test
     public void testVisitFormalParameter() {
-        assertNull(getVisitor().visit((FormalParameter<Type>) null, null));
+        assertNull(getVisitor().visit((FormalParameter) null, null));
         assertNotNull(getVisitor().visit(factory.toFormalParameter(null, null, null), null));
     }
 
     @Test
     public void testVisitContext() {
-        assertNull(getVisitor().visit((Context<Type>) null, null));
-        assertNotNull(getVisitor().visit((Context<Type>) factory.toContext(null), null));
+        assertNull(getVisitor().visit((Context) null, null));
+        assertNotNull(getVisitor().visit((Context) factory.toContext(null), null));
     }
 
     @Test
     public void testVisitContextEntry() {
-        assertNull(getVisitor().visit((ContextEntry<Type>) null, null));
+        assertNull(getVisitor().visit((ContextEntry) null, null));
         assertNotNull(getVisitor().visit(factory.toContextEntry(null, null), null));
     }
 
     @Test
     public void testVisitContextEntryKey() {
-        assertNull(getVisitor().visit((ContextEntryKey<Type>) null, null));
+        assertNull(getVisitor().visit((ContextEntryKey) null, null));
         assertNotNull(getVisitor().visit(factory.toContextEntryKey(null), null));
     }
 
     @Test
     public void testVisitForExpression() {
-        assertNull(getVisitor().visit((ForExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((ForExpression<Type>) factory.toForExpression(null, null), null));
+        assertNull(getVisitor().visit((ForExpression) null, null));
+        assertNotNull(getVisitor().visit((ForExpression) factory.toForExpression(null, null), null));
     }
 
     @Test
     public void testVisitIterator() {
-        assertNull(getVisitor().visit((Iterator<Type>) null, null));
-        assertNotNull(getVisitor().visit(factory.toIterator(null, (IteratorDomain<Type>) null), null));
+        assertNull(getVisitor().visit((Iterator) null, null));
+        assertNotNull(getVisitor().visit(factory.toIterator(null, (IteratorDomain) null), null));
     }
 
     @Test
     public void testVisitExpressionIteratorDomain() {
-        assertNull(getVisitor().visit((ExpressionIteratorDomain<Type>) null, null));
-        assertNotNull(getVisitor().visit((ExpressionIteratorDomain<Type>)factory.toIteratorDomain(null, null), null));
+        assertNull(getVisitor().visit((ExpressionIteratorDomain) null, null));
+        assertNotNull(getVisitor().visit((ExpressionIteratorDomain)factory.toIteratorDomain(null, null), null));
     }
 
     @Test
     public void testVisitRangeIteratorDomain() {
-        assertNull(getVisitor().visit((RangeIteratorDomain<Type>) null, null));
-        assertNotNull(getVisitor().visit((RangeIteratorDomain<Type>) factory.toIteratorDomain(null, factory.toNumericLiteral("123")), null));
+        assertNull(getVisitor().visit((RangeIteratorDomain) null, null));
+        assertNotNull(getVisitor().visit((RangeIteratorDomain) factory.toIteratorDomain(null, factory.toNumericLiteral("123")), null));
     }
 
     @Test
     public void testVisitIfExpression() {
-        assertNull(getVisitor().visit((IfExpression<Type>) null, null));
+        assertNull(getVisitor().visit((IfExpression) null, null));
         assertNotNull(getVisitor().visit(factory.toIfExpression(null, null, null), null));
     }
 
     @Test
     public void testVisitQuantifiedExpression() {
-        assertNull(getVisitor().visit((QuantifiedExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((QuantifiedExpression<Type>) factory.toQuantifiedExpression(null, null, null), null));
+        assertNull(getVisitor().visit((QuantifiedExpression) null, null));
+        assertNotNull(getVisitor().visit((QuantifiedExpression) factory.toQuantifiedExpression(null, null, null), null));
     }
 
     @Test
     public void testVisitFilterExpression() {
-        assertNull(getVisitor().visit((FilterExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((FilterExpression<Type>) factory.toFilterExpression(null, null), null));
+        assertNull(getVisitor().visit((FilterExpression) null, null));
+        assertNotNull(getVisitor().visit((FilterExpression) factory.toFilterExpression(null, null), null));
     }
 
     @Test
     public void testVisitInstanceOfExpression() {
-        assertNull(getVisitor().visit((InstanceOfExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((InstanceOfExpression<Type>) factory.toInstanceOf(null, null), null));
+        assertNull(getVisitor().visit((InstanceOfExpression) null, null));
+        assertNotNull(getVisitor().visit((InstanceOfExpression) factory.toInstanceOf(null, null), null));
     }
 
     //
@@ -199,8 +198,8 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitExpressionList() {
-        assertNull(getVisitor().visit((ExpressionList<Type>) null, null));
-        assertNotNull(getVisitor().visit((ExpressionList<Type>) factory.toExpressionList(Collections.emptyList()), null));
+        assertNull(getVisitor().visit((ExpressionList) null, null));
+        assertNotNull(getVisitor().visit((ExpressionList) factory.toExpressionList(Collections.emptyList()), null));
     }
 
     //
@@ -208,20 +207,20 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitConjunction() {
-        assertNull(getVisitor().visit((Conjunction<Type>) null, null));
-        assertNotNull(getVisitor().visit((Conjunction<Type>) factory.toConjunction(null, null), null));
+        assertNull(getVisitor().visit((Conjunction) null, null));
+        assertNotNull(getVisitor().visit((Conjunction) factory.toConjunction(null, null), null));
     }
 
     @Test
     public void testVisitDisjunction() {
-        assertNull(getVisitor().visit((Disjunction<Type>) null, null));
-        assertNotNull(getVisitor().visit((Disjunction<Type>) factory.toDisjunction(null, null), null));
+        assertNull(getVisitor().visit((Disjunction) null, null));
+        assertNotNull(getVisitor().visit((Disjunction) factory.toDisjunction(null, null), null));
     }
 
     @Test
     public void testVisitLogicNegation() {
-        assertNull(getVisitor().visit((LogicNegation<Type>) null, null));
-        assertNotNull(getVisitor().visit((LogicNegation<Type>) factory.toNegation("not", null), null));
+        assertNull(getVisitor().visit((LogicNegation) null, null));
+        assertNotNull(getVisitor().visit((LogicNegation) factory.toNegation("not", null), null));
     }
 
     //
@@ -229,20 +228,20 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitRelational() {
-        assertNull(getVisitor().visit((Relational<Type>) null, null));
-        assertNotNull(getVisitor().visit((Relational<Type>) factory.toComparison(null, null, null), null));
+        assertNull(getVisitor().visit((Relational) null, null));
+        assertNotNull(getVisitor().visit((Relational) factory.toComparison(null, null, null), null));
     }
 
     @Test
     public void testVisitBetweenExpression() {
-        assertNull(getVisitor().visit((BetweenExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((BetweenExpression<Type>) factory.toBetweenExpression(null, null, null), null));
+        assertNull(getVisitor().visit((BetweenExpression) null, null));
+        assertNotNull(getVisitor().visit((BetweenExpression) factory.toBetweenExpression(null, null, null), null));
     }
 
     @Test
     public void testVisitInExpression() {
-        assertNull(getVisitor().visit((InExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((InExpression<Type>)factory.toInExpression(null, null), null));
+        assertNull(getVisitor().visit((InExpression) null, null));
+        assertNotNull(getVisitor().visit((InExpression)factory.toInExpression(null, null), null));
     }
 
     //
@@ -250,26 +249,26 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitAddition() {
-        assertNull(getVisitor().visit((Addition<Type>) null, null));
-        assertNotNull(getVisitor().visit((Addition<Type>) factory.toAddition(null, null, null), null));
+        assertNull(getVisitor().visit((Addition) null, null));
+        assertNotNull(getVisitor().visit((Addition) factory.toAddition(null, null, null), null));
     }
 
     @Test
     public void testVisitMultiplication() {
-        assertNull(getVisitor().visit((Multiplication<Type>) null, null));
-        assertNotNull(getVisitor().visit((Multiplication<Type>) factory.toMultiplication(null, null, null), null));
+        assertNull(getVisitor().visit((Multiplication) null, null));
+        assertNotNull(getVisitor().visit((Multiplication) factory.toMultiplication(null, null, null), null));
     }
 
     @Test
     public void testVisitExponentiation() {
-        assertNull(getVisitor().visit((Exponentiation<Type>) null, null));
-        assertNotNull(getVisitor().visit((Exponentiation<Type>) factory.toExponentiation(null, null), null));
+        assertNull(getVisitor().visit((Exponentiation) null, null));
+        assertNotNull(getVisitor().visit((Exponentiation) factory.toExponentiation(null, null), null));
     }
 
     @Test
     public void testVisitArithmeticNegation() {
-        assertNull(getVisitor().visit((ArithmeticNegation<Type>) null, null));
-        assertNotNull(getVisitor().visit((ArithmeticNegation<Type>) factory.toNegation("-", null), null));
+        assertNull(getVisitor().visit((ArithmeticNegation) null, null));
+        assertNotNull(getVisitor().visit((ArithmeticNegation) factory.toNegation("-", null), null));
     }
 
     //
@@ -277,25 +276,25 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitPathExpression() {
-        assertNull(getVisitor().visit((PathExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((PathExpression<Type>) factory.toPathExpression(null, null), null));
+        assertNull(getVisitor().visit((PathExpression) null, null));
+        assertNotNull(getVisitor().visit((PathExpression) factory.toPathExpression(null, null), null));
     }
 
     @Test
     public void testVisitFunctionInvocation() {
-        assertNull(getVisitor().visit((FunctionInvocation<Type>) null, null));
-        assertNotNull(getVisitor().visit((FunctionInvocation<Type>) factory.toFunctionInvocation(null, null), null));
+        assertNull(getVisitor().visit((FunctionInvocation) null, null));
+        assertNotNull(getVisitor().visit((FunctionInvocation) factory.toFunctionInvocation(null, null), null));
     }
 
     @Test
     public void testVisitNamedParameters() {
-        assertNull(getVisitor().visit((NamedArguments<Type>) null, null));
+        assertNull(getVisitor().visit((NamedArguments) null, null));
         assertNotNull(getVisitor().visit(factory.toNamedArguments(null), null));
     }
 
     @Test
     public void testVisitPositionalParameters() {
-        assertNull(getVisitor().visit((PositionalArguments<Type>) null, null));
+        assertNull(getVisitor().visit((PositionalArguments) null, null));
         assertNotNull(getVisitor().visit(factory.toPositionalArguments(null), null));
     }
 
@@ -304,50 +303,50 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitBooleanLiteral() {
-        assertNull(getVisitor().visit((BooleanLiteral<Type>) null, null));
+        assertNull(getVisitor().visit((BooleanLiteral) null, null));
         assertNotNull(getVisitor().visit(factory.toBooleanLiteral(null), null));
     }
 
     @Test
     public void testVisitDateTimeLiteral() {
-        assertNull(getVisitor().visit((DateTimeLiteral<Type>) null, null));
-        assertNotNull(getVisitor().visit((DateTimeLiteral<Type>)factory.toDateTimeLiteral(null), null));
+        assertNull(getVisitor().visit((DateTimeLiteral) null, null));
+        assertNotNull(getVisitor().visit((DateTimeLiteral)factory.toDateTimeLiteral(null), null));
     }
 
     @Test
     public void testVisitNullLiteral() {
-        assertNull(getVisitor().visit((NullLiteral<Type>) null, null));
-        assertNotNull(getVisitor().visit((NullLiteral<Type>) factory.toNullLiteral(), null));
+        assertNull(getVisitor().visit((NullLiteral) null, null));
+        assertNotNull(getVisitor().visit((NullLiteral) factory.toNullLiteral(), null));
     }
 
     @Test
     public void testVisitNumericLiteral() {
-        assertNull(getVisitor().visit((NumericLiteral<Type>) null, null));
+        assertNull(getVisitor().visit((NumericLiteral) null, null));
         assertNotNull(getVisitor().visit(factory.toNumericLiteral(null), null));
     }
 
     @Test
     public void testVisitStringLiteral() {
-        assertNull(getVisitor().visit((StringLiteral<Type>) null, null));
+        assertNull(getVisitor().visit((StringLiteral) null, null));
         assertNotNull(getVisitor().visit(factory.toStringLiteral(null), null));
     }
 
     @Test
     public void testVisitListLiteral() {
-        assertNull(getVisitor().visit((ListLiteral<Type>) null, null));
-        assertNotNull(getVisitor().visit((ListLiteral<Type>) factory.toListLiteral(null), null));
+        assertNull(getVisitor().visit((ListLiteral) null, null));
+        assertNotNull(getVisitor().visit((ListLiteral) factory.toListLiteral(null), null));
     }
 
     @Test
     public void testVisitQualifiedName() {
-        assertNull(getVisitor().visit((QualifiedName<Type>) null, null));
-        assertNotNull(getVisitor().visit((PathExpression<Type>) factory.toQualifiedName(Arrays.asList("a", "b")), null));
+        assertNull(getVisitor().visit((QualifiedName) null, null));
+        assertNotNull(getVisitor().visit((PathExpression) factory.toQualifiedName(Arrays.asList("a", "b")), null));
     }
 
     @Test
     public void testVisitName() {
-        assertNull(getVisitor().visit((Name<Type>) null, null));
-        assertNotNull(getVisitor().visit((Name<Type>) factory.toName(null), null));
+        assertNull(getVisitor().visit((Name) null, null));
+        assertNotNull(getVisitor().visit((Name) factory.toName(null), null));
     }
 
     //
@@ -355,27 +354,27 @@ public abstract class BaseVisitorTest extends AbstractTest {
     //
     @Test
     public void testVisitNamedTypeExpression() {
-        assertNull(getVisitor().visit((NamedTypeExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((NamedTypeExpression<Type>) factory.toNamedTypeExpression((String) null), null));
+        assertNull(getVisitor().visit((NamedTypeExpression) null, null));
+        assertNotNull(getVisitor().visit((NamedTypeExpression) factory.toNamedTypeExpression((String) null), null));
     }
 
     @Test
     public void testVisitListTypeExpression() {
-        assertNull(getVisitor().visit((ListTypeExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((ListTypeExpression<Type>) factory.toListTypeExpression(null), null));
+        assertNull(getVisitor().visit((ListTypeExpression) null, null));
+        assertNotNull(getVisitor().visit((ListTypeExpression) factory.toListTypeExpression(null), null));
     }
 
     @Test
     public void testVisitContextTypeExpression() {
-        assertNull(getVisitor().visit((ContextTypeExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((ContextTypeExpression<Type>) factory.toContextTypeExpression(null), null));
+        assertNull(getVisitor().visit((ContextTypeExpression) null, null));
+        assertNotNull(getVisitor().visit((ContextTypeExpression) factory.toContextTypeExpression(null), null));
     }
 
     @Test
     public void testVisitFunctionTypeExpression() {
-        assertNull(getVisitor().visit((FunctionTypeExpression<Type>) null, null));
-        assertNotNull(getVisitor().visit((FunctionTypeExpression<Type>) factory.toFunctionTypeExpression(null, null), null));
+        assertNull(getVisitor().visit((FunctionTypeExpression) null, null));
+        assertNotNull(getVisitor().visit((FunctionTypeExpression) factory.toFunctionTypeExpression(null, null), null));
     }
 
-    abstract protected Visitor<Type, DMNContext, Element<Type>> getVisitor();
+    abstract protected Visitor<DMNContext, Element> getVisitor();
 }

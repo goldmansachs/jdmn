@@ -66,7 +66,7 @@ import java.util.stream.Collectors;
 
 import static com.gs.dmn.el.analysis.semantics.type.AnyType.ANY;
 
-public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Type, DMNContext> {
+public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DMNContext> {
     protected static final Logger LOGGER = LoggerFactory.getLogger(BasicDMNToJavaTransformer.class);
 
     public static final String NATIVE_QUALIFIED_VARIABLE_NAME_SEPARATOR = "_";
@@ -86,7 +86,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
 
     protected DMNEnvironmentFactory dmnEnvironmentFactory;
     protected NativeFactory nativeFactory;
-    protected ELTranslator<Type, DMNContext> feelTranslator;
+    protected ELTranslator<DMNContext> feelTranslator;
     protected DMNExpressionToNativeTransformer expressionToNativeTransformer;
     protected final DRGElementFilter drgElementFilter;
     protected final JavaTypeMemoizer nativeTypeMemoizer;
@@ -117,19 +117,19 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
         this.nativeTypeMemoizer = new JavaTypeMemoizer();
     }
 
-    protected void setDMNEnvironmentFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setDMNEnvironmentFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.dmnEnvironmentFactory = new StandardDMNEnvironmentFactory(transformer);
     }
 
-    protected void setNativeFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setNativeFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.nativeFactory = new JavaFactory(transformer);
     }
 
-    protected void setExpressionToNativeTransformer(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    protected void setExpressionToNativeTransformer(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.expressionToNativeTransformer = new DMNExpressionToNativeTransformer(transformer);
     }
 
-    private void setFEELTranslator(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    private void setFEELTranslator(BasicDMNToNativeTransformer<DMNContext> transformer) {
         this.feelTranslator = new FEELTranslator(transformer);
     }
 
@@ -159,7 +159,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     }
 
     @Override
-    public ELTranslator<Type, DMNContext> getFEELTranslator() {
+    public ELTranslator<DMNContext> getFEELTranslator() {
         return this.feelTranslator;
     }
 
@@ -993,7 +993,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     }
 
     @Override
-    public List<FormalParameter<Type>> invocableFormalParameters(TDRGElement invocable) {
+    public List<FormalParameter> invocableFormalParameters(TDRGElement invocable) {
         if (invocable instanceof TBusinessKnowledgeModel) {
             return bkmFormalParameters((TBusinessKnowledgeModel) invocable);
         } else if (invocable instanceof TDecisionService) {
@@ -1005,14 +1005,14 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
 
     @Override
     public List<String> invocableFormalParameterNames(TDRGElement invocable) {
-        List<FormalParameter<Type>> formalParameters = invocableFormalParameters(invocable);
+        List<FormalParameter> formalParameters = invocableFormalParameters(invocable);
         return formalParameters.stream().map(FormalParameter::getName).collect(Collectors.toList());
     }
 
     //
     // BKM related functions
     //
-    protected List<FormalParameter<Type>> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
+    protected List<FormalParameter> bkmFormalParameters(TBusinessKnowledgeModel bkm) {
         // Check variable.typeRef
         TDefinitions model = this.dmnModelRepository.getModel(bkm);
         TypeReference typeRef = this.dmnModelRepository.variableTypeRef(model, bkm);
@@ -1021,10 +1021,10 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
             return functionType.getParameters();
         } else if (Type.isNullOrAny(declaredType)) {
             // Infer from expression
-            List<FormalParameter<Type>> parameters = new ArrayList<>();
+            List<FormalParameter> parameters = new ArrayList<>();
             for (TInformationItem parameter : bkm.getEncapsulatedLogic().getFormalParameter()) {
                 Type parameterType = informationItemType(bkm, parameter);
-                parameters.add(new FormalParameter<>(parameter.getName(), parameterType));
+                parameters.add(new FormalParameter(parameter.getName(), parameterType));
             }
             return parameters;
         } else {
@@ -1047,7 +1047,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     //
     // Decision Service related functions
     //
-    protected List<FormalParameter<Type>> dsFormalParameters(TDecisionService service) {
+    protected List<FormalParameter> dsFormalParameters(TDecisionService service) {
         // Check variable.typeRef
         TDefinitions model = this.dmnModelRepository.getModel(service);
         TypeReference typeRef = this.dmnModelRepository.variableTypeRef(model, service);
@@ -1056,17 +1056,17 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
             return functionType.getParameters();
         } else if (Type.isNullOrAny(declaredType)) {
             // Infer from inputs
-            List<FormalParameter<Type>> parameters = new ArrayList<>();
+            List<FormalParameter> parameters = new ArrayList<>();
             List<DRGElementReference<? extends TDRGElement>> inputRefs = this.dmnModelRepository.dsInputs(service);
             for (DRGElementReference<? extends TDRGElement> inputRef : inputRefs) {
                 TDRGElement input = inputRef.getElement();
                 String qName = this.dmnModelRepository.dsChildQName(inputRef);
                 if (input instanceof TInputData) {
                     // TInputData
-                    parameters.add(new FormalParameter<>(qName, toFEELType((TInputData) input)));
+                    parameters.add(new FormalParameter(qName, toFEELType((TInputData) input)));
                 } else {
                     // TDecision
-                    parameters.add(new FormalParameter<>(qName, drgElementOutputFEELType(input)));
+                    parameters.add(new FormalParameter(qName, drgElementOutputFEELType(input)));
                 }
             }
             return parameters;
@@ -1089,9 +1089,9 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
         return sortParameters(parameters, dsFormalParameters(service));
     }
 
-    private List<FEELParameter> sortParameters(List<FEELParameter> parameters, List<FormalParameter<Type>> formalParameters) {
+    private List<FEELParameter> sortParameters(List<FEELParameter> parameters, List<FormalParameter> formalParameters) {
         return parameters.stream()
-                .sorted(Comparator.comparingInt(p -> formalParameters.indexOf(new FormalParameter<>(p.getName(), p.getType()))))
+                .sorted(Comparator.comparingInt(p -> formalParameters.indexOf(new FormalParameter(p.getName(), p.getType()))))
                 .collect(Collectors.toList());
     }
 
@@ -1101,9 +1101,9 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     @Override
     public String convertExpression(String nativeExpression, Type expectedType) {
         if (isComplexType(expectedType)) {
-            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_ITEM_DEFINITION, expectedType));
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion(ConversionKind.TO_ITEM_DEFINITION, expectedType));
         } else if (isListOfComplexType(expectedType)) {
-            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
         } else {
             return nativeExpression;
         }
@@ -1112,10 +1112,10 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     @Override
     public String convertExpression(String nativeExpression, Type expectedType, String expectedNativeType) {
         if (isComplexType(expectedType)) {
-            return this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_ITEM_DEFINITION, expectedType));
+            return this.nativeFactory.convertExpression(nativeExpression, new Conversion(ConversionKind.TO_ITEM_DEFINITION, expectedType));
         } else if (isListOfComplexType(expectedType)) {
             nativeExpression = "((java.util.List)%s)".formatted(nativeExpression);
-            String convertExpression = this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
+            String convertExpression = this.nativeFactory.convertExpression(nativeExpression, new Conversion(ConversionKind.TO_LIST_OF_ITEM_DEFINITION, expectedType));
             return "(%s)%s".formatted(expectedNativeType, convertExpression);
         } else {
             return "(%s)%s".formatted(expectedNativeType, nativeExpression);
@@ -1796,7 +1796,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     }
 
     @Override
-    public String functionDefinitionToNative(TDRGElement element, FunctionDefinition<Type> functionDefinition, boolean convertTypeToContext, String body) {
+    public String functionDefinitionToNative(TDRGElement element, FunctionDefinition functionDefinition, boolean convertTypeToContext, String body) {
         return this.expressionToNativeTransformer.functionDefinitionToNative(element, functionDefinition, body, convertTypeToContext);
     }
 
@@ -2150,7 +2150,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<Ty
     }
 
     @Override
-    public Pair<DMNContext, Map<TContextEntry, Expression<Type>>> makeContextEnvironment(TDRGElement element, TContext context, DMNContext parentContext) {
+    public Pair<DMNContext, Map<TContextEntry, Expression>> makeContextEnvironment(TDRGElement element, TContext context, DMNContext parentContext) {
         return this.dmnEnvironmentFactory.makeContextEnvironment(element, context, parentContext);
     }
 

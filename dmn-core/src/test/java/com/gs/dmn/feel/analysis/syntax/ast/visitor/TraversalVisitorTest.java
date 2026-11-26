@@ -13,14 +13,13 @@
 package com.gs.dmn.feel.analysis.syntax.ast.visitor;
 
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.NopErrorHandler;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
 public class TraversalVisitorTest extends BaseVisitorTest {
     @Override
-    protected Visitor<Type, DMNContext, Element<Type>> getVisitor() {
+    protected Visitor<DMNContext, Element> getVisitor() {
         return new TraversalVisitor<>(NopErrorHandler.INSTANCE);
     }
 }

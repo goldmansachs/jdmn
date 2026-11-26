@@ -49,11 +49,11 @@ public class DMNToManifestTransformer {
         }
     }
 
-    protected final BasicDMNToNativeTransformer<com.gs.dmn.el.analysis.semantics.type.Type, DMNContext> dmnTransformer;
+    protected final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
     protected final DMNModelRepository dmnModelRepository;
     private final BuildLogger logger;
 
-    public DMNToManifestTransformer(BasicDMNToNativeTransformer<com.gs.dmn.el.analysis.semantics.type.Type, DMNContext> dmnTransformer, BuildLogger logger) {
+    public DMNToManifestTransformer(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, BuildLogger logger) {
         this.dmnModelRepository = dmnTransformer.getDMNModelRepository();
         this.dmnTransformer = dmnTransformer;
         this.logger = logger;

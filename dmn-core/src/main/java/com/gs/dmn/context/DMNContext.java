@@ -62,7 +62,7 @@ public class DMNContext {
         return this.environment;
     }
 
-    public Expression<Type> getInputExpression() {
+    public Expression getInputExpression() {
         return this.environment.getInputExpression();
     }
 

@@ -269,9 +269,9 @@ public class TypeConformanceTest extends AbstractTest {
 
     @Test
     public void testDMNFunctionType() {
-        FunctionType type1 = new DMNFunctionType(Collections.singletonList(new FormalParameter<>("p", STRING)), STRING, null);
-        FunctionType type2 = new DMNFunctionType(Collections.singletonList(new FormalParameter<>("p", NUMBER)), STRING, null);
-        FunctionType type3 = new DMNFunctionType(Arrays.asList(new FormalParameter<>("p1", STRING), new FormalParameter<>("p2", NUMBER)), STRING, null);
+        FunctionType type1 = new DMNFunctionType(Collections.singletonList(new FormalParameter("p", STRING)), STRING, null);
+        FunctionType type2 = new DMNFunctionType(Collections.singletonList(new FormalParameter("p", NUMBER)), STRING, null);
+        FunctionType type3 = new DMNFunctionType(Arrays.asList(new FormalParameter("p1", STRING), new FormalParameter("p2", NUMBER)), STRING, null);
         FunctionType type4 = new DMNFunctionType(Collections.emptyList(), ANY, null);
 
         checkFunctionType(type1, type1, type2, type3, type4);
@@ -279,9 +279,9 @@ public class TypeConformanceTest extends AbstractTest {
 
     @Test
     public void testFEELFunctionType() {
-        FunctionType type1 = new FEELFunctionType(Collections.singletonList(new FormalParameter<>("p", STRING)), STRING, false);
-        FunctionType type2 = new FEELFunctionType(Collections.singletonList(new FormalParameter<>("p", NUMBER)), STRING, false);
-        FunctionType type3 = new FEELFunctionType(Arrays.asList(new FormalParameter<>("p1", STRING), new FormalParameter<>("p2", NUMBER)), STRING, false);
+        FunctionType type1 = new FEELFunctionType(Collections.singletonList(new FormalParameter("p", STRING)), STRING, false);
+        FunctionType type2 = new FEELFunctionType(Collections.singletonList(new FormalParameter("p", NUMBER)), STRING, false);
+        FunctionType type3 = new FEELFunctionType(Arrays.asList(new FormalParameter("p1", STRING), new FormalParameter("p2", NUMBER)), STRING, false);
         FunctionType type4 = new FEELFunctionType(Collections.emptyList(), ANY, false);
 
         checkFunctionType(type1, type1, type2, type3, type4);
@@ -289,9 +289,9 @@ public class TypeConformanceTest extends AbstractTest {
 
     @Test
     public void testBuiltinFunctionType() {
-        FunctionType type1 = new BuiltinFunctionType(STRING, new FormalParameter<>("p", STRING));
-        FunctionType type2 = new BuiltinFunctionType(STRING, new FormalParameter<>("p", NUMBER));
-        FunctionType type3 = new BuiltinFunctionType(STRING, new FormalParameter<>("p1", STRING), new FormalParameter<>("p2", NUMBER));
+        FunctionType type1 = new BuiltinFunctionType(STRING, new FormalParameter("p", STRING));
+        FunctionType type2 = new BuiltinFunctionType(STRING, new FormalParameter("p", NUMBER));
+        FunctionType type3 = new BuiltinFunctionType(STRING, new FormalParameter("p1", STRING), new FormalParameter("p2", NUMBER));
         FunctionType type4 = new BuiltinFunctionType(ANY);
 
         checkFunctionType(type1, type1, type2, type3, type4);
@@ -299,9 +299,9 @@ public class TypeConformanceTest extends AbstractTest {
 
     @Test
     public void testBuiltinOverloadedFunctionType() {
-        FunctionType functionType1 = new BuiltinFunctionType(STRING, new FormalParameter<>("p", STRING));
-        FunctionType functionType2 = new BuiltinFunctionType(STRING, new FormalParameter<>("p", NUMBER));
-        FunctionType functionType3 = new BuiltinFunctionType(STRING, new FormalParameter<>("p1", STRING), new FormalParameter<>("p2", NUMBER));
+        FunctionType functionType1 = new BuiltinFunctionType(STRING, new FormalParameter("p", STRING));
+        FunctionType functionType2 = new BuiltinFunctionType(STRING, new FormalParameter("p", NUMBER));
+        FunctionType functionType3 = new BuiltinFunctionType(STRING, new FormalParameter("p1", STRING), new FormalParameter("p2", NUMBER));
         FunctionType functionType4 = new BuiltinFunctionType(ANY);
 
         FunctionType type1 = new BuiltinOverloadedFunctionType(Collections.singletonList(new VariableDeclaration("f1", functionType1)));
@@ -311,9 +311,9 @@ public class TypeConformanceTest extends AbstractTest {
 
     @Test
     public void testLibraryFunctionType() {
-        FunctionType type1 = new LibraryFunctionType(Collections.singletonList(new FormalParameter<>("p", STRING)), STRING);
-        FunctionType type2 = new LibraryFunctionType(Collections.singletonList(new FormalParameter<>("p", NUMBER)), STRING);
-        FunctionType type3 = new LibraryFunctionType(Arrays.asList(new FormalParameter<>("p1", STRING), new FormalParameter<>("p2", NUMBER)), STRING);
+        FunctionType type1 = new LibraryFunctionType(Collections.singletonList(new FormalParameter("p", STRING)), STRING);
+        FunctionType type2 = new LibraryFunctionType(Collections.singletonList(new FormalParameter("p", NUMBER)), STRING);
+        FunctionType type3 = new LibraryFunctionType(Arrays.asList(new FormalParameter("p1", STRING), new FormalParameter("p2", NUMBER)), STRING);
         FunctionType type4 = new LibraryFunctionType(Collections.emptyList(), ANY);
 
         checkFunctionType(type1, type1, type2, type3, type4);

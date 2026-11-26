@@ -36,7 +36,7 @@ import com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration;
 import com.gs.dmn.feel.analysis.syntax.ast.library.Library;
 import com.gs.dmn.feel.analysis.syntax.ast.test.*;
 
-public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
+public class TraversalVisitor<C> extends AbstractVisitor<C, Element> {
     public TraversalVisitor(ErrorHandler errorHandler) {
         super(errorHandler);
     }
@@ -45,7 +45,7 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Libraries
     //
     @Override
-    public Element<T> visit(Library<T> element, C context) {
+    public Element visit(Library element, C context) {
         if (element == null) {
             return null;
         }
@@ -55,7 +55,7 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(FunctionDeclaration<T> element, C context) {
+    public Element visit(FunctionDeclaration element, C context) {
         if (element == null) {
             return null;
         }
@@ -71,7 +71,7 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Tests
     //
     @Override
-    public Element<T> visit(PositiveUnaryTests<T> element, C context) {
+    public Element visit(PositiveUnaryTests element, C context) {
         if (element == null) {
             return null;
         }
@@ -81,12 +81,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(NegatedPositiveUnaryTests<T> element, C context) {
+    public Element visit(NegatedPositiveUnaryTests element, C context) {
         if (element == null) {
             return null;
         }
 
-        PositiveUnaryTests<T> positiveUnaryTests = element.getPositiveUnaryTests();
+        PositiveUnaryTests positiveUnaryTests = element.getPositiveUnaryTests();
         if (positiveUnaryTests != null) {
             positiveUnaryTests.accept(this, context);
         }
@@ -94,17 +94,17 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(Any<T> element, C context) {
+    public Element visit(Any element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ExpressionTest<T> element, C context) {
+    public Element visit(ExpressionTest element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> expression = element.getExpression();
+        Expression expression = element.getExpression();
         if (expression != null) {
             expression.accept(this, context);
         }
@@ -112,12 +112,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(OperatorRange<T> element, C context) {
+    public Element visit(OperatorRange element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> endpoint = element.getEndpoint();
+        Expression endpoint = element.getEndpoint();
         if (endpoint != null) {
             endpoint.accept(this, context);
         }
@@ -125,16 +125,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(EndpointsRange<T> element, C context) {
+    public Element visit(EndpointsRange element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> start = element.getStart();
+        Expression start = element.getStart();
         if (start != null) {
             start.accept(this, context);
         }
-        Expression<T> end = element.getEnd();
+        Expression end = element.getEnd();
         if (end != null) {
             end.accept(this, context);
         }
@@ -142,12 +142,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(ListTest<T> element, C context) {
+    public Element visit(ListTest element, C context) {
         if (element == null) {
             return null;
         }
 
-        ListLiteral<T> listLiteral = element.getListLiteral();
+        ListLiteral listLiteral = element.getListLiteral();
         if (listLiteral != null) {
             listLiteral.accept(this, context);
         }
@@ -158,12 +158,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Textual expressions
     //
     @Override
-    public Element<T> visit(FunctionDefinition<T> element, C context) {
+    public Element visit(FunctionDefinition element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> body = element.getBody();
+        Expression body = element.getBody();
         if (body != null) {
             body.accept(this, context);
         }
@@ -172,12 +172,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(FormalParameter<T> element, C context) {
+    public Element visit(FormalParameter element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Context<T> element, C context) {
+    public Element visit(Context element, C context) {
         if (element == null) {
             return null;
         }
@@ -187,16 +187,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(ContextEntry<T> element, C context) {
+    public Element visit(ContextEntry element, C context) {
         if (element == null) {
             return null;
         }
 
-        ContextEntryKey<T> key = element.getKey();
+        ContextEntryKey key = element.getKey();
         if (key != null) {
             key.accept(this, context);
         }
-        Expression<T> expression = element.getExpression();
+        Expression expression = element.getExpression();
         if (expression != null) {
             expression.accept(this, context);
         }
@@ -204,18 +204,18 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(ContextEntryKey<T> element, C context) {
+    public Element visit(ContextEntryKey element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ForExpression<T> element, C context) {
+    public Element visit(ForExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         element.getIterators().forEach(it -> it.accept(this, context));
-        Expression<T> body = element.getBody();
+        Expression body = element.getBody();
         if (body != null) {
             body.accept(this, context);
         }
@@ -223,12 +223,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(Iterator<T> element, C context) {
+    public Element visit(Iterator element, C context) {
         if (element == null) {
             return null;
         }
 
-        IteratorDomain<T> domain = element.getDomain();
+        IteratorDomain domain = element.getDomain();
         if (domain != null) {
             domain.accept(this, context);
         }
@@ -236,12 +236,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(ExpressionIteratorDomain<T> element, C context) {
+    public Element visit(ExpressionIteratorDomain element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> expression = element.getExpression();
+        Expression expression = element.getExpression();
         if (expression != null) {
             expression.accept(this, context);
         }
@@ -249,16 +249,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(RangeIteratorDomain<T> element, C context) {
+    public Element visit(RangeIteratorDomain element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> start = element.getStart();
+        Expression start = element.getStart();
         if (start != null) {
             start.accept(this, context);
         }
-        Expression<T> end = element.getEnd();
+        Expression end = element.getEnd();
         if (end != null) {
             end.accept(this, context);
         }
@@ -266,20 +266,20 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(IfExpression<T> element, C context) {
+    public Element visit(IfExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> condition = element.getCondition();
+        Expression condition = element.getCondition();
         if (condition != null) {
             condition.accept(this, context);
         }
-        Expression<T> thenExpression = element.getThenExpression();
+        Expression thenExpression = element.getThenExpression();
         if (thenExpression != null) {
             thenExpression.accept(this, context);
         }
-        Expression<T> elseExpression = element.getElseExpression();
+        Expression elseExpression = element.getElseExpression();
         if (elseExpression != null) {
             elseExpression.accept(this, context);
         }
@@ -287,13 +287,13 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(QuantifiedExpression<T> element, C context) {
+    public Element visit(QuantifiedExpression element, C context) {
         if (element == null) {
             return null;
         }
 
         element.getIterators().forEach(it -> it.accept(this, context));
-        Expression<T> body = element.getBody();
+        Expression body = element.getBody();
         if (body != null) {
             body.accept(this, context);
         }
@@ -301,17 +301,17 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(FilterExpression<T> element, C context) {
+    public Element visit(FilterExpression element, C context) {
         if (element == null) {
             return null;
         }
 
 
-        Expression<T> source = element.getSource();
+        Expression source = element.getSource();
         if (source != null) {
             source.accept(this, context);
         }
-        Expression<T> filter = element.getFilter();
+        Expression filter = element.getFilter();
         if (filter != null) {
             filter.accept(this, context);
         }
@@ -319,16 +319,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(InstanceOfExpression<T> element, C context) {
+    public Element visit(InstanceOfExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        TypeExpression<T> rightOperand = element.getRightOperand();
+        TypeExpression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -339,7 +339,7 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Expressions
     //
     @Override
-    public Element<T> visit(ExpressionList<T> element, C context) {
+    public Element visit(ExpressionList element, C context) {
         if (element == null) {
             return null;
         }
@@ -352,16 +352,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Logic expressions
     //
     @Override
-    public Element<T> visit(Conjunction<T> element, C context) {
+    public Element visit(Conjunction element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        Expression<T> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -369,16 +369,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(Disjunction<T> element, C context) {
+    public Element visit(Disjunction element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        Expression<T> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -386,12 +386,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(LogicNegation<T> element, C context) {
+    public Element visit(LogicNegation element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
@@ -402,16 +402,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Comparison expressions
     //
     @Override
-    public Element<T> visit(Relational<T> element, C context) {
+    public Element visit(Relational element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        Expression<T> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -419,20 +419,20 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(BetweenExpression<T> element, C context) {
+    public Element visit(BetweenExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> value = element.getValue();
+        Expression value = element.getValue();
         if (value != null) {
             value.accept(this, context);
         }
-        Expression<T> leftEndpoint = element.getLeftEndpoint();
+        Expression leftEndpoint = element.getLeftEndpoint();
         if (leftEndpoint != null) {
             leftEndpoint.accept(this, context);
         }
-        Expression<T> rightEndpoint = element.getRightEndpoint();
+        Expression rightEndpoint = element.getRightEndpoint();
         if (rightEndpoint != null) {
             rightEndpoint.accept(this, context);
         }
@@ -440,12 +440,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(InExpression<T> element, C context) {
+    public Element visit(InExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> value = element.getValue();
+        Expression value = element.getValue();
         if (value != null) {
             value.accept(this, context);
         }
@@ -457,16 +457,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Arithmetic expressions
     //
     @Override
-    public Element<T> visit(Addition<T> element, C context) {
+    public Element visit(Addition element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        Expression<T> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -474,16 +474,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(Multiplication<T> element, C context) {
+    public Element visit(Multiplication element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        Expression<T> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -491,16 +491,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(Exponentiation<T> element, C context) {
+    public Element visit(Exponentiation element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
-        Expression<T> rightOperand = element.getRightOperand();
+        Expression rightOperand = element.getRightOperand();
         if (rightOperand != null) {
             rightOperand.accept(this, context);
         }
@@ -508,12 +508,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(ArithmeticNegation<T> element, C context) {
+    public Element visit(ArithmeticNegation element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> leftOperand = element.getLeftOperand();
+        Expression leftOperand = element.getLeftOperand();
         if (leftOperand != null) {
             leftOperand.accept(this, context);
         }
@@ -524,12 +524,12 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Postfix expressions
     //
     @Override
-    public Element<T> visit(PathExpression<T> element, C context) {
+    public Element visit(PathExpression element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> source = element.getSource();
+        Expression source = element.getSource();
         if (source != null) {
             source.accept(this, context);
         }
@@ -537,16 +537,16 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(FunctionInvocation<T> element, C context) {
+    public Element visit(FunctionInvocation element, C context) {
         if (element == null) {
             return null;
         }
 
-        Expression<T> function = element.getFunction();
+        Expression function = element.getFunction();
         if (function != null) {
             function.accept(this, context);
         }
-        Arguments<T> arguments = element.getArguments();
+        Arguments arguments = element.getArguments();
         if (arguments != null) {
             arguments.accept(this, context);
         }
@@ -554,7 +554,7 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(NamedArguments<T> element, C context) {
+    public Element visit(NamedArguments element, C context) {
         if (element == null) {
             return null;
         }
@@ -564,7 +564,7 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(PositionalArguments<T> element, C context) {
+    public Element visit(PositionalArguments element, C context) {
         if (element == null) {
             return null;
         }
@@ -577,32 +577,32 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     // Primary expressions
     //
     @Override
-    public Element<T> visit(BooleanLiteral<T> element, C context) {
+    public Element visit(BooleanLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(DateTimeLiteral<T> element, C context) {
+    public Element visit(DateTimeLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NullLiteral<T> element, C context) {
+    public Element visit(NullLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NumericLiteral<T> element, C context) {
+    public Element visit(NumericLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(StringLiteral<T> element, C context) {
+    public Element visit(StringLiteral element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ListLiteral<T> element, C context) {
+    public Element visit(ListLiteral element, C context) {
         if (element == null) {
             return null;
         }
@@ -612,37 +612,37 @@ public class TraversalVisitor<T, C> extends AbstractVisitor<T, C, Element<T>> {
     }
 
     @Override
-    public Element<T> visit(QualifiedName<T> element, C context) {
+    public Element visit(QualifiedName element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(NamedTypeExpression<T> element, C context) {
+    public Element visit(NamedTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ContextTypeExpression<T> element, C context) {
+    public Element visit(ContextTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(RangeTypeExpression<T> element, C context) {
+    public Element visit(RangeTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(FunctionTypeExpression<T> element, C context) {
+    public Element visit(FunctionTypeExpression element, C context) {
         return element;
     }
 
     @Override
-    public Element<T> visit(ListTypeExpression<T> element, C context) {
+    public Element visit(ListTypeExpression element, C context) {
         return element;
     }
 }

@@ -16,42 +16,42 @@ import com.gs.dmn.el.analysis.ELAnalyzer;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.syntax.ast.test.UnaryTests;
 
-public class AbstractFEELProcessor<T, C> {
-    private final ELAnalyzer<T, C> feelAnalyzer;
+public class AbstractFEELProcessor<C> {
+    private final ELAnalyzer<C> feelAnalyzer;
 
-    public AbstractFEELProcessor(ELAnalyzer<T, C> feelAnalyzer) {
+    public AbstractFEELProcessor(ELAnalyzer<C> feelAnalyzer) {
         this.feelAnalyzer = feelAnalyzer;
     }
 
-    public UnaryTests<T> parseUnaryTests(String text) {
-        return (UnaryTests<T>) this.feelAnalyzer.parseUnaryTests(text);
+    public UnaryTests parseUnaryTests(String text) {
+        return (UnaryTests) this.feelAnalyzer.parseUnaryTests(text);
     }
 
-    public UnaryTests<T> analyzeUnaryTests(String text, C context) {
-        return (UnaryTests<T>) this.feelAnalyzer.analyzeUnaryTests(text, context);
+    public UnaryTests analyzeUnaryTests(String text, C context) {
+        return (UnaryTests) this.feelAnalyzer.analyzeUnaryTests(text, context);
     }
 
-    public Expression<T> parseExpression(String text) {
-        return (Expression<T>) this.feelAnalyzer.parseExpression(text);
+    public Expression parseExpression(String text) {
+        return (Expression) this.feelAnalyzer.parseExpression(text);
     }
 
-    public Expression<T> parseTextualExpressions(String text) {
-        return (Expression<T>) this.feelAnalyzer.parseTextualExpressions(text);
+    public Expression parseTextualExpressions(String text) {
+        return (Expression) this.feelAnalyzer.parseTextualExpressions(text);
     }
 
-    public Expression<T> parseBoxedExpression(String text) {
-        return (Expression<T>) this.feelAnalyzer.parseBoxedExpression(text);
+    public Expression parseBoxedExpression(String text) {
+        return (Expression) this.feelAnalyzer.parseBoxedExpression(text);
     }
 
-    public Expression<T> analyzeExpression(String text, C context) {
-        return (Expression<T>) this.feelAnalyzer.analyzeExpression(text, context);
+    public Expression analyzeExpression(String text, C context) {
+        return (Expression) this.feelAnalyzer.analyzeExpression(text, context);
     }
 
-    public Expression<T> analyzeTextualExpressions(String text, C context) {
-        return (Expression<T>) this.feelAnalyzer.analyzeTextualExpressions(text, context);
+    public Expression analyzeTextualExpressions(String text, C context) {
+        return (Expression) this.feelAnalyzer.analyzeTextualExpressions(text, context);
     }
 
-    public Expression<T> analyzeBoxedExpression(String text, C context) {
-        return (Expression<T>) this.feelAnalyzer.analyzeBoxedExpression(text, context);
+    public Expression analyzeBoxedExpression(String text, C context) {
+        return (Expression) this.feelAnalyzer.analyzeBoxedExpression(text, context);
     }
 }

@@ -12,38 +12,39 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class PositionalArgumentConversions<T> extends ArgumentConversions<T> {
-    private final List<Conversion<T>> conversions = new ArrayList<>();
+public class PositionalArgumentConversions extends ArgumentConversions {
+    private final List<Conversion> conversions = new ArrayList<>();
 
     public PositionalArgumentConversions() {
     }
 
-    public PositionalArgumentConversions(List<T> types) {
-        for (T type: types) {
-            this.conversions.add(new Conversion<>(ConversionKind.NONE, type));
+    public PositionalArgumentConversions(List<Type> types) {
+        for (Type type: types) {
+            this.conversions.add(new Conversion(ConversionKind.NONE, type));
         }
     }
 
-    public List<Conversion<T>> getConversions() {
+    public List<Conversion> getConversions() {
         return this.conversions;
     }
 
-    public void add(Conversion<T> conversion) {
+    public void add(Conversion conversion) {
         this.conversions.add(conversion);
     }
 
-    public void set(int i, Conversion<T> conversion) {
+    public void set(int i, Conversion conversion) {
         this.conversions.set(i, conversion);
     }
 
     @Override
-    public List<Conversion<T>> getConversions(List<FormalParameter<T>> formalParameters) {
+    public List<Conversion> getConversions(List<FormalParameter> formalParameters) {
         return this.conversions;
     }
 
@@ -51,7 +52,7 @@ public class PositionalArgumentConversions<T> extends ArgumentConversions<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PositionalArgumentConversions<?> that = (PositionalArgumentConversions<?>) o;
+        PositionalArgumentConversions that = (PositionalArgumentConversions) o;
         return Objects.equals(this.conversions, that.conversions);
     }
 

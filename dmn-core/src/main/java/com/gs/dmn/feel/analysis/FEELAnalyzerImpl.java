@@ -13,7 +13,6 @@
 package com.gs.dmn.feel.analysis;
 
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ErrorListener;
 import com.gs.dmn.feel.analysis.syntax.antlrv4.FEELLexer;
 import com.gs.dmn.feel.analysis.syntax.antlrv4.FEELParser;
@@ -29,18 +28,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class FEELAnalyzerImpl extends AbstractFEELAnalyzer {
-    private final Map<String, Expression<Type>> expressionMap = new LinkedHashMap<>();
-    private final Map<String, UnaryTests<Type>> testsMap = new LinkedHashMap<>();
+    private final Map<String, Expression> expressionMap = new LinkedHashMap<>();
+    private final Map<String, UnaryTests> testsMap = new LinkedHashMap<>();
 
-    public FEELAnalyzerImpl(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    public FEELAnalyzerImpl(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         super(dmnTransformer);
     }
 
     @Override
-    public UnaryTests<Type> parseUnaryTests(String text) {
+    public UnaryTests parseUnaryTests(String text) {
         if (testsMap.get(text) == null) {
             FEELParser parser = makeParser(text);
-            UnaryTests<Type> ast = parser.unaryTestsRoot().ast;
+            UnaryTests ast = parser.unaryTestsRoot().ast;
 
             this.testsMap.put(text, ast);
         }
@@ -49,10 +48,10 @@ public class FEELAnalyzerImpl extends AbstractFEELAnalyzer {
     }
 
     @Override
-    public Expression<Type> parseExpression(String text) {
+    public Expression parseExpression(String text) {
         if (expressionMap.get(text) == null) {
             FEELParser parser = makeParser(text);
-            Expression<Type> ast = parser.expressionRoot().ast;
+            Expression ast = parser.expressionRoot().ast;
 
             this.expressionMap.put(text, ast);
         }
@@ -60,10 +59,10 @@ public class FEELAnalyzerImpl extends AbstractFEELAnalyzer {
     }
 
     @Override
-    public Expression<Type> parseTextualExpressions(String text) {
+    public Expression parseTextualExpressions(String text) {
         if (expressionMap.get(text) == null) {
             FEELParser parser = makeParser(text);
-            Expression<Type> ast = parser.textualExpressionsRoot().ast;
+            Expression ast = parser.textualExpressionsRoot().ast;
 
             this.expressionMap.put(text, ast);
         }
@@ -71,10 +70,10 @@ public class FEELAnalyzerImpl extends AbstractFEELAnalyzer {
     }
 
     @Override
-    public Expression<Type> parseBoxedExpression(String text) {
+    public Expression parseBoxedExpression(String text) {
         if (expressionMap.get(text) == null) {
             FEELParser parser = makeParser(text);
-            Expression<Type> ast = parser.boxedExpressionRoot().ast;
+            Expression ast = parser.boxedExpressionRoot().ast;
 
             this.expressionMap.put(text, ast);
         }
@@ -88,7 +87,7 @@ public class FEELAnalyzerImpl extends AbstractFEELAnalyzer {
         CharStream cs = CharStreams.fromString(text);
         FEELLexer lexer = new FEELLexer(cs);
         CommonTokenStream tokens = new CommonTokenStream(lexer);
-        FEELParser feelParser = FEELParser.makeParser(tokens, new ASTFactory<Type, DMNContext>());
+        FEELParser feelParser = FEELParser.makeParser(tokens, new ASTFactory<DMNContext>());
         feelParser.removeErrorListeners();
         feelParser.addErrorListener(new ErrorListener());
         return feelParser;

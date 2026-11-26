@@ -85,7 +85,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
 
     private final DMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> dmnInterpreter;
     private final FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> lib;
-    private final ELTranslator<Type, DMNContext> feelTranslator;
+    private final ELTranslator<DMNContext> feelTranslator;
     private final DefaultExternalFunctionExecutor externalFunctionExecutor;
 
     AbstractFEELInterpreterVisitor(DMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> dmnInterpreter) {
@@ -104,14 +104,14 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     // Libraries
     //
     @Override
-    public Object visit(Library<Type> element, DMNContext context) {
+    public Object visit(Library element, DMNContext context) {
         String errorMessage = "Not supported";
         handleDMNError(context, errorMessage);
         return null;
     }
 
     @Override
-    public Object visit(FunctionDeclaration<Type> element, DMNContext context) {
+    public Object visit(FunctionDeclaration element, DMNContext context) {
         String errorMessage = "Not supported";
         handleDMNError(context, errorMessage);
         return null;
@@ -121,7 +121,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     // Tests
     //
     @Override
-    public Object visit(PositiveUnaryTests<Type> element, DMNContext context) {
+    public Object visit(PositiveUnaryTests element, DMNContext context) {
         log(element);
 
         List<Boolean> positiveUnaryTests = element.getPositiveUnaryTests().stream().map(put -> (Boolean) put.accept(this, context)).collect(Collectors.toList());
@@ -133,7 +133,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(NegatedPositiveUnaryTests<Type> element, DMNContext context) {
+    public Object visit(NegatedPositiveUnaryTests element, DMNContext context) {
         log(element);
 
         Boolean positiveUnaryTests = (Boolean) element.getPositiveUnaryTests().accept(this, context);
@@ -141,26 +141,26 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Any<Type> element, DMNContext context) {
+    public Object visit(Any element, DMNContext context) {
         log(element);
 
         return Boolean.TRUE;
     }
 
     @Override
-    public Object visit(ExpressionTest<Type> element, DMNContext context) {
+    public Object visit(ExpressionTest element, DMNContext context) {
         log(element);
 
         return element.getExpression().accept(this, context);
     }
 
     @Override
-    public Object visit(OperatorRange<Type> element, DMNContext context) {
+    public Object visit(OperatorRange element, DMNContext context) {
         log(element);
 
         String operator = normalizeOperator(element.getOperator());
         Type inputExpressionType = context.getInputExpressionType();
-        Expression<Type> endpoint = element.getEndpoint();
+        Expression endpoint = element.getEndpoint();
         Type endpointType = endpoint.getType();
 
         try {
@@ -205,7 +205,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    private Object evaluateOperatorRange(Expression<Type> element, String operator, Object self, Expression<Type> endpointExpression, DMNContext context) throws Exception {
+    private Object evaluateOperatorRange(Expression element, String operator, Object self, Expression endpointExpression, DMNContext context) throws Exception {
         Object endpointValue = endpointExpression.accept(this, context);
         if (context.isExpressionContext()) {
             if (isValidRangeOperator(operator)) {
@@ -220,11 +220,11 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    private Object evaluateRangeEndpoint(Expression<Type> element, String operator, Object self, Expression<Type> endpointExpression, DMNContext context) throws Exception {
+    private Object evaluateRangeEndpoint(Expression element, String operator, Object self, Expression endpointExpression, DMNContext context) throws Exception {
         return evaluateOperatorRange(element, operator, self, context.getInputExpressionType(), endpointExpression.getType(), endpointExpression.accept(this, context), context);
     }
 
-    private Object evaluateOperatorRange(Expression<Type> element, String operator, Object self, Type inputExpressionType, Type endpointType, Object endpointValue, DMNContext context) throws IllegalAccessException, InvocationTargetException {
+    private Object evaluateOperatorRange(Expression element, String operator, Object self, Type inputExpressionType, Type endpointType, Object endpointValue, DMNContext context) throws IllegalAccessException, InvocationTargetException {
         NativeOperator nativeOperator = nativeOperator(operator, inputExpressionType, endpointType);
         if (nativeOperator == null) {
             String errorMessage = String.format("Cannot find method for '%s' '%s'", operator, element);
@@ -252,7 +252,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    private Object evaluateBinaryOperator(Expression<Type> element, String operator, Expression<Type> leftOperand, Expression<Type> rightOperand, DMNContext context) throws Exception {
+    private Object evaluateBinaryOperator(Expression element, String operator, Expression leftOperand, Expression rightOperand, DMNContext context) throws Exception {
         NativeOperator nativeOperator = nativeOperator(operator, leftOperand, rightOperand);
         if (nativeOperator == null) {
             String errorMessage = String.format("Cannot find method for '%s' '%s'", operator, element);
@@ -290,7 +290,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    protected NativeOperator nativeOperator(String feelOperator, Expression<Type> leftOperand, Expression<Type> rightOperand) {
+    protected NativeOperator nativeOperator(String feelOperator, Expression leftOperand, Expression rightOperand) {
         Type leftOperandType = leftOperand.getType();
         Type rightOperandType = rightOperand.getType();
         return nativeOperator(feelOperator, leftOperandType, rightOperandType);
@@ -305,11 +305,11 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(EndpointsRange<Type> element, DMNContext context) {
+    public Object visit(EndpointsRange element, DMNContext context) {
         log(element);
 
-        Expression<Type> startExpression = element.getStart();
-        Expression<Type> endExpression = element.getEnd();
+        Expression startExpression = element.getStart();
+        Expression endExpression = element.getEnd();
 
         try {
             Object self = context.lookupBinding(INPUT_ENTRY_PLACE_HOLDER);
@@ -336,11 +336,11 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ListTest<Type> element, DMNContext context) {
+    public Object visit(ListTest element, DMNContext context) {
         log(element);
 
         try {
-            ListLiteral<Type> optimizedListLiteral = element.getOptimizedListLiteral();
+            ListLiteral optimizedListLiteral = element.getOptimizedListLiteral();
             Type inputExpressionType = context.getInputExpressionType();
             Object self = context.lookupBinding(INPUT_ENTRY_PLACE_HOLDER);
 
@@ -364,7 +364,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
                 }
             } else {
                 // test is list of ranges compatible with input
-                ListLiteral<Type> listLiteral = element.getListLiteral();
+                ListLiteral listLiteral = element.getListLiteral();
                 List<?> list = (List<?>) listLiteral.accept(this, context);
                 result = this.lib.listContains(list, true);
             }
@@ -378,14 +378,14 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(FunctionDefinition<Type> element, DMNContext context) {
+    public Object visit(FunctionDefinition element, DMNContext context) {
         log(element);
 
         return FEELFunction.of(element, context);
     }
 
     @Override
-    public Object visit(FormalParameter<Type> element, DMNContext context) {
+    public Object visit(FormalParameter element, DMNContext context) {
         log(element);
 
         handleDMNError(context, "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet");
@@ -393,7 +393,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Context<Type> element, DMNContext parentContext) {
+    public Object visit(Context element, DMNContext parentContext) {
         log(element);
 
         DMNContext entryContext = this.dmnTransformer.makeLocalContext(parentContext);
@@ -406,7 +406,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ContextEntry<Type> element, DMNContext context) {
+    public Object visit(ContextEntry element, DMNContext context) {
         log(element);
 
         Object key = element.getKey().accept(this, context);
@@ -417,14 +417,14 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ContextEntryKey<Type> element, DMNContext context) {
+    public Object visit(ContextEntryKey element, DMNContext context) {
         log(element);
 
         return element.getKey();
     }
 
     @Override
-    public Object visit(ForExpression<Type> element, DMNContext context) {
+    public Object visit(ForExpression element, DMNContext context) {
         log(element);
 
         // Transform into equivalent nested for expressions
@@ -434,8 +434,8 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
 
         // Evaluate domain
-        Iterator<Type> iterator = element.getIterators().get(0);
-        IteratorDomain<Type> expressionDomain = iterator.getDomain();
+        Iterator iterator = element.getIterators().get(0);
+        IteratorDomain expressionDomain = iterator.getDomain();
         Object domain = expressionDomain.accept(this, context);
 
         // Loop over domains and evaluate body
@@ -476,7 +476,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Iterator<Type> element, DMNContext context) {
+    public Object visit(Iterator element, DMNContext context) {
         log(element);
 
         handleDMNError(context, "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet");
@@ -484,10 +484,10 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ExpressionIteratorDomain<Type> element, DMNContext context) {
+    public Object visit(ExpressionIteratorDomain element, DMNContext context) {
         log(element);
 
-        Expression<Type> expressionDomain = element.getExpression();
+        Expression expressionDomain = element.getExpression();
         List domain;
         if (element.getType() instanceof ListType) {
             domain = (List) expressionDomain.accept(this, context);
@@ -500,7 +500,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(RangeIteratorDomain<Type> element, DMNContext context) {
+    public Object visit(RangeIteratorDomain element, DMNContext context) {
         log(element);
 
         Object start = element.getStart().accept(this, context);
@@ -509,7 +509,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(IfExpression<Type> element, DMNContext context) {
+    public Object visit(IfExpression element, DMNContext context) {
         log(element);
 
         Object condition = element.getCondition().accept(this, context);
@@ -521,11 +521,11 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(QuantifiedExpression<Type> element, DMNContext context) {
+    public Object visit(QuantifiedExpression element, DMNContext context) {
         log(element);
 
         // Transform into equivalent nested for expressions
-        ForExpression<Type> forExpression = element.toForExpression();
+        ForExpression forExpression = element.toForExpression();
 
         // Evaluate for expression
         List result = (List) forExpression.accept(this, context);
@@ -543,7 +543,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(FilterExpression<Type> element, DMNContext context) {
+    public Object visit(FilterExpression element, DMNContext context) {
         log(element);
 
         Type sourceType = element.getSource().getType();
@@ -575,7 +575,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(InstanceOfExpression<Type> element, DMNContext context) {
+    public Object visit(InstanceOfExpression element, DMNContext context) {
         log(element);
 
         try {
@@ -590,7 +590,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ExpressionList<Type> element, DMNContext context) {
+    public Object visit(ExpressionList element, DMNContext context) {
         log(element);
 
         String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
@@ -599,7 +599,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Disjunction<Type> element, DMNContext context) {
+    public Object visit(Disjunction element, DMNContext context) {
         log(element);
 
         try {
@@ -614,7 +614,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Conjunction<Type> element, DMNContext context) {
+    public Object visit(Conjunction element, DMNContext context) {
         log(element);
 
         try {
@@ -629,7 +629,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(LogicNegation<Type> element, DMNContext context) {
+    public Object visit(LogicNegation element, DMNContext context) {
         log(element);
 
         Object leftOperand = element.getLeftOperand().accept(this, context);
@@ -637,7 +637,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Relational<Type> element, DMNContext context) {
+    public Object visit(Relational element, DMNContext context) {
         log(element);
 
         try {
@@ -650,13 +650,13 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(BetweenExpression<Type> element, DMNContext context) {
+    public Object visit(BetweenExpression element, DMNContext context) {
         log(element);
 
         try {
             Object value = element.getValue().accept(this, context);
-            Expression<Type> leftEndpoint = element.getLeftEndpoint();
-            Expression<Type> rightEndpoint = element.getRightEndpoint();
+            Expression leftEndpoint = element.getLeftEndpoint();
+            Expression rightEndpoint = element.getRightEndpoint();
             Object leftOpd = leftEndpoint.accept(this, context);
             Object rightOpd = rightEndpoint.accept(this, context);
             if (leftEndpoint.getType() == NumberType.NUMBER) {
@@ -686,10 +686,10 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(InExpression<Type> element, DMNContext context) {
+    public Object visit(InExpression element, DMNContext context) {
         log(element);
 
-        Expression<Type> valueExp = element.getValue();
+        Expression valueExp = element.getValue();
         Object value = valueExp.accept(this, context);
 
         DMNContext testContext = context.isTestContext() ? context : this.dmnTransformer.makeUnaryTestContext(valueExp, context);
@@ -697,11 +697,11 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
 
         try {
             List<Object> result = new ArrayList<>();
-            List<PositiveUnaryTest<Type>> positiveUnaryTests = element.getTests();
-            for (PositiveUnaryTest<Type> positiveUnaryTest : positiveUnaryTests) {
+            List<PositiveUnaryTest> positiveUnaryTests = element.getTests();
+            for (PositiveUnaryTest positiveUnaryTest : positiveUnaryTests) {
                 Object condition;
                 if (positiveUnaryTest instanceof ExpressionTest) {
-                    condition = evaluateOperatorRange(element, "=", value, ((ExpressionTest<Type>) positiveUnaryTest).getExpression(), context);
+                    condition = evaluateOperatorRange(element, "=", value, ((ExpressionTest) positiveUnaryTest).getExpression(), context);
                 } else {
                     condition = positiveUnaryTest.accept(this, testContext);
                 }
@@ -720,7 +720,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Addition<Type> element, DMNContext context) {
+    public Object visit(Addition element, DMNContext context) {
         log(element);
 
         try {
@@ -733,7 +733,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Multiplication<Type> element, DMNContext context) {
+    public Object visit(Multiplication element, DMNContext context) {
         log(element);
 
         try {
@@ -746,7 +746,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Exponentiation<Type> element, DMNContext context) {
+    public Object visit(Exponentiation element, DMNContext context) {
         log(element);
 
         try {
@@ -759,7 +759,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ArithmeticNegation<Type> element, DMNContext context) {
+    public Object visit(ArithmeticNegation element, DMNContext context) {
         log(element);
 
         Object leftOperand = element.getLeftOperand().accept(this, context);
@@ -772,30 +772,30 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(FunctionInvocation<Type> element, DMNContext context) {
+    public Object visit(FunctionInvocation element, DMNContext context) {
         log(element);
 
         // Evaluate actual arguments
-        Arguments<Type> arguments = element.getArguments();
+        Arguments arguments = element.getArguments();
         arguments.accept(this, context);
 
         // Convert actual arguments
         ModelCoordinates coordinates = makeExpressionCoordinates(context, element);
-        TranslatedArguments<Type> translatedArguments = arguments.convertArguments(this::checkBindingArgument, coordinates);
+        TranslatedArguments translatedArguments = arguments.convertArguments(this::checkBindingArgument, coordinates);
 
         // Evaluate function
-        Expression<Type> function = element.getFunction();
+        Expression function = element.getFunction();
         FunctionType functionType = (FunctionType) function.getType();
-        List<FormalParameter<Type>> formalParameters = functionType.getParameters();
+        List<FormalParameter> formalParameters = functionType.getParameters();
         List<Object> argList = translatedArguments.argumentList(formalParameters);
         return evaluateFunction(function, functionType, argList, context);
     }
 
-    protected Object checkBindingArgument(Object value, Conversion<Type> conversion, ModelCoordinates coordinates) {
+    protected Object checkBindingArgument(Object value, Conversion conversion, ModelCoordinates coordinates) {
         return this.dmnInterpreter.getTypeChecker().checkBindingArgument(value, conversion);
     }
 
-    private Object evaluateFunction(Expression<Type> function, FunctionType functionType, List<Object> argList, DMNContext context) {
+    private Object evaluateFunction(Expression function, FunctionType functionType, List<Object> argList, DMNContext context) {
         Object functionDefinition;
         if (isSimpleName(function)) {
             String functionName = functionName(function);
@@ -887,7 +887,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         };
     }
 
-    private DMNContext makeFunctionContext(DMNContext context, List<FormalParameter<Type>> formalParameters, List<Object> argList) {
+    private DMNContext makeFunctionContext(DMNContext context, List<FormalParameter> formalParameters, List<Object> argList) {
         DMNContext functionContext = DMNContext.of(
                 context, DMNContextKind.FUNCTION,
                 context.getElement(),
@@ -898,9 +898,9 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         return functionContext;
     }
 
-    private void bindParameters(DMNContext functionContext, List<FormalParameter<Type>> formalParameters, List<Object> argList) {
+    private void bindParameters(DMNContext functionContext, List<FormalParameter> formalParameters, List<Object> argList) {
         for (int i = 0; i < formalParameters.size(); i++) {
-            FormalParameter<Type> parameter = formalParameters.get(i);
+            FormalParameter parameter = formalParameters.get(i);
             String name = parameter.getName();
             Type type = parameter.getType();
             // check for optional and varArgs arguments (builtin functions)
@@ -946,7 +946,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     private Object evaluateFunctionDefinition(FEELFunction runtimeFunction, List<Object> argList) {
-        FunctionDefinition<Type> functionDefinition = runtimeFunction.getFunctionDefinition();
+        FunctionDefinition functionDefinition = runtimeFunction.getFunctionDefinition();
         FunctionType functionType = (FunctionType) functionDefinition.getType();
         DMNContext definitionContext = runtimeFunction.getDefinitionContext();
         DMNContext functionContext = makeFunctionContext(definitionContext, functionType.getParameters(), argList);
@@ -988,15 +988,15 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         return evaluateExternalJavaFunction(info, argList);
     }
 
-    private Object evaluateExternalJavaFunction(FunctionDefinition<Type> functionDefinition, List<Object> argList, DMNContext context) {
+    private Object evaluateExternalJavaFunction(FunctionDefinition functionDefinition, List<Object> argList, DMNContext context) {
         JavaFunctionInfo info = this.functionExtractor.extractJavaFunctionInfo(context.getElement(), functionDefinition);
         // Use reflection to evaluate
         return evaluateExternalJavaFunction(info, argList);
     }
 
-    private Object evaluateFunctionDefinition(FunctionDefinition<Type> functionDefinition, DMNContext functionContext) {
+    private Object evaluateFunctionDefinition(FunctionDefinition functionDefinition, DMNContext functionContext) {
         // Execute function body
-        Expression<Type> body = functionDefinition.getBody();
+        Expression body = functionDefinition.getBody();
         Object output;
         if (body == null) {
             output = null;
@@ -1054,7 +1054,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    private boolean isSimpleName(Expression<Type> function) {
+    private boolean isSimpleName(Expression function) {
         return function instanceof Name;
     }
 
@@ -1064,44 +1064,44 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
                 || binding instanceof FEELFunction;
     }
 
-    private boolean isJavaFunction(Expression<Type> body) {
+    private boolean isJavaFunction(Expression body) {
         return body instanceof Context &&
-                ((Context<Type>) body).getEntries().size() == 1 &&
-                "java".equals(((Context<Type>) body).getEntries().get(0).getKey().getKey());
+                ((Context) body).getEntries().size() == 1 &&
+                "java".equals(((Context) body).getEntries().get(0).getKey().getKey());
     }
 
     @Override
-    public Object visit(NamedArguments<Type> element, DMNContext context) {
+    public Object visit(NamedArguments element, DMNContext context) {
         log(element);
 
         Map<String, Object> translatedArguments = new LinkedHashMap<>();
-        Map<String, Expression<Type>> arguments = element.getArguments();
+        Map<String, Expression> arguments = element.getArguments();
 
-        for (Map.Entry<String, Expression<Type>> entry : arguments.entrySet()) {
+        for (Map.Entry<String, Expression> entry : arguments.entrySet()) {
             String key = entry.getKey();
-            Expression<Type> expression = entry.getValue();
+            Expression expression = entry.getValue();
             Object value = expression.accept(this, context);
             translatedArguments.put(key, value);
         }
-        element.setOriginalArguments(new NamedTranslatedArguments<>(translatedArguments));
+        element.setOriginalArguments(new NamedTranslatedArguments(translatedArguments));
         return element;
     }
 
     @Override
-    public Object visit(PositionalArguments<Type> element, DMNContext context) {
+    public Object visit(PositionalArguments element, DMNContext context) {
         log(element);
 
         List<Object> translatedArguments = new ArrayList<>();
         element.getArguments().forEach(p -> translatedArguments.add(p.accept(this, context)));
-        element.setOriginalArguments(new PositionalTranslatedArguments<>(translatedArguments));
+        element.setOriginalArguments(new PositionalTranslatedArguments(translatedArguments));
         return element;
     }
 
     @Override
-    public Object visit(PathExpression<Type> element, DMNContext context) {
+    public Object visit(PathExpression element, DMNContext context) {
         log(element);
 
-        Expression<Type> source = element.getSource();
+        Expression source = element.getSource();
         Type sourceType = source.getType();
         Object sourceValue = source.accept(this, context);
         String member = element.getMember();
@@ -1120,7 +1120,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    private Object navigate(PathExpression<Type> element, Type sourceType, Object source, String member, DMNContext context) {
+    private Object navigate(PathExpression element, Type sourceType, Object source, String member, DMNContext context) {
         try {
             ModelCoordinates coordinates = makeExpressionCoordinates(context, element);
             if (sourceType instanceof ImportContextType) {
@@ -1183,14 +1183,14 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(BooleanLiteral<Type> element, DMNContext context) {
+    public Object visit(BooleanLiteral element, DMNContext context) {
         log(element);
 
         return Boolean.parseBoolean(element.getLexeme());
     }
 
     @Override
-    public Object visit(DateTimeLiteral<Type> element, DMNContext context) {
+    public Object visit(DateTimeLiteral element, DMNContext context) {
         log(element);
 
         Type type = element.getType();
@@ -1211,21 +1211,21 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(NullLiteral<Type> element, DMNContext context) {
+    public Object visit(NullLiteral element, DMNContext context) {
         log(element);
 
         return null;
     }
 
     @Override
-    public Object visit(NumericLiteral<Type> element, DMNContext context) {
+    public Object visit(NumericLiteral element, DMNContext context) {
         log(element);
 
         return this.lib.number(element.getLexeme());
     }
 
     @Override
-    public Object visit(StringLiteral<Type> element, DMNContext context) {
+    public Object visit(StringLiteral element, DMNContext context) {
         log(element);
 
         String lexeme = element.getLexeme();
@@ -1233,12 +1233,12 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ListLiteral<Type> element, DMNContext context) {
+    public Object visit(ListLiteral element, DMNContext context) {
         log(element);
 
-        List<Expression<Type>> expressionList = element.getExpressionList();
+        List<Expression> expressionList = element.getExpressionList();
         List<Object> result = new ArrayList<>();
-        for (Expression<Type> exp : expressionList) {
+        for (Expression exp : expressionList) {
             Object value = exp.accept(this, context);
             result.add(value);
         }
@@ -1246,13 +1246,13 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(QualifiedName<Type> element, DMNContext context) {
+    public Object visit(QualifiedName element, DMNContext context) {
         log(element);
 
         if (element.getNames().size() == 1) {
             String name = element.getNames().get(0);
             if (name.equals(INPUT_ENTRY_PLACE_HOLDER)) {
-                Expression<Type> inputExpression = (Expression<Type>) context.getInputExpression();
+                Expression inputExpression = (Expression) context.getInputExpression();
                 return inputExpression.accept(this, context);
             } else {
                 return context.lookupBinding(name);
@@ -1264,7 +1264,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(Name<Type> element, DMNContext context) {
+    public Object visit(Name element, DMNContext context) {
         log(element);
 
         String variableName = element.getName();
@@ -1275,7 +1275,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     // Type expressions
     //
     @Override
-    public Object visit(NamedTypeExpression<Type> element, DMNContext context) {
+    public Object visit(NamedTypeExpression element, DMNContext context) {
         log(element);
 
         String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
@@ -1284,7 +1284,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ContextTypeExpression<Type> element, DMNContext context) {
+    public Object visit(ContextTypeExpression element, DMNContext context) {
         log(element);
 
         String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
@@ -1292,16 +1292,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(RangeTypeExpression<Type> element, DMNContext context) {
-        log(element);
-
-        String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
-        handleExpressionError(context, element, errorMessage);
-        return null;
-    }
-
-    @Override
-    public Object visit(FunctionTypeExpression<Type> element, DMNContext context) {
+    public Object visit(RangeTypeExpression element, DMNContext context) {
         log(element);
 
         String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
@@ -1310,7 +1301,16 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Override
-    public Object visit(ListTypeExpression<Type> element, DMNContext context) {
+    public Object visit(FunctionTypeExpression element, DMNContext context) {
+        log(element);
+
+        String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
+        handleExpressionError(context, element, errorMessage);
+        return null;
+    }
+
+    @Override
+    public Object visit(ListTypeExpression element, DMNContext context) {
         log(element);
 
         String errorMessage = "FEEL '" + element.getClass().getSimpleName() + "' is not supported yet";
@@ -1329,7 +1329,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         }
     }
 
-    private void log(Element<Type> element) {
+    private void log(Element element) {
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("Visiting {}", element);
         }
@@ -1345,7 +1345,7 @@ abstract class AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DUR
         handleError(error);
     }
 
-    private void handleExpressionError(DMNContext context, Expression<Type> element, String errorMessage) {
+    private void handleExpressionError(DMNContext context, Expression element, String errorMessage) {
         SemanticError error = makeELExpressionError(context, element, errorMessage);
         handleError(error);
     }

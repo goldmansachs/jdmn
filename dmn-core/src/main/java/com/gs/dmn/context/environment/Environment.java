@@ -27,17 +27,17 @@ public class Environment {
     final Map<String, List<Declaration>> variablesTable = new LinkedHashMap<>();
 
     // For unary test context (input)
-    private final Expression<Type> inputExpression;
+    private final Expression inputExpression;
 
     Environment() {
         this(null);
     }
 
-    Environment(Expression<Type> inputExpression) {
+    Environment(Expression inputExpression) {
         this.inputExpression = inputExpression;
     }
 
-    public Expression<Type> getInputExpression() {
+    public Expression getInputExpression() {
         return this.inputExpression;
     }
 

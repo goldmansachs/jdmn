@@ -14,25 +14,25 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression;
 
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
-public class RangeIteratorDomain<T> extends IteratorDomain<T> {
-    private final Expression<T> start;
-    private final Expression<T> end;
+public class RangeIteratorDomain extends IteratorDomain {
+    private final Expression start;
+    private final Expression end;
 
-    public RangeIteratorDomain(Expression<T> start, Expression<T> end) {
+    public RangeIteratorDomain(Expression start, Expression end) {
         this.start = start;
         this.end = end;
     }
 
-    public Expression<T> getStart() {
+    public Expression getStart() {
         return this.start;
     }
 
-    public Expression<T> getEnd() {
+    public Expression getEnd() {
         return this.end;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

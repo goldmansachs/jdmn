@@ -14,16 +14,16 @@ package com.gs.dmn.el.analysis;
 
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 
-public interface ELExpressionsAnalyzer<T, C> {
-    Expression<T> parseExpression(String text);
+public interface ELExpressionsAnalyzer<C> {
+    Expression parseExpression(String text);
 
-    Expression<T> parseTextualExpressions(String text);
+    Expression parseTextualExpressions(String text);
 
-    Expression<T> parseBoxedExpression(String text);
+    Expression parseBoxedExpression(String text);
 
-    Expression<T> analyzeExpression(String text, C context);
+    Expression analyzeExpression(String text, C context);
 
-    Expression<T> analyzeTextualExpressions(String text, C context);
+    Expression analyzeTextualExpressions(String text, C context);
 
-    Expression<T> analyzeBoxedExpression(String text, C context);
+    Expression analyzeBoxedExpression(String text, C context);
 }

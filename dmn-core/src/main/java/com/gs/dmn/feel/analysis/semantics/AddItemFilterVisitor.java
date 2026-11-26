@@ -18,14 +18,14 @@ import com.gs.dmn.error.ErrorHandler;
 import com.gs.dmn.feel.analysis.semantics.type.ContextType;
 import com.gs.dmn.feel.analysis.semantics.type.ItemDefinitionType;
 import com.gs.dmn.feel.analysis.syntax.ast.ASTFactory;
-import com.gs.dmn.feel.analysis.syntax.ast.visitor.CloneVisitor;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Name;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.PathExpression;
+import com.gs.dmn.feel.analysis.syntax.ast.visitor.CloneVisitor;
 
-public class AddItemFilterVisitor<T, C> extends CloneVisitor<T, C> {
-    private final ASTFactory<T, C> astFactory = new ASTFactory<>();
+public class AddItemFilterVisitor<C> extends CloneVisitor<C> {
+    private final ASTFactory<C> astFactory = new ASTFactory<>();
 
     private final String lambdaParameterName;
     private final Type lambdaParameterType;
@@ -40,12 +40,12 @@ public class AddItemFilterVisitor<T, C> extends CloneVisitor<T, C> {
     // Postfix expressions
     //
     @Override
-    public Element<T> visit(PathExpression<T> element, C context) {
-        Expression<T> source = element.getSource();
+    public Element visit(PathExpression element, C context) {
+        Expression source = element.getSource();
         if (source instanceof Name) {
-            String name = ((Name<T>) source).getName();
+            String name = ((Name) source).getName();
             if (isMember(name, this.lambdaParameterType)) {
-                Expression<T> newSource = this.astFactory.toPathExpression(this.astFactory.toName(this.lambdaParameterName), name);
+                Expression newSource = this.astFactory.toPathExpression(this.astFactory.toName(this.lambdaParameterName), name);
                 return this.astFactory.toPathExpression(newSource, element.getMember());
             }
         }
@@ -56,14 +56,14 @@ public class AddItemFilterVisitor<T, C> extends CloneVisitor<T, C> {
     // Primary expressions
     //
     @Override
-    public Element<T> visit(Name<T> element, C context) {
+    public Element visit(Name element, C context) {
         if (element == null) {
             return null;
         }
 
         String name = element.getName();
         if (isMember(name, this.lambdaParameterType)) {
-            Expression<T> source = this.astFactory.toName(this.lambdaParameterName);
+            Expression source = this.astFactory.toName(this.lambdaParameterName);
             return this.astFactory.toPathExpression(source, element.getName());
         } else {
             return element;

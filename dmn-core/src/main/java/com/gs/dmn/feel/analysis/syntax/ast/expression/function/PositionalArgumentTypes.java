@@ -12,21 +12,23 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class PositionalArgumentTypes<T> extends ArgumentTypes<T> {
-    private List<T> types = new ArrayList<>();
+public class PositionalArgumentTypes extends ArgumentTypes {
+    private List<Type> types = new ArrayList<>();
 
-    public PositionalArgumentTypes(List<T> types) {
+    public PositionalArgumentTypes(List<Type> types) {
         if (types != null) {
             this.types = types;
         }
     }
 
-    public List<T> getTypes() {
+    public List<Type> getTypes() {
         return this.types;
     }
 
@@ -39,7 +41,7 @@ public class PositionalArgumentTypes<T> extends ArgumentTypes<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PositionalArgumentTypes<?> that = (PositionalArgumentTypes<?>) o;
+        PositionalArgumentTypes that = (PositionalArgumentTypes) o;
         return Objects.equals(this.types, that.types);
     }
 

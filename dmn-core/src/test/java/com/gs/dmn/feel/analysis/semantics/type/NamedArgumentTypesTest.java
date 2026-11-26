@@ -23,11 +23,11 @@ import java.util.Map;
 
 public class NamedArgumentTypesTest extends ArgumentTypesTest {
     @Override
-    protected ArgumentTypes<Type> makeArgumentTypes(List<FormalParameter<Type>> parameters) {
+    protected ArgumentTypes makeArgumentTypes(List<FormalParameter> parameters) {
         Map<String, Type> namedTypes = new LinkedHashMap<>();
-        for (FormalParameter<Type> fp: parameters) {
+        for (FormalParameter fp: parameters) {
             namedTypes.put(fp.getName(), fp.getType());
         }
-        return new NamedArgumentTypes<>(namedTypes);
+        return new NamedArgumentTypes(namedTypes);
     }
 }

@@ -15,7 +15,6 @@ package com.gs.dmn.transformation.basic;
 import com.gs.dmn.ErrorFactory;
 import com.gs.dmn.ModelCoordinates;
 import com.gs.dmn.ast.*;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.error.SemanticError;
 import com.gs.dmn.error.SemanticErrorException;
@@ -67,28 +66,28 @@ public class ExternalFunctionExtractor {
         }
     }
 
-    public JavaFunctionInfo extractJavaFunctionInfo(TDRGElement element, FunctionDefinition<Type> functionDefinition) {
+    public JavaFunctionInfo extractJavaFunctionInfo(TDRGElement element, FunctionDefinition functionDefinition) {
         // Extract class, method and param types names
         String className = null;
         String methodName = null;
         List<String> paramTypes = new ArrayList<>();
-        Expression<Type> body = functionDefinition.getBody();
+        Expression body = functionDefinition.getBody();
         if (body instanceof Context) {
-            body = ((Context<Type>) body).getEntries().get(0).getExpression();
+            body = ((Context) body).getEntries().get(0).getExpression();
         }
         if (body instanceof Context) {
-            for (ContextEntry<Type> entry : ((Context<Type>) body).getEntries()) {
+            for (ContextEntry entry : ((Context) body).getEntries()) {
                 String name = entry.getKey().getKey();
                 if ("class".equals(name)) {
-                    Expression<Type> value = entry.getExpression();
+                    Expression value = entry.getExpression();
                     if (value instanceof StringLiteral) {
-                        String lexeme = ((StringLiteral<Type>) value).getLexeme();
+                        String lexeme = ((StringLiteral) value).getLexeme();
                         className = StringEscapeUtil.stripQuotes(lexeme);
                     }
                 } else if (isMethodSignature(name)) {
-                    Expression<Type> value = entry.getExpression();
+                    Expression value = entry.getExpression();
                     if (value instanceof StringLiteral) {
-                        String lexeme = ((StringLiteral<Type>) value).getLexeme();
+                        String lexeme = ((StringLiteral) value).getLexeme();
                         String signature = StringEscapeUtil.stripQuotes(lexeme);
                         int lpIndex = signature.indexOf('(');
                         int rpIndex = signature.indexOf(')');

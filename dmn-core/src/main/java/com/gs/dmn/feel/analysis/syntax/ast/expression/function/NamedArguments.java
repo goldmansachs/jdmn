@@ -13,6 +13,7 @@
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
 import com.gs.dmn.ModelCoordinates;
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ConversionKind;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
@@ -23,21 +24,21 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-public class NamedArguments<T> extends Arguments<T> {
-    private final Map<String, Expression<T>> arguments;
+public class NamedArguments extends Arguments {
+    private final Map<String, Expression> arguments;
 
-    private NamedTranslatedArguments<T> originalArguments;
-    private NamedArgumentConversions<T> parameterConversions;
-    private NamedTranslatedArguments<T> convertedArguments;
+    private NamedTranslatedArguments originalArguments;
+    private NamedArgumentConversions parameterConversions;
+    private NamedTranslatedArguments convertedArguments;
 
-    public NamedArguments(Map<String, Expression<T>> params) {
+    public NamedArguments(Map<String, Expression> params) {
         if (params == null) {
             params = new LinkedHashMap<>();
         }
         this.arguments = params;
     }
 
-    public Map<String, Expression<T>> getArguments() {
+    public Map<String, Expression> getArguments() {
         return this.arguments;
     }
 
@@ -47,13 +48,13 @@ public class NamedArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public Expression<T> getArgument(int position, String name) {
+    public Expression getArgument(int position, String name) {
         return this.arguments.get(name);
     }
 
     @Override
-    public T getArgumentType(int position, String name) {
-        Expression<T> expression = this.getArguments().get(name);
+    public Type getArgumentType(int position, String name) {
+        Expression expression = this.getArguments().get(name);
         if (expression == null) {
             throw new DMNRuntimeException(String.format("Cannot find parameter '%s'", name));
         }
@@ -61,30 +62,30 @@ public class NamedArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public ArgumentTypes<T> getSignature() {
-        Map<String, T> signature = new LinkedHashMap<>();
+    public ArgumentTypes getSignature() {
+        Map<String, Type> signature = new LinkedHashMap<>();
         this.arguments.forEach((key, value) -> signature.put(key, value.getType()));
-        return new NamedArgumentTypes<>(signature);
+        return new NamedArgumentTypes(signature);
     }
 
     @Override
-    public void setOriginalArguments(TranslatedArguments<T> originalTranslatedArguments) {
-        this.originalArguments = (NamedTranslatedArguments<T>) originalTranslatedArguments;
+    public void setOriginalArguments(TranslatedArguments originalTranslatedArguments) {
+        this.originalArguments = (NamedTranslatedArguments) originalTranslatedArguments;
     }
 
     @Override
-    public void setArgumentConversions(ArgumentConversions<T> argumentConversions) {
-        this.parameterConversions = (NamedArgumentConversions<T>) argumentConversions;
+    public void setArgumentConversions(ArgumentConversions argumentConversions) {
+        this.parameterConversions = (NamedArgumentConversions) argumentConversions;
     }
 
     @Override
-    public TranslatedArguments<T> convertArguments(TriFunction<Object, Conversion<T>, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
+    public TranslatedArguments convertArguments(TriFunction<Object, Conversion, ModelCoordinates, Object> convertArgument, ModelCoordinates coordinates) {
         if (requiresConversion()) {
-            this.convertedArguments = new NamedTranslatedArguments<>();
-            for (Map.Entry<String, Conversion<T>> entry : this.parameterConversions.getConversions().entrySet()) {
+            this.convertedArguments = new NamedTranslatedArguments();
+            for (Map.Entry<String, Conversion> entry : this.parameterConversions.getConversions().entrySet()) {
                 String key = entry.getKey();
                 Object arg = this.originalArguments.getArguments().get(key);
-                Conversion<T> conversion = entry.getValue();
+                Conversion conversion = entry.getValue();
                 Object convertedArg = convertArgument.apply(arg, conversion, coordinates);
                 this.convertedArguments.add(key, convertedArg);
             }
@@ -102,7 +103,7 @@ public class NamedArguments<T> extends Arguments<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

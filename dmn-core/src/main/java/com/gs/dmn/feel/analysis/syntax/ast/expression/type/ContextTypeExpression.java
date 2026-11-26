@@ -19,19 +19,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class ContextTypeExpression<T> extends TypeExpression<T> {
-    private final List<Pair<String, TypeExpression<T>>> members;
+public class ContextTypeExpression extends TypeExpression {
+    private final List<Pair<String, TypeExpression>> members;
 
-    public ContextTypeExpression(List<Pair<String, TypeExpression<T>>> contextType) {
+    public ContextTypeExpression(List<Pair<String, TypeExpression>> contextType) {
         this.members = contextType;
     }
 
-    public List<Pair<String, TypeExpression<T>>> getMembers() {
+    public List<Pair<String, TypeExpression>> getMembers() {
         return this.members;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -39,7 +39,7 @@ public class ContextTypeExpression<T> extends TypeExpression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ContextTypeExpression<?> that = (ContextTypeExpression<?>) o;
+        ContextTypeExpression that = (ContextTypeExpression) o;
         return Objects.equals(members, that.members);
     }
 

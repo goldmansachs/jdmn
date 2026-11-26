@@ -28,7 +28,7 @@ public class UpdatePartialVisitorTest extends BaseVisitorTest {
     private final Type partialType = StringType.STRING;
 
     @Override
-    protected Visitor<Type, DMNContext, Element<Type>> getVisitor() {
+    protected Visitor<DMNContext, Element> getVisitor() {
         return new UpdatePartialVisitor<>(this.partialType, NopErrorHandler.INSTANCE);
     }
 
@@ -37,6 +37,6 @@ public class UpdatePartialVisitorTest extends BaseVisitorTest {
     public void testVisitName() {
         super.testVisitName();
 
-        assertEquals(this.partialType, ((Name<Type>) getVisitor().visit(new Name<>("partial"), null)).getType());
+        assertEquals(this.partialType, ((Name) getVisitor().visit(new Name("partial"), null)).getType());
     }
 }

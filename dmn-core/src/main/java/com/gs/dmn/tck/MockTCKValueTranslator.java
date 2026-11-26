@@ -33,7 +33,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class MockTCKValueTranslator<NUMBER, DATE, TIME, DATE_TIME, DURATION> extends TCKValueTranslator<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
-    public MockTCKValueTranslator(BasicDMNToNativeTransformer<Type, DMNContext> transformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
+    public MockTCKValueTranslator(BasicDMNToNativeTransformer<DMNContext> transformer, FEELLib<NUMBER, DATE, TIME, DATE_TIME, DURATION> feelLib) {
         super(transformer, feelLib);
     }
 
@@ -143,7 +143,7 @@ public class MockTCKValueTranslator<NUMBER, DATE, TIME, DATE_TIME, DURATION> ext
         sortParameters(memberList);
         if (type instanceof ItemDefinitionType) {
             // Use constructor
-            String interfaceName = this.transformer.toNativeType((ItemDefinitionType) type);
+            String interfaceName = this.transformer.toNativeType(type);
             String arguments = memberList.stream().map(Pair::getRight).collect(Collectors.joining(", "));
             return this.transformer.constructor(this.transformer.itemDefinitionNativeClassName(interfaceName), arguments);
         } else {

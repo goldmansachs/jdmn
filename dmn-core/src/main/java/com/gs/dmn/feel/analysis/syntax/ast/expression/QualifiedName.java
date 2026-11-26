@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class QualifiedName<T> extends NamedExpression<T> {
+public class QualifiedName extends NamedExpression {
     private List<String> names = new ArrayList<>();
 
     public QualifiedName(List<String> names) {
@@ -41,7 +41,7 @@ public class QualifiedName<T> extends NamedExpression<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -49,7 +49,7 @@ public class QualifiedName<T> extends NamedExpression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        QualifiedName<?> that = (QualifiedName<?>) o;
+        QualifiedName that = (QualifiedName) o;
         return Objects.equals(names, that.names);
     }
 

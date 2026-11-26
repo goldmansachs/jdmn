@@ -12,5 +12,5 @@
  */
 package com.gs.dmn.el.synthesis;
 
-public interface ELTranslator<T, C> extends ELTestsTranslator<T, C>, ELExpressionsTranslator<T, C> {
+public interface ELTranslator<C> extends ELTestsTranslator<C>, ELExpressionsTranslator<C> {
 }

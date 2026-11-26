@@ -29,7 +29,7 @@ import java.util.Set;
 import static com.gs.dmn.context.DMNContext.INPUT_ENTRY_PLACE_HOLDER;
 
 public class AllowedValuesConverter {
-    static Object validateConstraint(Object value, Type expectedType, ELInterpreter<Type, DMNContext> elInterpreter, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    static Object validateConstraint(Object value, Type expectedType, ELInterpreter<DMNContext> elInterpreter, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         if (value == null) {
             return null;
         }
@@ -64,7 +64,7 @@ public class AllowedValuesConverter {
         }
     }
 
-    static boolean checkConstraint(Object value, Type expectedType, ELInterpreter<Type, DMNContext> elInterpreter, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    static boolean checkConstraint(Object value, Type expectedType, ELInterpreter<DMNContext> elInterpreter, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         if (value == null) {
             return true;
         }
@@ -99,11 +99,11 @@ public class AllowedValuesConverter {
         }
     }
 
-    private static boolean evaluateConstraint(Object value, Type expectedType, ELInterpreter<Type, DMNContext> elInterpreter, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    private static boolean evaluateConstraint(Object value, Type expectedType, ELInterpreter<DMNContext> elInterpreter, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         String name = "_input";
         DMNContext inputContext = dmnTransformer.makeLocalContext(dmnTransformer.makeBuiltInContext());
         inputContext.addDeclaration(dmnTransformer.getEnvironmentFactory().makeVariableDeclaration(name, expectedType));
-        Expression<Type> inputExpression = elInterpreter.analyzeExpression(name, inputContext);
+        Expression inputExpression = elInterpreter.analyzeExpression(name, inputContext);
 
         DMNContext constraintContext = dmnTransformer.makeUnaryTestContext(inputExpression, inputContext);
         constraintContext.bind(INPUT_ENTRY_PLACE_HOLDER, value);

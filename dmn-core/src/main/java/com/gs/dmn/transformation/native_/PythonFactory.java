@@ -40,7 +40,7 @@ public class PythonFactory extends JavaFactory implements NativeFactory {
             )
     );
 
-    public PythonFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    public PythonFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         super(transformer);
     }
 

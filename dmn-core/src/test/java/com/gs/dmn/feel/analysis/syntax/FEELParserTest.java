@@ -15,7 +15,6 @@ package com.gs.dmn.feel.analysis.syntax;
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.syntax.ast.test.UnaryTests;
@@ -26,7 +25,7 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FEELParserTest {
-    private final ELTranslator<Type, DMNContext> feelTranslator;
+    private final ELTranslator<DMNContext> feelTranslator;
 
     public FEELParserTest() {
         JavaTimeDMNDialectDefinition dialectDefinition = new JavaTimeDMNDialectDefinition();
@@ -145,7 +144,7 @@ public class FEELParserTest {
 
     protected void doUnaryTestsTest(String actualText, String expectedAST) {
         // Parse input entry
-        UnaryTests<Type> actualTest = (UnaryTests<Type>) this.feelTranslator.parseUnaryTests(actualText);
+        UnaryTests actualTest = (UnaryTests) this.feelTranslator.parseUnaryTests(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualTest.toString());
@@ -153,7 +152,7 @@ public class FEELParserTest {
 
     protected void doExpressionTest(String actualText, String expectedAST) {
         // Parse expression
-        Expression<Type> actualExpression = (Expression<Type>) this.feelTranslator.parseExpression(actualText);
+        Expression actualExpression = (Expression) this.feelTranslator.parseExpression(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualExpression.toString(), "Augmented AST mismatch");
@@ -161,7 +160,7 @@ public class FEELParserTest {
 
     protected void doTextualExpressionsTest(String actualText, String expectedAST) {
         // Parse expression
-        Expression<Type> actualExpression = (Expression<Type>) this.feelTranslator.parseTextualExpressions(actualText);
+        Expression actualExpression = (Expression) this.feelTranslator.parseTextualExpressions(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualExpression.toString());
@@ -169,7 +168,7 @@ public class FEELParserTest {
 
     protected void doBoxedExpressionTest(String actualText, String expectedAST) {
         // Parse expression
-        Expression<Type> actualExpression = (Expression<Type>) this.feelTranslator.parseBoxedExpression(actualText);
+        Expression actualExpression = (Expression) this.feelTranslator.parseBoxedExpression(actualText);
 
         // Check AST
         assertEquals(expectedAST, actualExpression.toString());

@@ -14,18 +14,17 @@ package com.gs.dmn.validation;
 
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 
 public class SweepValidationContext extends ValidationContext {
-    private final ELTranslator<Type, DMNContext> elTranslator;
+    private final ELTranslator<DMNContext> elTranslator;
 
-    public SweepValidationContext(DMNModelRepository repository, ELTranslator<Type, DMNContext> elTranslator) {
+    public SweepValidationContext(DMNModelRepository repository, ELTranslator<DMNContext> elTranslator) {
         super(repository);
         this.elTranslator = elTranslator;
     }
 
-    public ELTranslator<Type, DMNContext> getElTranslator() {
+    public ELTranslator<DMNContext> getElTranslator() {
         return elTranslator;
     }
 }

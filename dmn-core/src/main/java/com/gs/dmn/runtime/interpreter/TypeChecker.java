@@ -103,7 +103,7 @@ public class TypeChecker {
                 return new ListType(elementType);
             }
         } else if (value instanceof FEELFunction) {
-            FunctionDefinition<Type> functionDefinition = ((FEELFunction) value).getFunctionDefinition();
+            FunctionDefinition functionDefinition = ((FEELFunction) value).getFunctionDefinition();
             actualType = functionDefinition.getType();
         } else if (value instanceof DMNInvocable) {
             actualType = ((DMNInvocable) value).getType();
@@ -161,13 +161,13 @@ public class TypeChecker {
                 value instanceof java.time.Period;
     }
 
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
-    private final ELInterpreter<Type, DMNContext> elInterpreter;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
+    private final ELInterpreter<DMNContext> elInterpreter;
     protected final FEELLib<?, ?, ?, ?, ?> lib;
     private final boolean checkConstraints;
     private final boolean throwError;
 
-    public TypeChecker(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, ELInterpreter<Type, DMNContext> elInterpreter, FEELLib<?, ?, ?, ?, ?> lib) {
+    public TypeChecker(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, ELInterpreter<DMNContext> elInterpreter, FEELLib<?, ?, ?, ?, ?> lib) {
         this.dmnTransformer = dmnTransformer;
         this.elInterpreter = elInterpreter;
         this.lib = lib;
@@ -209,7 +209,7 @@ public class TypeChecker {
         return checkConstraints(finalResult, parameterType);
     }
 
-    public Object checkBindingArgument(Object value, Conversion<Type> conversion) {
+    public Object checkBindingArgument(Object value, Conversion conversion) {
         Result finalResult = checkBindingArgument(value, conversion.getTargetType());
         return Result.value(finalResult);
     }

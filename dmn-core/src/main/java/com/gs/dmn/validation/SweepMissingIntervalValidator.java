@@ -20,7 +20,6 @@ import com.gs.dmn.ast.TDecisionTable;
 import com.gs.dmn.ast.TDefinitions;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.error.SemanticError;
 import com.gs.dmn.error.ValidationError;
@@ -53,7 +52,7 @@ public class SweepMissingIntervalValidator extends SweepValidator {
     protected void validate(TDRGElement element, TDecisionTable decisionTable, SweepValidationContext context) {
         if (element != null) {
             DMNModelRepository repository = context.getRepository();
-            ELTranslator<Type, DMNContext> elTranslator = context.getElTranslator();
+            ELTranslator<DMNContext> elTranslator = context.getElTranslator();
             logger.debug(String.format("Validating element '%s'", element.getName()));
 
             List<Integer> ruleIndex = new ArrayList<>();

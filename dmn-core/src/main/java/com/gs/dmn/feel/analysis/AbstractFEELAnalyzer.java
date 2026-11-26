@@ -14,44 +14,43 @@ package com.gs.dmn.feel.analysis;
 
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.el.analysis.ELAnalyzer;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.semantics.FEELSemanticVisitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.syntax.ast.test.UnaryTests;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
 
-abstract class AbstractFEELAnalyzer implements ELAnalyzer<Type, DMNContext> {
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+abstract class AbstractFEELAnalyzer implements ELAnalyzer<DMNContext> {
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
 
-    protected AbstractFEELAnalyzer(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    protected AbstractFEELAnalyzer(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         this.dmnTransformer = dmnTransformer;
     }
 
     @Override
-    public UnaryTests<Type> analyzeUnaryTests(String text, DMNContext context) {
-        UnaryTests<Type> unaryTests = (UnaryTests<Type>) parseUnaryTests(text);
+    public UnaryTests analyzeUnaryTests(String text, DMNContext context) {
+        UnaryTests unaryTests = (UnaryTests) parseUnaryTests(text);
         FEELSemanticVisitor visitor = new FEELSemanticVisitor(dmnTransformer);
-        return (UnaryTests<Type>) unaryTests.accept(visitor, context);
+        return (UnaryTests) unaryTests.accept(visitor, context);
     }
 
     @Override
-    public Expression<Type> analyzeExpression(String text, DMNContext context) {
-        Expression<Type> expression = (Expression<Type>) parseExpression(text);
+    public Expression analyzeExpression(String text, DMNContext context) {
+        Expression expression = (Expression) parseExpression(text);
         FEELSemanticVisitor visitor = new FEELSemanticVisitor(dmnTransformer);
-        return (Expression<Type>) expression.accept(visitor, context);
+        return (Expression) expression.accept(visitor, context);
     }
 
     @Override
-    public Expression<Type> analyzeTextualExpressions(String text, DMNContext context) {
-        Expression<Type> expression = (Expression<Type>) parseTextualExpressions(text);
+    public Expression analyzeTextualExpressions(String text, DMNContext context) {
+        Expression expression = (Expression) parseTextualExpressions(text);
         FEELSemanticVisitor visitor = new FEELSemanticVisitor(dmnTransformer);
-        return (Expression<Type>) expression.accept(visitor, context);
+        return (Expression) expression.accept(visitor, context);
     }
 
     @Override
-    public Expression<Type> analyzeBoxedExpression(String text, DMNContext context) {
-        Expression<Type> expression = (Expression<Type>) parseBoxedExpression(text);
+    public Expression analyzeBoxedExpression(String text, DMNContext context) {
+        Expression expression = (Expression) parseBoxedExpression(text);
         FEELSemanticVisitor visitor = new FEELSemanticVisitor(dmnTransformer);
-        return (Expression<Type>) expression.accept(visitor, context);
+        return (Expression) expression.accept(visitor, context);
     }
 }

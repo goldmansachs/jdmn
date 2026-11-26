@@ -14,7 +14,6 @@ package com.gs.dmn.feel.synthesis;
 
 import com.gs.dmn.NameUtils;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.LogAndThrowErrorHandler;
 import com.gs.dmn.feel.analysis.AbstractAnalysisVisitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
@@ -24,7 +23,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
 
-public abstract class AbstractFEELToNativeVisitor<R> extends AbstractAnalysisVisitor<Type, DMNContext, R> {
+public abstract class AbstractFEELToNativeVisitor<R> extends AbstractAnalysisVisitor<DMNContext, R> {
     private static final Map<String, String> FEEL_2_NATIVE_FUNCTION = new LinkedHashMap<>();
 
     static {
@@ -79,7 +78,7 @@ public abstract class AbstractFEELToNativeVisitor<R> extends AbstractAnalysisVis
             Arrays.asList("=", "!=", "<", "<=", ">", ">=")
     );
 
-    public AbstractFEELToNativeVisitor(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    public AbstractFEELToNativeVisitor(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         super(dmnTransformer, new LogAndThrowErrorHandler(LOGGER));
     }
 
@@ -105,8 +104,8 @@ public abstract class AbstractFEELToNativeVisitor<R> extends AbstractAnalysisVis
         return this.dmnTransformer.lowerCaseFirst(name);
     }
 
-    protected String functionName(Expression<Type> function) {
-        return ((Name<Type>) function).getName();
+    protected String functionName(Expression function) {
+        return ((Name) function).getName();
     }
 
     protected static String normalizeOperator(String operator) {

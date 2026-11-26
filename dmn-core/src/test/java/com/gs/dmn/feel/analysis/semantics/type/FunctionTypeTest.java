@@ -53,7 +53,7 @@ public abstract class FunctionTypeTest {
     }
 
     private void doTest(List<Type> parameterTypes, List<Type> argumentTypes, String expectedCandidates) {
-        List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> candidates = makeFunctionType().calculateCandidates(parameterTypes, argumentTypes);
+        List<Pair<ArgumentTypes, ArgumentConversions>> candidates = makeFunctionType().calculateCandidates(parameterTypes, argumentTypes);
         assertEquals(expectedCandidates, candidates.toString());
     }
 }

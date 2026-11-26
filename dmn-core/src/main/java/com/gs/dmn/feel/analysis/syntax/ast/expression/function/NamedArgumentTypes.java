@@ -12,22 +12,24 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class NamedArgumentTypes<T> extends ArgumentTypes<T> {
-    public static <T> ArgumentTypes<T> toNamedParameterTypes(PositionalArgumentTypes<T> candidateParameterTypes, List<FormalParameter<T>> formalParameters) {
-        Map<String, T> map = new LinkedHashMap<>();
+public class NamedArgumentTypes extends ArgumentTypes {
+    public static  ArgumentTypes toNamedParameterTypes(PositionalArgumentTypes candidateParameterTypes, List<FormalParameter> formalParameters) {
+        Map<String, Type> map = new LinkedHashMap<>();
         for (int i = 0; i< formalParameters.size(); i++) {
-            FormalParameter<T> p = formalParameters.get(i);
+            FormalParameter p = formalParameters.get(i);
             map.put(p.getName(), candidateParameterTypes.getTypes().get(i));
         }
-        return new NamedArgumentTypes<>(map);
+        return new NamedArgumentTypes(map);
     }
 
-    private Map<String, T> namedTypes = new LinkedHashMap<>();
+    private Map<String, Type> namedTypes = new LinkedHashMap<>();
 
-    public NamedArgumentTypes(Map<String, T> namedTypes) {
+    public NamedArgumentTypes(Map<String, Type> namedTypes) {
         if (namedTypes != null) {
             this.namedTypes = namedTypes;
         }
@@ -42,7 +44,7 @@ public class NamedArgumentTypes<T> extends ArgumentTypes<T> {
         return this.namedTypes.keySet();
     }
 
-    public T getType(String name) {
+    public Type getType(String name) {
         return this.namedTypes.get(name);
     }
 
@@ -50,7 +52,7 @@ public class NamedArgumentTypes<T> extends ArgumentTypes<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        NamedArgumentTypes<?> that = (NamedArgumentTypes<?>) o;
+        NamedArgumentTypes that = (NamedArgumentTypes) o;
         return Objects.equals(this.namedTypes, that.namedTypes);
     }
 

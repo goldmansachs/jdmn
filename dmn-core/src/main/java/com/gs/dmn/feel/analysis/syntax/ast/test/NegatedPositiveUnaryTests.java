@@ -16,19 +16,19 @@ import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
 import java.util.Objects;
 
-public class NegatedPositiveUnaryTests<T> extends UnaryTests<T> {
-    private final PositiveUnaryTests<T> positiveUnaryTests;
+public class NegatedPositiveUnaryTests extends UnaryTests {
+    private final PositiveUnaryTests positiveUnaryTests;
 
-    public NegatedPositiveUnaryTests(PositiveUnaryTests<T> positiveUnaryTests) {
+    public NegatedPositiveUnaryTests(PositiveUnaryTests positiveUnaryTests) {
         this.positiveUnaryTests = positiveUnaryTests;
     }
 
-    public PositiveUnaryTests<T> getPositiveUnaryTests() {
+    public PositiveUnaryTests getPositiveUnaryTests() {
         return this.positiveUnaryTests;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -36,7 +36,7 @@ public class NegatedPositiveUnaryTests<T> extends UnaryTests<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        NegatedPositiveUnaryTests<?> that = (NegatedPositiveUnaryTests<?>) o;
+        NegatedPositiveUnaryTests that = (NegatedPositiveUnaryTests) o;
         return Objects.equals(positiveUnaryTests, that.positiveUnaryTests);
     }
 

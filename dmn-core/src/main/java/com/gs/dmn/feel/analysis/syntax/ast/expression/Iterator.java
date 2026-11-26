@@ -15,11 +15,11 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
-public class Iterator<T> extends Element<T> {
+public class Iterator extends Element {
     private final String name;
-    private final IteratorDomain<T> domain;
+    private final IteratorDomain domain;
 
-    public Iterator(String name, IteratorDomain<T> domain) {
+    public Iterator(String name, IteratorDomain domain) {
         this.name = name;
         this.domain = domain;
     }
@@ -28,12 +28,12 @@ public class Iterator<T> extends Element<T> {
         return this.name;
     }
 
-    public IteratorDomain<T> getDomain() {
+    public IteratorDomain getDomain() {
         return this.domain;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

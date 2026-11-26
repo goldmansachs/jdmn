@@ -17,25 +17,25 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class FunctionInvocation<T> extends Expression<T> {
-    private final Expression<T> function;
-    private final Arguments<T> arguments;
+public class FunctionInvocation extends Expression {
+    private final Expression function;
+    private final Arguments arguments;
 
-    public FunctionInvocation(Expression<T> function, Arguments<T> arguments) {
+    public FunctionInvocation(Expression function, Arguments arguments) {
         this.function = function;
         this.arguments = arguments;
     }
 
-    public Expression<T> getFunction() {
+    public Expression getFunction() {
         return this.function;
     }
 
-    public Arguments<T> getArguments() {
+    public Arguments getArguments() {
         return this.arguments;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -43,7 +43,7 @@ public class FunctionInvocation<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        FunctionInvocation<?> that = (FunctionInvocation<?>) o;
+        FunctionInvocation that = (FunctionInvocation) o;
         return Objects.equals(function, that.function) && Objects.equals(arguments, that.arguments);
     }
 

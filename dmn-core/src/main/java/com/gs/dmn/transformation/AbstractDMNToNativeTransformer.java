@@ -16,7 +16,6 @@ import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.ast.TDefinitions;
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.dialect.DMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.LogErrorHandler;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.runtime.DMNRuntimeException;
@@ -84,14 +83,14 @@ public abstract class AbstractDMNToNativeTransformer<NUMBER, DATE, TIME, DATE_TI
         handleValidationErrors("DMN errors", this.dmnValidator.validate(repository));
 
         // Translate the models to the native platform
-        BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer = this.dialectDefinition.createBasicTransformer(repository, this.lazyEvaluationDetector, this.inputParameters);
+        BasicDMNToNativeTransformer<DMNContext> dmnTransformer = this.dialectDefinition.createBasicTransformer(repository, this.lazyEvaluationDetector, this.inputParameters);
         transformModels(repository, dmnTransformer, outputRepository);
 
         watch.stop();
         this.logger.info("DMN processing time: " + watch);
     }
 
-    protected void transformModels(DMNModelRepository dmnModelRepository, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository) {
+    protected void transformModels(DMNModelRepository dmnModelRepository, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository) {
         DMNToNativeVisitor visitor = new DMNToNativeVisitor(this.logger, new LogErrorHandler(LOGGER), dmnTransformer, dmnModelRepository, this.templateProcessor, outputRepository, new ArrayList<>(), this.decisionBaseClass);
         for (TDefinitions definitions : dmnModelRepository.getAllDefinitions()) {
             definitions.accept(visitor, new NativeVisitorContext(definitions));
@@ -104,7 +103,7 @@ public abstract class AbstractDMNToNativeTransformer<NUMBER, DATE, TIME, DATE_TI
         generateExtra(dmnTransformer, dmnModelRepository, outputRepository);
     }
 
-    private void generateRegistry(List<TDefinitions> definitionsList, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository) {
+    private void generateRegistry(List<TDefinitions> definitionsList, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository) {
         try {
             // Make output file
             String registryClassName = REGISTRY_CLASS_NAME;
@@ -121,6 +120,6 @@ public abstract class AbstractDMNToNativeTransformer<NUMBER, DATE, TIME, DATE_TI
 
     }
 
-    protected void generateExtra(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
+    protected void generateExtra(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, DMNModelRepository dmnModelRepository, OutputRepository outputRepository) {
     }
 }

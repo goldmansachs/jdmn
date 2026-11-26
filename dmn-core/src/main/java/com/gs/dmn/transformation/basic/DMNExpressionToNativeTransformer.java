@@ -55,16 +55,16 @@ public class DMNExpressionToNativeTransformer {
 
     private static final String LINE_SEPARATOR = System.lineSeparator();
 
-    protected final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    protected final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
     protected final DMNModelRepository dmnModelRepository;
-    private final ELTranslator<Type, DMNContext> feelTranslator;
+    private final ELTranslator<DMNContext> feelTranslator;
     private final EnvironmentFactory environmentFactory;
     private final DMNEnvironmentFactory dmnEnvironmentFactory;
     private final NativeTypeFactory nativeTypeFactory;
     protected final NativeFactory nativeFactory;
     private final ExternalFunctionExtractor externalFunctionExtractor;
 
-    protected DMNExpressionToNativeTransformer(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    protected DMNExpressionToNativeTransformer(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         this.dmnTransformer = dmnTransformer;
 
         this.dmnModelRepository = dmnTransformer.getDMNModelRepository();
@@ -371,7 +371,7 @@ public class DMNExpressionToNativeTransformer {
     private String inputEntryToNative(TDRGElement element, String inputExpressionText, String inputEntryText) {
         // Analyze input expression
         DMNContext globalContext = this.dmnTransformer.makeGlobalContext(element);
-        Expression<Type> inputExpression = this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
+        Expression inputExpression = this.feelTranslator.analyzeExpression(inputExpressionText, globalContext);
 
         // Generate code for input entry
         DMNContext inputEntryContext = this.dmnTransformer.makeUnaryTestContext(inputExpression, globalContext);
@@ -387,7 +387,7 @@ public class DMNExpressionToNativeTransformer {
                 outputEntryText = this.nativeFactory.nullLiteral();
             }
             DMNContext outputEntryContext = this.dmnTransformer.makeGlobalContext(element);
-            Expression<Type> feelOutputEntryExpression = this.feelTranslator.analyzeExpression(outputEntryText, outputEntryContext);
+            Expression feelOutputEntryExpression = this.feelTranslator.analyzeExpression(outputEntryText, outputEntryContext);
 
             // Generate code
             return this.feelTranslator.expressionToNative(feelOutputEntryExpression, outputEntryContext);
@@ -444,11 +444,11 @@ public class DMNExpressionToNativeTransformer {
 
     Statement contextExpressionToNative(TDRGElement element, TContext context, DMNContext parentContext) {
         // Make entry context
-        Pair<DMNContext, Map<TContextEntry, Expression<Type>>> pair = this.dmnTransformer.makeContextEnvironment(element, context, parentContext);
+        Pair<DMNContext, Map<TContextEntry, Expression>> pair = this.dmnTransformer.makeContextEnvironment(element, context, parentContext);
         DMNContext localContext = pair.getLeft();
 
         // Translate to Java
-        Map<TContextEntry, Expression<Type>> literalExpressionMap = pair.getRight();
+        Map<TContextEntry, Expression> literalExpressionMap = pair.getRight();
         CompoundStatement statement = this.nativeFactory.makeCompoundStatement();
         ExpressionStatement returnValue = null;
         for (TContextEntry entry: context.getContextEntry()) {
@@ -460,7 +460,7 @@ public class DMNExpressionToNativeTransformer {
                 entryType = this.dmnEnvironmentFactory.entryType(element, entry, localContext);
                 value = this.nativeFactory.makeExpressionStatement(this.nativeFactory.nullLiteral(), entryType);
             } else if (expression instanceof TLiteralExpression) {
-                Expression<Type> feelExpression = literalExpressionMap.get(entry);
+                Expression feelExpression = literalExpressionMap.get(entry);
                 entryType = this.dmnEnvironmentFactory.entryType(element, entry, expression, feelExpression);
                 String stm = this.feelTranslator.expressionToNative(feelExpression, localContext);
                 value = this.nativeFactory.makeExpressionStatement(stm, feelExpression.getType());
@@ -514,7 +514,7 @@ public class DMNExpressionToNativeTransformer {
                 Type entryType;
                 TExpression expression = entry.getExpression();
                 if (expression instanceof TLiteralExpression) {
-                    Expression<Type> feelExpression = literalExpressionMap.get(entry);
+                    Expression feelExpression = literalExpressionMap.get(entry);
                     entryType = this.dmnEnvironmentFactory.entryType(element, entry, expression, feelExpression);
                 } else {
                     entryType = this.dmnEnvironmentFactory.entryType(element, entry, localContext);
@@ -578,7 +578,7 @@ public class DMNExpressionToNativeTransformer {
         return this.dmnTransformer.constructor(className, String.format("%s, %s, %s", javaInfoArg, this.dmnTransformer.externalExecutorVariableName(), javaClassOfReturnType));
     }
 
-    String functionDefinitionToNative(TDRGElement element, FunctionDefinition<Type> functionDefinition, String body, boolean convertToContext) {
+    String functionDefinitionToNative(TDRGElement element, FunctionDefinition functionDefinition, String body, boolean convertToContext) {
         FunctionType functionType = (FunctionType) functionDefinition.getType();
         return functionDefinitionToNative(element, functionType, body, convertToContext);
     }
@@ -662,9 +662,9 @@ public class DMNExpressionToNativeTransformer {
         return argBinding;
     }
 
-    protected List<Statement> makeArguments(List<FormalParameter<Type>> formalParameters, Map<String, Statement> argBinding) {
+    protected List<Statement> makeArguments(List<FormalParameter> formalParameters, Map<String, Statement> argBinding) {
         List<Statement> argList = new ArrayList<>();
-        for (FormalParameter<Type> param: formalParameters) {
+        for (FormalParameter param: formalParameters) {
             String paramName = param.getName();
             if (argBinding.containsKey(paramName)) {
                 // Find corresponding argument value
@@ -697,7 +697,7 @@ public class DMNExpressionToNativeTransformer {
     }
 
     Statement literalExpressionToNative(TDRGElement element, String expressionText, DMNContext context) {
-        Expression<Type> expression = this.feelTranslator.analyzeExpression(expressionText, context);
+        Expression expression = this.feelTranslator.analyzeExpression(expressionText, context);
         Type expressionType = expression.getType();
 
         String javaExpression = this.feelTranslator.expressionToNative(expression, context);
@@ -943,7 +943,7 @@ public class DMNExpressionToNativeTransformer {
         String nativeExpression = statement.getText();
         Type expressionType = ((ExpressionStatement) statement).getExpressionType();
         ConversionKind kind = FEELType.conversionKind(expectedType, expressionType);
-        String text = this.nativeFactory.convertExpression(nativeExpression, new Conversion<>(kind, expectedType));
+        String text = this.nativeFactory.convertExpression(nativeExpression, new Conversion(kind, expectedType));
         return this.nativeFactory.makeExpressionStatement(text, expectedType);
     }
 }

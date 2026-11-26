@@ -18,6 +18,6 @@ import com.gs.dmn.runtime.interpreter.Result;
 
 import java.util.List;
 
-public interface ELInterpreter<T, C> extends ELTestsInterpreter<T, C>, ELExpressionsInterpreter<T, C> {
+public interface ELInterpreter<C> extends ELTestsInterpreter<C>, ELExpressionsInterpreter<C> {
     Result evaluateFunctionInvocation(Function function, FunctionType functionType, List<Object> argList, C context);
 }

@@ -14,8 +14,8 @@ package com.gs.dmn.el.analysis;
 
 import com.gs.dmn.el.analysis.syntax.ast.test.UnaryTests;
 
-public interface ELTestsAnalyzer<T, C> {
-    UnaryTests<T> parseUnaryTests(String text);
+public interface ELTestsAnalyzer<C> {
+    UnaryTests parseUnaryTests(String text);
 
-    UnaryTests<T> analyzeUnaryTests(String text, C context);
+    UnaryTests analyzeUnaryTests(String text, C context);
 }

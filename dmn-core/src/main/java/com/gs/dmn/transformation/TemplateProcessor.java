@@ -14,7 +14,6 @@ package com.gs.dmn.transformation;
 
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.log.BuildLogger;
 import com.gs.dmn.runtime.DMNRuntimeException;
 import com.gs.dmn.serialization.TypeDeserializationConfigurer;
@@ -73,7 +72,7 @@ public class TemplateProcessor {
         }
     }
 
-    void processTemplate(TDefinitions definitions, TItemDefinition itemDefinition, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName) {
+    void processTemplate(TDefinitions definitions, TItemDefinition itemDefinition, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName) {
         try {
             // Make parameters
             Map<String, Object> params = makeTemplateParams(definitions, itemDefinition, nativePackageName, nativeClassName, dmnTransformer);
@@ -88,7 +87,7 @@ public class TemplateProcessor {
         }
     }
 
-    void processTemplate(TDefinitions definitions, TInvocable in, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName, String decisionBaseClass) {
+    void processTemplate(TDefinitions definitions, TInvocable in, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName, String decisionBaseClass) {
         try {
             // Make parameters
             Map<String, Object> params = makeTemplateParams(definitions, in, nativePackageName, nativeClassName, decisionBaseClass, dmnTransformer);
@@ -103,7 +102,7 @@ public class TemplateProcessor {
         }
     }
 
-    void processTemplate(TDefinitions definitions, TDecision decision, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName, String decisionBaseClass) {
+    void processTemplate(TDefinitions definitions, TDecision decision, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName, String decisionBaseClass) {
         try {
             // Make parameters
             Map<String, Object> params = makeTemplateParams(definitions, decision, nativePackageName, nativeClassName, decisionBaseClass, dmnTransformer);
@@ -118,7 +117,7 @@ public class TemplateProcessor {
         }
     }
 
-    void processTemplate(TDefinitions definitions, TDRGElement element, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName, String decisionBaseClass) {
+    void processTemplate(TDefinitions definitions, TDRGElement element, String baseTemplatePath, String templateName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer, OutputRepository outputRepository, String nativePackageName, String nativeClassName, String decisionBaseClass) {
         try {
             // Make parameters
             Map<String, Object> params = makeTemplateParams(definitions, element, nativePackageName, nativeClassName, decisionBaseClass, dmnTransformer);
@@ -151,7 +150,7 @@ public class TemplateProcessor {
         return cfg;
     }
 
-    private Map<String, Object> makeTemplateParams(TDefinitions definitions, TItemDefinition itemDefinition, String nativePackageName, String nativeClassName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    private Map<String, Object> makeTemplateParams(TDefinitions definitions, TItemDefinition itemDefinition, String nativePackageName, String nativeClassName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         Map<String, Object> params = new HashMap<>();
         params.put("modelName", definitions.getName());
         params.put("itemDefinition", itemDefinition);
@@ -164,7 +163,7 @@ public class TemplateProcessor {
         return params;
     }
 
-    private Map<String, Object> makeTemplateParams(TDefinitions definitions, TDRGElement element, String nativePackageName, String nativeClassName, String decisionBaseClass, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    private Map<String, Object> makeTemplateParams(TDefinitions definitions, TDRGElement element, String nativePackageName, String nativeClassName, String decisionBaseClass, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         Map<String, Object> params = new HashMap<>();
         params.put("modelName", definitions.getName());
         params.put("drgElement", element);
@@ -173,7 +172,7 @@ public class TemplateProcessor {
         return params;
     }
 
-    Map<String, Object> makeModelRegistryTemplateParams(List<TDefinitions> definitionsList, String nativePackageName, String nativeClassName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    Map<String, Object> makeModelRegistryTemplateParams(List<TDefinitions> definitionsList, String nativePackageName, String nativeClassName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         Map<String, Object> params = new HashMap<>();
         params.put("definitionsList", definitionsList);
         addCommonParams(params, nativePackageName, nativeClassName, dmnTransformer);
@@ -181,7 +180,7 @@ public class TemplateProcessor {
     }
 
 
-    private void addCommonParams(Map<String, Object> params, String nativePackageName, String nativeClassName, BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    private void addCommonParams(Map<String, Object> params, String nativePackageName, String nativeClassName, BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         params.put("nativePackageName", nativePackageName);
         params.put("nativeClassName", nativeClassName);
         params.put("transformer", dmnTransformer);

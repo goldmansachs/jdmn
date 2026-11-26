@@ -30,11 +30,11 @@ public class BuiltinFunctionType extends FunctionType {
     private final boolean hasOptionalParams;
     private final boolean hasVarArgs;
 
-    public BuiltinFunctionType(Type type, FormalParameter<Type>... parameters) {
+    public BuiltinFunctionType(Type type, FormalParameter... parameters) {
         this(Arrays.asList(parameters), type);
     }
 
-    public BuiltinFunctionType(List<FormalParameter<Type>> parameters, Type returnType) {
+    public BuiltinFunctionType(List<FormalParameter> parameters, Type returnType) {
         super(new ArrayList<>(parameters), returnType);
         this.totalParamsCount = parameters.size();
         this.mandatoryParamsCount = (int) parameters.stream().filter(p -> !p.isOptional() && !p.isVarArg()).count();
@@ -43,7 +43,7 @@ public class BuiltinFunctionType extends FunctionType {
     }
 
     @Override
-    protected List<Pair<ArgumentTypes<Type>, ArgumentConversions<Type>>> matchCandidates(List<Type> argumentTypes) {
+    protected List<Pair<ArgumentTypes, ArgumentConversions>> matchCandidates(List<Type> argumentTypes) {
         if (this.hasOptionalParams) {
             // check size constraint
             if (!(this.mandatoryParamsCount <= argumentTypes.size() && argumentTypes.size() <= this.totalParamsCount)) {
@@ -73,15 +73,15 @@ public class BuiltinFunctionType extends FunctionType {
     }
 
     @Override
-    public Pair<Boolean, ArgumentConversions<Type>> match(ArgumentTypes<Type> argumentTypes) {
+    public Pair<Boolean, ArgumentConversions> match(ArgumentTypes argumentTypes) {
         if (argumentTypes instanceof PositionalArgumentTypes) {
-            return match((PositionalArgumentTypes<Type>) argumentTypes);
+            return match((PositionalArgumentTypes) argumentTypes);
         } else {
-            return match((NamedArgumentTypes<Type>) argumentTypes);
+            return match((NamedArgumentTypes) argumentTypes);
         }
     }
 
-    private Pair<Boolean, ArgumentConversions<Type>> match(PositionalArgumentTypes<Type> parameterTypes) {
+    private Pair<Boolean, ArgumentConversions> match(PositionalArgumentTypes parameterTypes) {
         List<Type> argumentTypes = parameterTypes.getTypes();
         if (this.hasOptionalParams) {
             // check mandatory parameters
@@ -100,7 +100,7 @@ public class BuiltinFunctionType extends FunctionType {
                     return new Pair<>(false, null);
                 }
             }
-            return new Pair<>(true, new PositionalArgumentConversions<>(argumentTypes));
+            return new Pair<>(true, new PositionalArgumentConversions(argumentTypes));
         } else if (this.hasVarArgs) {
             // check mandatory parameters
             if (argumentTypes.size() < this.mandatoryParamsCount) {
@@ -116,7 +116,7 @@ public class BuiltinFunctionType extends FunctionType {
                     return new Pair<>(false, null);
                 }
             }
-            return new Pair<>(true, new PositionalArgumentConversions<>(argumentTypes));
+            return new Pair<>(true, new PositionalArgumentConversions(argumentTypes));
         } else {
             // same length and compatible types
             if (argumentTypes.size() != this.mandatoryParamsCount) {
@@ -126,20 +126,20 @@ public class BuiltinFunctionType extends FunctionType {
         }
     }
 
-    private Pair<Boolean, ArgumentConversions<Type>> compatibleMandatoryParameters(List<Type> argumentTypes) {
+    private Pair<Boolean, ArgumentConversions> compatibleMandatoryParameters(List<Type> argumentTypes) {
         for (int i = 0; i < this.mandatoryParamsCount; i++) {
             if (!com.gs.dmn.el.analysis.semantics.type.Type.conformsTo(argumentTypes.get(i), this.parameterTypes.get(i))) {
                 return new Pair<>(false, null);
             }
         }
-        return new Pair<>(true, new PositionalArgumentConversions<>(argumentTypes));
+        return new Pair<>(true, new PositionalArgumentConversions(argumentTypes));
     }
 
-    private Pair<Boolean, ArgumentConversions<Type>> match(NamedArgumentTypes<Type> namedParameterTypes) {
+    private Pair<Boolean, ArgumentConversions> match(NamedArgumentTypes namedParameterTypes) {
         for (String argName : namedParameterTypes.getNames()) {
             Type argType = namedParameterTypes.getType(argName);
             boolean found = false;
-            for (FormalParameter<Type> parameter : this.parameters) {
+            for (FormalParameter parameter : this.parameters) {
                 if (parameter.getName().equals(argName)) {
                     found = true;
                     Type parType = parameter.getType();
@@ -155,7 +155,7 @@ public class BuiltinFunctionType extends FunctionType {
                 return new Pair<>(false, null);
             }
         }
-        return new Pair<>(true, new NamedArgumentConversions<>(this.parameters));
+        return new Pair<>(true, new NamedArgumentConversions(this.parameters));
     }
 
     @Override

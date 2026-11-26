@@ -24,7 +24,7 @@ import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
 import java.util.List;
 
 public class SignavioTypeChecker extends TypeChecker {
-    public SignavioTypeChecker(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer, ELInterpreter<Type, DMNContext> elInterpreter, FEELLib<?, ?, ?, ?, ?> lib) {
+    public SignavioTypeChecker(BasicDMNToNativeTransformer<DMNContext> dmnTransformer, ELInterpreter<DMNContext> elInterpreter, FEELLib<?, ?, ?, ?, ?> lib) {
         super(dmnTransformer, elInterpreter, lib);
     }
 

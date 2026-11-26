@@ -16,19 +16,19 @@ import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 
 import java.util.Objects;
 
-public class ListTypeExpression<T> extends TypeExpression<T> {
-    private final TypeExpression<T> elementTypeExpression;
+public class ListTypeExpression extends TypeExpression {
+    private final TypeExpression elementTypeExpression;
 
-    public ListTypeExpression(TypeExpression<T> listType) {
+    public ListTypeExpression(TypeExpression listType) {
         this.elementTypeExpression = listType;
     }
 
-    public TypeExpression<T> getElementTypeExpression() {
+    public TypeExpression getElementTypeExpression() {
         return this.elementTypeExpression;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -36,7 +36,7 @@ public class ListTypeExpression<T> extends TypeExpression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ListTypeExpression<?> that = (ListTypeExpression<?>) o;
+        ListTypeExpression that = (ListTypeExpression) o;
         return Objects.equals(elementTypeExpression, that.elementTypeExpression);
     }
 

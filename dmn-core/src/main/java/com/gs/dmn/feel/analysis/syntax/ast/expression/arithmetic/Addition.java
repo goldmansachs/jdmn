@@ -15,13 +15,13 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.arithmetic;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
-public class Addition<T> extends ArithmeticExpression<T> {
-    public Addition(String operator, Expression<T> leftOperand, Expression<T> rightOperand) {
+public class Addition extends ArithmeticExpression {
+    public Addition(String operator, Expression leftOperand, Expression rightOperand) {
         super(operator, leftOperand, rightOperand);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 

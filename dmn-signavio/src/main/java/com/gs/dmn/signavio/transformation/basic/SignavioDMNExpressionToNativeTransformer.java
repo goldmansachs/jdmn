@@ -14,7 +14,6 @@ package com.gs.dmn.signavio.transformation.basic;
 
 import com.gs.dmn.ast.*;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.runtime.Pair;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
@@ -27,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 public class SignavioDMNExpressionToNativeTransformer extends DMNExpressionToNativeTransformer {
-    protected SignavioDMNExpressionToNativeTransformer(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    protected SignavioDMNExpressionToNativeTransformer(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         super(dmnTransformer);
     }
 

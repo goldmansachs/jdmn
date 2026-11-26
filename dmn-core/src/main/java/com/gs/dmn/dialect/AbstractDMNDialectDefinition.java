@@ -14,7 +14,6 @@ package com.gs.dmn.dialect;
 
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.context.DMNContext;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.interpreter.ELInterpreter;
 import com.gs.dmn.el.synthesis.ELTranslator;
 import com.gs.dmn.feel.analysis.syntax.ast.library.LibraryRepository;
@@ -34,13 +33,13 @@ public abstract class AbstractDMNDialectDefinition<NUMBER, DATE, TIME, DATE_TIME
     }
 
     @Override
-    public ELInterpreter<Type, DMNContext> createELInterpreter(DMNModelRepository repository, InputParameters inputParameters) {
+    public ELInterpreter<DMNContext> createELInterpreter(DMNModelRepository repository, InputParameters inputParameters) {
         DMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> dmnInterpreter = createDMNInterpreter(repository, inputParameters);
         return createFEELInterpreter(dmnInterpreter);
     }
 
     @Override
-    public ELTranslator<Type, DMNContext> createFEELTranslator(DMNModelRepository repository, InputParameters inputParameters) {
+    public ELTranslator<DMNContext> createFEELTranslator(DMNModelRepository repository, InputParameters inputParameters) {
         return new FEELTranslator(createBasicTransformer(repository, new NopLazyEvaluationDetector(), inputParameters));
     }
 

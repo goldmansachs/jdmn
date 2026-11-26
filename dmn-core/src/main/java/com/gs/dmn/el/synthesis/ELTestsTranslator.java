@@ -15,8 +15,8 @@ package com.gs.dmn.el.synthesis;
 import com.gs.dmn.el.analysis.ELTestsAnalyzer;
 import com.gs.dmn.el.analysis.syntax.ast.test.UnaryTests;
 
-interface ELTestsTranslator<T, C> extends ELTestsAnalyzer<T, C> {
+interface ELTestsTranslator<C> extends ELTestsAnalyzer<C> {
     String unaryTestsToJava(String text, C context);
 
-    String unaryTestsToJava(UnaryTests<T> expression, C context);
+    String unaryTestsToJava(UnaryTests expression, C context);
 }

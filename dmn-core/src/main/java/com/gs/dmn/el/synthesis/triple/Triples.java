@@ -68,7 +68,7 @@ public class Triples {
         return addTriple(triple);
     }
 
-    public Triple dateTimeLiteral(com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral<Type> element) {
+    public Triple dateTimeLiteral(com.gs.dmn.feel.analysis.syntax.ast.expression.literal.DateTimeLiteral element) {
         Triple triple = new DateTimeLiteral(element);
         return addTriple(triple);
     }
@@ -142,7 +142,7 @@ public class Triples {
     //
     // Function
     //
-    public Triple makeFunctionDefinition(TDRGElement element, com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition<Type> functionDefinition, boolean convertTypeToContext, Triple body) {
+    public Triple makeFunctionDefinition(TDRGElement element, com.gs.dmn.feel.analysis.syntax.ast.expression.function.FunctionDefinition functionDefinition, boolean convertTypeToContext, Triple body) {
         Triple triple = new FunctionDefinitionTriple(element, functionDefinition, convertTypeToContext, body);
         return addTriple(triple);
     }
@@ -193,7 +193,7 @@ public class Triples {
         return addTriple(triple);
     }
 
-    public Triple makeConvertExpression(Triple param, Conversion<Type> conversion) {
+    public Triple makeConvertExpression(Triple param, Conversion conversion) {
         Triple triple = new ConvertExpression(param, conversion);
         return addTriple(triple);
     }

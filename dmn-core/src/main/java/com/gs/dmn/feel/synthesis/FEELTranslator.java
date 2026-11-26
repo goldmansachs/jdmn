@@ -14,16 +14,15 @@ package com.gs.dmn.feel.synthesis;
 
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.el.analysis.ELAnalyzer;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.FEELAnalyzerImpl;
 import com.gs.dmn.transformation.basic.BasicDMNToNativeTransformer;
 
 public class FEELTranslator extends AbstractFEELTranslator {
-    public FEELTranslator(ELAnalyzer<Type, DMNContext> feelAnalyzer, FEELToTripleNativeVisitor expressionVisitor) {
+    public FEELTranslator(ELAnalyzer<DMNContext> feelAnalyzer, FEELToTripleNativeVisitor expressionVisitor) {
         super(feelAnalyzer, expressionVisitor);
     }
 
-    public FEELTranslator(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    public FEELTranslator(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         this(new FEELAnalyzerImpl(dmnTransformer), new FEELToTripleNativeVisitor(dmnTransformer));
     }
 }

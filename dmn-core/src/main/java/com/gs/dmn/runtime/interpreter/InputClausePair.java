@@ -12,19 +12,18 @@
  */
 package com.gs.dmn.runtime.interpreter;
 
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 
 public class InputClausePair {
-    private final Expression<Type> expression;
+    private final Expression expression;
     private final Object value;
 
-    public InputClausePair(Expression<Type> expression, Object value) {
+    public InputClausePair(Expression expression, Object value) {
         this.expression = expression;
         this.value = value;
     }
 
-    public Expression<Type> getExpression() {
+    public Expression getExpression() {
         return expression;
     }
 

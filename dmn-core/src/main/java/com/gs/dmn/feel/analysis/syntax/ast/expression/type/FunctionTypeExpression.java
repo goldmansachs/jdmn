@@ -18,25 +18,25 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class FunctionTypeExpression<T> extends TypeExpression<T> {
-    private final List<TypeExpression<T>> parameters;
-    private final TypeExpression<T> returnType;
+public class FunctionTypeExpression extends TypeExpression {
+    private final List<TypeExpression> parameters;
+    private final TypeExpression returnType;
 
-    public FunctionTypeExpression(List<TypeExpression<T>> parameters, TypeExpression<T> returnType) {
+    public FunctionTypeExpression(List<TypeExpression> parameters, TypeExpression returnType) {
         this.parameters = parameters;
         this.returnType = returnType;
     }
 
-    public List<TypeExpression<T>> getParameters() {
+    public List<TypeExpression> getParameters() {
         return this.parameters;
     }
 
-    public TypeExpression<T> getReturnType() {
+    public TypeExpression getReturnType() {
         return this.returnType;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -44,7 +44,7 @@ public class FunctionTypeExpression<T> extends TypeExpression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        FunctionTypeExpression<?> that = (FunctionTypeExpression<?>) o;
+        FunctionTypeExpression that = (FunctionTypeExpression) o;
         return Objects.equals(parameters, that.parameters) && Objects.equals(returnType, that.returnType);
     }
 

@@ -36,7 +36,7 @@ public class JsonDescriptionGenerator {
     public void generate(String libPath, Path outputFolder) throws Exception {
         // Parse library
         LibraryRepository libraryRepository = new LibraryRepository(new InputParameters());
-        Library<?> library = libraryRepository.parseLibrary(libPath);
+        Library library = libraryRepository.parseLibrary(libPath);
 
         // Serialize library
         serializer.write(toJson(library), jsonFile(libPath, outputFolder));
@@ -52,7 +52,7 @@ public class JsonDescriptionGenerator {
         return outFile.toFile();
     }
 
-    FEELLibrary toJson(Library<?> library) throws Exception {
+    FEELLibrary toJson(Library library) throws Exception {
         // Transform the library into a serializable format
         String name =  library.getName();
         List<FunctionDeclaration> functions = new ArrayList<>();
@@ -95,18 +95,18 @@ public class JsonDescriptionGenerator {
         }
     }
 
-    private FunctionDeclaration toJson(com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration<?> function) {
+    private FunctionDeclaration toJson(com.gs.dmn.feel.analysis.syntax.ast.library.FunctionDeclaration function) {
         String name = function.getName();
         String returnType = toJson(function.getReturnTypeExpression());
         List<Parameter> parameters = new ArrayList<>();
-        for (FormalParameter<?> formalParameter : function.getFormalParameters()) {
+        for (FormalParameter formalParameter : function.getFormalParameters()) {
             Parameter jsonParameter = toJson(formalParameter);
             parameters.add(jsonParameter);
         }
         return new FunctionDeclaration(name, parameters, returnType);
     }
 
-    private Parameter toJson(FormalParameter<?> formalParameter) {
+    private Parameter toJson(FormalParameter formalParameter) {
         String name = formalParameter.getName();
         String type = toJson(formalParameter.getTypeExpression());
         if (formalParameter.isOptional()) {
@@ -117,23 +117,23 @@ public class JsonDescriptionGenerator {
         return new Parameter(name, type);
     }
 
-    private String toJson(TypeExpression<?> typeExpression) {
-        if (typeExpression instanceof NamedTypeExpression<?>) {
-            return ((NamedTypeExpression<?>) typeExpression).getQualifiedName();
-        } else if (typeExpression instanceof RangeTypeExpression<?>) {
-            return String.format("range<%s>", toJson(((RangeTypeExpression<?>) typeExpression).getElementTypeExpression()));
-        } else if (typeExpression instanceof ListTypeExpression<?>) {
-            return String.format("list<%s>", toJson(((ListTypeExpression<?>) typeExpression).getElementTypeExpression()));
-        } else if (typeExpression instanceof ContextTypeExpression<?> contextTypeExpression) {
+    private String toJson(TypeExpression typeExpression) {
+        if (typeExpression instanceof NamedTypeExpression) {
+            return ((NamedTypeExpression) typeExpression).getQualifiedName();
+        } else if (typeExpression instanceof RangeTypeExpression) {
+            return String.format("range<%s>", toJson(((RangeTypeExpression) typeExpression).getElementTypeExpression()));
+        } else if (typeExpression instanceof ListTypeExpression) {
+            return String.format("list<%s>", toJson(((ListTypeExpression) typeExpression).getElementTypeExpression()));
+        } else if (typeExpression instanceof ContextTypeExpression contextTypeExpression) {
             List<String> entries = new ArrayList<>();
-            for (Pair<String, ? extends TypeExpression<?>> entry : contextTypeExpression.getMembers()) {
+            for (Pair<String, ? extends TypeExpression> entry : contextTypeExpression.getMembers()) {
                 entries.add(String.format("%s: %s", entry.getLeft(), toJson(entry.getRight())));
             }
             return String.format("context<%s>", String.join(", ", entries));
-        } else if (typeExpression instanceof FunctionTypeExpression<?> functionTypeExpression) {
+        } else if (typeExpression instanceof FunctionTypeExpression functionTypeExpression) {
             String returnType = toJson(functionTypeExpression.getReturnType());
             List<String> parameterTypes = new ArrayList<>();
-            for (TypeExpression<?> parameterType : functionTypeExpression.getParameters()) {
+            for (TypeExpression parameterType : functionTypeExpression.getParameters()) {
                 parameterTypes.add(toJson(parameterType));
             }
             return String.format("function<%s> -> %s", String.join(", ", parameterTypes), returnType);

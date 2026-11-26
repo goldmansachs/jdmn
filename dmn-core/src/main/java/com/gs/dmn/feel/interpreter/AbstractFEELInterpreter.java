@@ -14,7 +14,6 @@ package com.gs.dmn.feel.interpreter;
 
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.el.analysis.ELAnalyzer;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.analysis.syntax.ast.test.UnaryTests;
 import com.gs.dmn.el.interpreter.ELInterpreter;
@@ -26,35 +25,35 @@ import com.gs.dmn.runtime.interpreter.Result;
 
 import java.util.List;
 
-public abstract class AbstractFEELInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> extends AbstractFEELProcessor<Type, DMNContext> implements ELInterpreter<Type, DMNContext> {
+public abstract class AbstractFEELInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> extends AbstractFEELProcessor<DMNContext> implements ELInterpreter<DMNContext> {
     private final AbstractFEELInterpreterVisitor<NUMBER, DATE, TIME, DATE_TIME, DURATION> visitor;
 
-    protected AbstractFEELInterpreter(DMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> dmnInterpreter, ELAnalyzer<Type, DMNContext> feelAnalyzer) {
+    protected AbstractFEELInterpreter(DMNInterpreter<NUMBER, DATE, TIME, DATE_TIME, DURATION> dmnInterpreter, ELAnalyzer<DMNContext> feelAnalyzer) {
         super(feelAnalyzer);
         this.visitor = makeVisitor(dmnInterpreter);
     }
 
     @Override
     public Result evaluateUnaryTests(String text, DMNContext context) {
-        UnaryTests<Type> expression = analyzeUnaryTests(text, context);
+        UnaryTests expression = analyzeUnaryTests(text, context);
         return evaluateUnaryTests(expression, context);
     }
 
     @Override
-    public Result evaluateUnaryTests(UnaryTests<Type> expression, DMNContext context) {
-        Object value = ((com.gs.dmn.feel.analysis.syntax.ast.test.UnaryTests<Type>) expression).accept(visitor, context);
+    public Result evaluateUnaryTests(UnaryTests expression, DMNContext context) {
+        Object value = ((com.gs.dmn.feel.analysis.syntax.ast.test.UnaryTests) expression).accept(visitor, context);
         return Result.of(value, expression.getType());
     }
 
     @Override
     public Result evaluateExpression(String text, DMNContext context) {
-        Expression<Type> expression = analyzeExpression(text, context);
+        Expression expression = analyzeExpression(text, context);
         return evaluateExpression(expression, context);
     }
 
     @Override
-    public Result evaluateExpression(Expression<Type> expression, DMNContext context) {
-        Object value = ((com.gs.dmn.feel.analysis.syntax.ast.expression.Expression<Type>) expression).accept(visitor, context);
+    public Result evaluateExpression(Expression expression, DMNContext context) {
+        Object value = ((com.gs.dmn.feel.analysis.syntax.ast.expression.Expression) expression).accept(visitor, context);
         return Result.of(value, expression.getType());
     }
 

@@ -12,18 +12,19 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 
-public abstract class Expression<T> extends Element<T> implements com.gs.dmn.el.analysis.syntax.ast.expression.Expression<T> {
-    private T type;
+public abstract class Expression extends Element implements com.gs.dmn.el.analysis.syntax.ast.expression.Expression {
+    private Type type;
 
     @Override
-    public T getType() {
+    public Type getType() {
         return type;
     }
 
     @Override
-    public void setType(T type) {
+    public void setType(Type type) {
         if (type != null) {
             this.type = type;
         }

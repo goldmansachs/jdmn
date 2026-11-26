@@ -17,31 +17,31 @@ import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class FilterExpression<T> extends Expression<T> {
+public class FilterExpression extends Expression {
     public static final String FILTER_PARAMETER_NAME = "item";
 
-    private final Expression<T> source;
-    private Expression<T> filter;
+    private final Expression source;
+    private Expression filter;
 
-    public FilterExpression(Expression<T> source, Expression<T> filter) {
+    public FilterExpression(Expression source, Expression filter) {
         this.source = source;
         this.filter = filter;
     }
 
-    public Expression<T> getSource() {
+    public Expression getSource() {
         return this.source;
     }
 
-    public Expression<T> getFilter() {
+    public Expression getFilter() {
         return this.filter;
     }
 
-    public void setFilter(Expression<T> filter) {
+    public void setFilter(Expression filter) {
         this.filter = filter;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -49,7 +49,7 @@ public class FilterExpression<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        FilterExpression<?> that = (FilterExpression<?>) o;
+        FilterExpression that = (FilterExpression) o;
         return Objects.equals(source, that.source) && Objects.equals(filter, that.filter);
     }
 

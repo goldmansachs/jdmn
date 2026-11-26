@@ -39,7 +39,7 @@ public class KotlinFactory extends JavaFactory implements NativeFactory {
             "when", "while"
     );
 
-    public KotlinFactory(BasicDMNToNativeTransformer<Type, DMNContext> transformer) {
+    public KotlinFactory(BasicDMNToNativeTransformer<DMNContext> transformer) {
         super(transformer);
     }
 

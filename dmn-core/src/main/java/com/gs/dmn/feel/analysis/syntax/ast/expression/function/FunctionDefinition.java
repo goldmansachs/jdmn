@@ -12,6 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.type.TypeExpression;
@@ -21,13 +22,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class FunctionDefinition<T> extends Expression<T> {
-    private final List<FormalParameter<T>> formalParameters = new ArrayList<>();
-    private final TypeExpression<T> returnTypeExpression;
-    private final Expression<T> body;
+public class FunctionDefinition extends Expression {
+    private final List<FormalParameter> formalParameters = new ArrayList<>();
+    private final TypeExpression returnTypeExpression;
+    private final Expression body;
     private final boolean external;
 
-    public FunctionDefinition(List<FormalParameter<T>> formalParameters, TypeExpression<T> returnTypeExpression, Expression<T> body, boolean external) {
+    public FunctionDefinition(List<FormalParameter> formalParameters, TypeExpression returnTypeExpression, Expression body, boolean external) {
         if (formalParameters != null) {
             this.formalParameters.addAll(formalParameters);
         }
@@ -36,7 +37,7 @@ public class FunctionDefinition<T> extends Expression<T> {
         this.external = external;
     }
 
-    public List<FormalParameter<T>> getFormalParameters() {
+    public List<FormalParameter> getFormalParameters() {
         return this.formalParameters;
     }
 
@@ -44,11 +45,11 @@ public class FunctionDefinition<T> extends Expression<T> {
         return this.formalParameters.stream().allMatch(p -> p.getType() != null);
     }
 
-    public TypeExpression<T> getReturnTypeExpression() {
+    public TypeExpression getReturnTypeExpression() {
         return this.returnTypeExpression;
     }
 
-    public Expression<T> getBody() {
+    public Expression getBody() {
         return this.body;
     }
 
@@ -56,7 +57,7 @@ public class FunctionDefinition<T> extends Expression<T> {
         return this.external;
     }
 
-    public T getReturnType() {
+    public Type getReturnType() {
         if (this.external) {
             return null;
         } else {
@@ -65,7 +66,7 @@ public class FunctionDefinition<T> extends Expression<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -73,7 +74,7 @@ public class FunctionDefinition<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        FunctionDefinition<?> that = (FunctionDefinition<?>) o;
+        FunctionDefinition that = (FunctionDefinition) o;
         return external == that.external && Objects.equals(formalParameters, that.formalParameters) && Objects.equals(returnTypeExpression, that.returnTypeExpression) && Objects.equals(body, that.body);
     }
 

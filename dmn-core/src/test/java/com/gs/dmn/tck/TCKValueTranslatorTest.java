@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TCKValueTranslatorTest {
     private final JavaTimeDMNDialectDefinition dialect = new JavaTimeDMNDialectDefinition();
-    private final BasicDMNToNativeTransformer<Type, DMNContext> transformer = dialect.createBasicTransformer(new DMNModelRepository(), new NopLazyEvaluationDetector(), new InputParameters());
+    private final BasicDMNToNativeTransformer<DMNContext> transformer = dialect.createBasicTransformer(new DMNModelRepository(), new NopLazyEvaluationDetector(), new InputParameters());
     private final JavaTimeFEELLib feelLib = new JavaTimeFEELLib();
     private final TCKValueTranslator<Number, LocalDate, TemporalAccessor, TemporalAccessor, TemporalAmount> translator = new TCKValueTranslator<>(transformer, feelLib);
 

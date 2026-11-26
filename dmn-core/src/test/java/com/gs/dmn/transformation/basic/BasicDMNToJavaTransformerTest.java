@@ -18,7 +18,6 @@ import com.gs.dmn.DRGElementReference;
 import com.gs.dmn.ast.*;
 import com.gs.dmn.dialect.DMNDialectDefinition;
 import com.gs.dmn.dialect.JavaTimeDMNDialectDefinition;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
 import com.gs.dmn.runtime.Pair;
 import com.gs.dmn.serialization.DMNSerializer;
@@ -159,7 +158,7 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
         setUp(pathName);
 
         TInvocable invocable = (TInvocable) this.repository.findDRGElementByName(definitions, "Eligibility rules");
-        List<FormalParameter<Type>> formalParameters = transformer.invocableFormalParameters(invocable);
+        List<FormalParameter> formalParameters = transformer.invocableFormalParameters(invocable);
         List<FEELParameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
 
         // Check if the order is the same
@@ -174,7 +173,7 @@ public class BasicDMNToJavaTransformerTest extends AbstractTest {
         setUp(pathName);
 
         TInvocable invocable = (TInvocable) this.repository.findDRGElementByName(definitions, "Routing Decision Service");
-        List<FormalParameter<Type>> formalParameters = transformer.invocableFormalParameters(invocable);
+        List<FormalParameter> formalParameters = transformer.invocableFormalParameters(invocable);
         List<FEELParameter> feelParameters = transformer.drgElementTypeSignature(repository.makeDRGElementReference(invocable));
 
         // Check if the order is the same

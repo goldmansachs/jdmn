@@ -24,10 +24,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class TripleSerializerToString implements Visitor<Triples, String> {
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
     private final NativeFactory nativeFactory;
 
-    public TripleSerializerToString(BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer) {
+    public TripleSerializerToString(BasicDMNToNativeTransformer<DMNContext> dmnTransformer) {
         this.nativeFactory = dmnTransformer.getNativeFactory();
         this.dmnTransformer = dmnTransformer;
     }
@@ -202,7 +202,7 @@ public class TripleSerializerToString implements Visitor<Triples, String> {
             nativeExpression = expression.accept(this, context);
         }
         // Apply conversion if needed
-        Conversion<Type> conversion = convertExpression.getConversion();
+        Conversion conversion = convertExpression.getConversion();
         nativeExpression = this.nativeFactory.convertExpression(nativeExpression, conversion);
         return nativeExpression;
     }

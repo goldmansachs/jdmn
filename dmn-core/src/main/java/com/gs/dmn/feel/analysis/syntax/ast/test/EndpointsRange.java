@@ -12,29 +12,30 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.test;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class EndpointsRange<T> extends Range<T> {
+public class EndpointsRange extends Range {
     private final boolean openStart;
-    private final Expression<T> start;
+    private final Expression start;
     private final boolean openEnd;
-    private final Expression<T> end;
+    private final Expression end;
 
-    public EndpointsRange(boolean isOpenStart, Expression<T> start, boolean isOpenEnd, Expression<T> end) {
+    public EndpointsRange(boolean isOpenStart, Expression start, boolean isOpenEnd, Expression end) {
         this.openStart = isOpenStart;
         this.start = start;
         this.openEnd = isOpenEnd;
         this.end = end;
     }
 
-    public Expression<T> getStart() {
+    public Expression getStart() {
         return this.start;
     }
 
-    public Expression<T> getEnd() {
+    public Expression getEnd() {
         return this.end;
     }
 
@@ -47,8 +48,8 @@ public class EndpointsRange<T> extends Range<T> {
     }
 
     @Override
-    public T getEndpointType() {
-        T endpointType;
+    public Type getEndpointType() {
+        Type endpointType;
         if (start != null) {
             endpointType = start.getType();
         } else {
@@ -58,7 +59,7 @@ public class EndpointsRange<T> extends Range<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -66,7 +67,7 @@ public class EndpointsRange<T> extends Range<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        EndpointsRange<?> that = (EndpointsRange<?>) o;
+        EndpointsRange that = (EndpointsRange) o;
         return openStart == that.openStart && openEnd == that.openEnd && Objects.equals(start, that.start) && Objects.equals(end, that.end);
     }
 

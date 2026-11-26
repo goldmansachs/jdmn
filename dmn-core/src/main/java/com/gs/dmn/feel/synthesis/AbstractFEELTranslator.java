@@ -14,7 +14,6 @@ package com.gs.dmn.feel.synthesis;
 
 import com.gs.dmn.context.DMNContext;
 import com.gs.dmn.el.analysis.ELAnalyzer;
-import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.el.analysis.syntax.ast.expression.Expression;
 import com.gs.dmn.el.analysis.syntax.ast.test.UnaryTests;
 import com.gs.dmn.el.synthesis.ELTranslator;
@@ -22,11 +21,11 @@ import com.gs.dmn.el.synthesis.triple.Triple;
 import com.gs.dmn.el.synthesis.triple.TripleSerializerToString;
 import com.gs.dmn.feel.AbstractFEELProcessor;
 
-public abstract class AbstractFEELTranslator extends AbstractFEELProcessor<Type, DMNContext> implements ELTranslator<Type, DMNContext> {
+public abstract class AbstractFEELTranslator extends AbstractFEELProcessor<DMNContext> implements ELTranslator<DMNContext> {
     private final FEELToTripleNativeVisitor expressionVisitor;
     private final TripleSerializerToString tripleSerializer;
 
-    public AbstractFEELTranslator(ELAnalyzer<Type, DMNContext> feelAnalyzer, FEELToTripleNativeVisitor expressionVisitor) {
+    public AbstractFEELTranslator(ELAnalyzer<DMNContext> feelAnalyzer, FEELToTripleNativeVisitor expressionVisitor) {
         super(feelAnalyzer);
         this.expressionVisitor = expressionVisitor;
         this.tripleSerializer = new TripleSerializerToString(expressionVisitor.getDmnTransformer());
@@ -34,25 +33,25 @@ public abstract class AbstractFEELTranslator extends AbstractFEELProcessor<Type,
 
     @Override
     public String unaryTestsToJava(String text, DMNContext context) {
-        UnaryTests<Type> unaryTests = analyzeUnaryTests(text, context);
+        UnaryTests unaryTests = analyzeUnaryTests(text, context);
         return unaryTestsToJava(unaryTests, context);
     }
 
     @Override
-    public String unaryTestsToJava(UnaryTests<Type> expression, DMNContext context) {
+    public String unaryTestsToJava(UnaryTests expression, DMNContext context) {
         return expressionToNative(expression, context);
     }
 
     @Override
     public String expressionToNative(String text, DMNContext context) {
-        Expression<Type> expression = analyzeExpression(text, context);
+        Expression expression = analyzeExpression(text, context);
         return expressionToNative(expression, context);
     }
 
     @Override
-    public String expressionToNative(Expression<Type> expression, DMNContext context) {
+    public String expressionToNative(Expression expression, DMNContext context) {
         this.expressionVisitor.init();
-        Triple result = (Triple) ((com.gs.dmn.feel.analysis.syntax.ast.expression.Expression<Type>) expression).accept(this.expressionVisitor, context);
+        Triple result = (Triple) ((com.gs.dmn.feel.analysis.syntax.ast.expression.Expression) expression).accept(this.expressionVisitor, context);
         return result.accept(tripleSerializer, expressionVisitor.getTriples());
     }
 }

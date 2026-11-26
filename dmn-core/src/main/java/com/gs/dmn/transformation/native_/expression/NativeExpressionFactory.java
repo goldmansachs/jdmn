@@ -144,14 +144,14 @@ public interface NativeExpressionFactory {
 
     String falseValueConstant();
 
-    String dateTimeLiteral(DateTimeLiteral<Type> element);
+    String dateTimeLiteral(DateTimeLiteral element);
 
     String nullLiteral();
 
     //
     // Conversions
     //
-    String convertExpression(String nativeExpression, Conversion<Type> conversion);
+    String convertExpression(String nativeExpression, Conversion conversion);
 
     String asList(Type elementType, String exp);
 

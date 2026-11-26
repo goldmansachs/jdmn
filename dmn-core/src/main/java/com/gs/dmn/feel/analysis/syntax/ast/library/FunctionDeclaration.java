@@ -12,6 +12,7 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.library;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Element;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.function.FormalParameter;
@@ -22,13 +23,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class FunctionDeclaration<T> extends Element<T> {
+public class FunctionDeclaration extends Element {
     private final String name;
-    private final List<FormalParameter<T>> formalParameters = new ArrayList<>();
-    private final TypeExpression<T> returnTypeExpression;
-    private T type;
+    private final List<FormalParameter> formalParameters = new ArrayList<>();
+    private final TypeExpression returnTypeExpression;
+    private Type type;
 
-    public FunctionDeclaration(String name, List<FormalParameter<T>> formalParameters, TypeExpression<T> returnTypeExpression) {
+    public FunctionDeclaration(String name, List<FormalParameter> formalParameters, TypeExpression returnTypeExpression) {
         this.name = name;
         if (formalParameters != null) {
             this.formalParameters.addAll(formalParameters);
@@ -40,24 +41,24 @@ public class FunctionDeclaration<T> extends Element<T> {
         return name;
     }
 
-    public List<FormalParameter<T>> getFormalParameters() {
+    public List<FormalParameter> getFormalParameters() {
         return this.formalParameters;
     }
 
-    public TypeExpression<T> getReturnTypeExpression() {
+    public TypeExpression getReturnTypeExpression() {
         return this.returnTypeExpression;
     }
 
-    public T getType() {
+    public Type getType() {
         return type;
     }
 
-    public void setType(T type) {
+    public void setType(Type type) {
         this.type = type;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -65,7 +66,7 @@ public class FunctionDeclaration<T> extends Element<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        FunctionDeclaration<?> that = (FunctionDeclaration<?>) o;
+        FunctionDeclaration that = (FunctionDeclaration) o;
         return Objects.equals(name, that.name) && Objects.equals(formalParameters, that.formalParameters) && Objects.equals(returnTypeExpression, that.returnTypeExpression);
     }
 

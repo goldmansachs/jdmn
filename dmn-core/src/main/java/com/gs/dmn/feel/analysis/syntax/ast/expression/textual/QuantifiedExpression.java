@@ -21,12 +21,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class QuantifiedExpression<T> extends Expression<T> {
+public class QuantifiedExpression extends Expression {
     private final String predicate;
-    private final List<Iterator<T>> iterators = new ArrayList<>();
-    private final Expression<T> body;
+    private final List<Iterator> iterators = new ArrayList<>();
+    private final Expression body;
 
-    public QuantifiedExpression(String predicate, List<Iterator<T>> iterators, Expression<T> body) {
+    public QuantifiedExpression(String predicate, List<Iterator> iterators, Expression body) {
         this.predicate = predicate;
         if (iterators != null) {
             this.iterators.addAll(iterators);
@@ -38,20 +38,20 @@ public class QuantifiedExpression<T> extends Expression<T> {
         return this.predicate;
     }
 
-    public List<Iterator<T>> getIterators() {
+    public List<Iterator> getIterators() {
         return this.iterators;
     }
 
-    public Expression<T> getBody() {
+    public Expression getBody() {
         return this.body;
     }
 
-    public ForExpression<T> toForExpression() {
-        return new ForExpression<>(this.iterators, this.body);
+    public ForExpression toForExpression() {
+        return new ForExpression(this.iterators, this.body);
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -59,7 +59,7 @@ public class QuantifiedExpression<T> extends Expression<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        QuantifiedExpression<?> that = (QuantifiedExpression<?>) o;
+        QuantifiedExpression that = (QuantifiedExpression) o;
         return Objects.equals(predicate, that.predicate) && Objects.equals(iterators, that.iterators) && Objects.equals(body, that.body);
     }
 

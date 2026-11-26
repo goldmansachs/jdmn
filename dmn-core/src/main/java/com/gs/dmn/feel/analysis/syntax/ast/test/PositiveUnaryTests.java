@@ -19,21 +19,21 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class PositiveUnaryTests<T> extends UnaryTests<T> {
-    private final List<PositiveUnaryTest<T>> positiveUnaryTests = new ArrayList<>();
+public class PositiveUnaryTests extends UnaryTests {
+    private final List<PositiveUnaryTest> positiveUnaryTests = new ArrayList<>();
 
-    public PositiveUnaryTests(List<PositiveUnaryTest<T>> positiveUnaryTests) {
+    public PositiveUnaryTests(List<PositiveUnaryTest> positiveUnaryTests) {
         if (positiveUnaryTests != null) {
             this.positiveUnaryTests.addAll(positiveUnaryTests);
         }
     }
 
-    public List<PositiveUnaryTest<T>> getPositiveUnaryTests() {
+    public List<PositiveUnaryTest> getPositiveUnaryTests() {
         return this.positiveUnaryTests;
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -41,7 +41,7 @@ public class PositiveUnaryTests<T> extends UnaryTests<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PositiveUnaryTests<?> that = (PositiveUnaryTests<?>) o;
+        PositiveUnaryTests that = (PositiveUnaryTests) o;
         return Objects.equals(positiveUnaryTests, that.positiveUnaryTests);
     }
 

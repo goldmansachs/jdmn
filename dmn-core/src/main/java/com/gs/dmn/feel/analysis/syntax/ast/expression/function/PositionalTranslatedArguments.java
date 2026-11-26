@@ -15,7 +15,7 @@ package com.gs.dmn.feel.analysis.syntax.ast.expression.function;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PositionalTranslatedArguments<T> extends TranslatedArguments<T> {
+public class PositionalTranslatedArguments extends TranslatedArguments {
     private final List<Object> arguments;
 
     public PositionalTranslatedArguments() {
@@ -38,7 +38,7 @@ public class PositionalTranslatedArguments<T> extends TranslatedArguments<T> {
     }
 
     @Override
-    public List<Object> argumentList(List<FormalParameter<T>> formalParameters) {
+    public List<Object> argumentList(List<FormalParameter> formalParameters) {
         return arguments;
     }
 }

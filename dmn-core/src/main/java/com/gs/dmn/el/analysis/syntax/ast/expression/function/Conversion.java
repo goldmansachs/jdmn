@@ -12,7 +12,9 @@
  */
 package com.gs.dmn.el.analysis.syntax.ast.expression.function;
 
-public interface Conversion<T, K> {
-    T getTargetType();
+import com.gs.dmn.el.analysis.semantics.type.Type;
+
+public interface Conversion<K> {
+    Type getTargetType();
     K getKind();
 }

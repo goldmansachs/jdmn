@@ -12,6 +12,8 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.test;
 
-public abstract class Range<T> extends SimplePositiveUnaryTest<T> {
-    public abstract T getEndpointType();
+import com.gs.dmn.el.analysis.semantics.type.Type;
+
+public abstract class Range extends SimplePositiveUnaryTest {
+    public abstract Type getEndpointType();
 }

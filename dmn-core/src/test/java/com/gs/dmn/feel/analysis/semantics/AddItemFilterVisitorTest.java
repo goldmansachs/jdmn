@@ -37,11 +37,11 @@ public class AddItemFilterVisitorTest extends BaseVisitorTest {
     private final ItemDefinitionType itemDefinitionType = makeItemDefinitionType("personType").addMember(this.parameterName, Collections.emptyList(), this.stringType);
 
     private final ErrorHandler errorHandler = NopErrorHandler.INSTANCE;
-    private final AddItemFilterVisitor<Type, DMNContext> contextTypeVisitor = new AddItemFilterVisitor<>(this.parameterName, this.contextType, this.errorHandler);
-    private final AddItemFilterVisitor<Type, DMNContext> itemDefinitionTypeVisitor = new AddItemFilterVisitor<>(this.parameterName, this.itemDefinitionType, this.errorHandler);
+    private final AddItemFilterVisitor<DMNContext> contextTypeVisitor = new AddItemFilterVisitor<>(this.parameterName, this.contextType, this.errorHandler);
+    private final AddItemFilterVisitor<DMNContext> itemDefinitionTypeVisitor = new AddItemFilterVisitor<>(this.parameterName, this.itemDefinitionType, this.errorHandler);
 
     @Override
-    protected Visitor<Type, DMNContext, Element<Type>> getVisitor() {
+    protected Visitor<DMNContext, Element> getVisitor() {
         return new AddItemFilterVisitor<>(this.parameterName, this.stringType, this.errorHandler);
     }
 
@@ -50,12 +50,12 @@ public class AddItemFilterVisitorTest extends BaseVisitorTest {
     public void testVisitName() {
         super.testVisitName();
 
-        Name<Type> matchingElement = new Name<>(this.parameterName);
+        Name matchingElement = new Name(this.parameterName);
         assertEquals("Name(parameterName)", getVisitor().visit(matchingElement, null).toString());
         assertEquals("PathExpression(Name(parameterName), parameterName)", this.contextTypeVisitor.visit(matchingElement, null).toString());
         assertEquals("PathExpression(Name(parameterName), parameterName)", this.itemDefinitionTypeVisitor.visit(matchingElement, null).toString());
 
-        Name<Type> notMatchingElement = new Name<>("otherName");
+        Name notMatchingElement = new Name("otherName");
         assertEquals("Name(otherName)", getVisitor().visit(notMatchingElement, null).toString());
         assertEquals("Name(otherName)", this.contextTypeVisitor.visit(notMatchingElement, null).toString());
         assertEquals("Name(otherName)", this.itemDefinitionTypeVisitor.visit(notMatchingElement, null).toString());
@@ -66,12 +66,12 @@ public class AddItemFilterVisitorTest extends BaseVisitorTest {
     public void testVisitPathExpression() {
         super.testVisitName();
 
-        PathExpression<Type> matchingElement = new PathExpression<>(new Name<>("parameterName"), "member");
+        PathExpression matchingElement = new PathExpression(new Name("parameterName"), "member");
         assertEquals("PathExpression(Name(parameterName), member)", getVisitor().visit(matchingElement, null).toString());
         assertEquals("PathExpression(PathExpression(Name(parameterName), parameterName), member)", this.contextTypeVisitor.visit(matchingElement, null).toString());
         assertEquals("PathExpression(PathExpression(Name(parameterName), parameterName), member)", this.itemDefinitionTypeVisitor.visit(matchingElement, null).toString());
 
-        PathExpression<Type> notMatchingElement = new PathExpression<>(new Name<>("otherName"), "member");
+        PathExpression notMatchingElement = new PathExpression(new Name("otherName"), "member");
         assertEquals("PathExpression(Name(otherName), member)", getVisitor().visit(notMatchingElement, null).toString());
         assertEquals("PathExpression(Name(otherName), member)", this.contextTypeVisitor.visit(notMatchingElement, null).toString());
         assertEquals("PathExpression(Name(otherName), member)", this.itemDefinitionTypeVisitor.visit(notMatchingElement, null).toString());

@@ -60,8 +60,8 @@ public class ToDMNVisitor implements Visitor {
     }
 
     private final RDFModel rdfModel;
-    private final DMNDialectDefinition dialectDefinition;
-    private final BasicDMNToNativeTransformer<Type, DMNContext> dmnTransformer;
+    private final DMNDialectDefinition<?, ?, ?, ?, ?, ?> dialectDefinition;
+    private final BasicDMNToNativeTransformer<DMNContext> dmnTransformer;
 
     public ToDMNVisitor(RDFModel rdfModel, InputParameters inputParameters) {
         this.dialectDefinition = new JavaTimeSignavioDMNDialectDefinition();

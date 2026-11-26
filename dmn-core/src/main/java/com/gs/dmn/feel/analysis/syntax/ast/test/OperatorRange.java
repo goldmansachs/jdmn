@@ -12,26 +12,27 @@
  */
 package com.gs.dmn.feel.analysis.syntax.ast.test;
 
+import com.gs.dmn.el.analysis.semantics.type.Type;
 import com.gs.dmn.feel.analysis.syntax.ast.Visitor;
 import com.gs.dmn.feel.analysis.syntax.ast.expression.Expression;
 
 import java.util.Objects;
 
-public class OperatorRange<T> extends Range<T> {
+public class OperatorRange extends Range {
     private final String operator;
-    private final Expression<T> endpoint;
+    private final Expression endpoint;
 
-    public OperatorRange(String operator, Expression<T> endpoint) {
+    public OperatorRange(String operator, Expression endpoint) {
         this.operator = operator;
         this.endpoint = endpoint;
     }
 
-    public Expression<T> getEndpoint() {
+    public Expression getEndpoint() {
         return this.endpoint;
     }
 
     @Override
-    public T getEndpointType() {
+    public Type getEndpointType() {
         return this.endpoint.getType();
     }
 
@@ -40,7 +41,7 @@ public class OperatorRange<T> extends Range<T> {
     }
 
     @Override
-    public <C, R> R accept(Visitor<T, C, R> visitor, C context) {
+    public <C, R> R accept(Visitor<C, R> visitor, C context) {
         return visitor.visit(this, context);
     }
 
@@ -48,7 +49,7 @@ public class OperatorRange<T> extends Range<T> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        OperatorRange<?> that = (OperatorRange<?>) o;
+        OperatorRange that = (OperatorRange) o;
         return Objects.equals(operator, that.operator) && Objects.equals(endpoint, that.endpoint);
     }
 
