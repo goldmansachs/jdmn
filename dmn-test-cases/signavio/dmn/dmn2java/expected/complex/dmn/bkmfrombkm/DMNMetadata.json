@@ -317,6 +317,7 @@
     }
   }, {
     "@kind" : "bkm",
+    "diagramId" : "af75837563be485d941eba0f9bf7a5f4",
     "id" : "id-54abdc8cd2a3bf611355cb527afdee76",
     "javaOutputTypeName" : "List<String>",
     "javaParameterName" : "importedLogicDates",
@@ -326,6 +327,7 @@
     "namespace" : "http://www.provider.com/dmn/1.1/diagram/af75837563be485d941eba0f9bf7a5f4.xml"
   }, {
     "@kind" : "bkm",
+    "diagramId" : "af75837563be485d941eba0f9bf7a5f4",
     "id" : "id-e69096ed8b4cc8e1792af85e0354305e",
     "javaOutputTypeName" : "List<String>",
     "javaParameterName" : "importedLogicTime",
@@ -335,6 +337,7 @@
     "namespace" : "http://www.provider.com/dmn/1.1/diagram/af75837563be485d941eba0f9bf7a5f4.xml"
   }, {
     "@kind" : "bkm",
+    "diagramId" : "af75837563be485d941eba0f9bf7a5f4",
     "id" : "id-eda600519e4faa40c5130e00f1de55da",
     "javaOutputTypeName" : "String",
     "javaParameterName" : "logic",

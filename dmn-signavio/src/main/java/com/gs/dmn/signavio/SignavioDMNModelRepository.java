@@ -14,11 +14,13 @@ package com.gs.dmn.signavio;
 
 import com.gs.dmn.DMNModelRepository;
 import com.gs.dmn.DRGElementReference;
+import com.gs.dmn.Graph;
 import com.gs.dmn.ImportPath;
 import com.gs.dmn.ast.*;
-import com.gs.dmn.runtime.DMNRuntimeException;
+import com.gs.dmn.error.SemanticErrorException;
 import com.gs.dmn.signavio.extension.MultiInstanceDecisionLogic;
 import com.gs.dmn.signavio.extension.SignavioExtension;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
@@ -111,7 +113,29 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
     }
 
     public String getDiagramId(TDMNElement element) {
-        return getAttribute(element, getDiagramIdQName());
+        String diagramId = getAttribute(element, getDiagramIdQName());
+        if (StringUtils.isBlank(diagramId)) {
+            // BKMs and DSs don't have the diagramId attribute, so we need to get it from the model
+            if (element instanceof TBusinessKnowledgeModel || element instanceof TDecisionService) {
+                diagramId = getDiagramId(getModel((TNamedElement) element));
+            }
+        }
+        return diagramId;
+    }
+
+    public String getDiagramId(TDefinitions model) {
+        if (model == null) {
+            throw new SemanticErrorException("Cannot extract diagramId from null model");
+        }
+
+        String namespace = model.getNamespace();
+        int firstIndex = namespace.lastIndexOf("/");
+        int lastIndex = namespace.lastIndexOf(".xml");
+        if (firstIndex != -1 && lastIndex != -1 && firstIndex < lastIndex) {
+            return namespace.substring(firstIndex + 1, lastIndex);
+        } else {
+            throw new SemanticErrorException("Cannot extract diagramId from namespace '%s'".formatted(namespace));
+        }
     }
 
     public String getShapeId(TDMNElement element) {
@@ -120,6 +144,64 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
 
     public String getGlossaryId(TDMNElement element) {
         return getAttribute(element, getGlossaryIdQName());
+    }
+
+    public Graph<String> createDiagramIdGraph(TDefinitions model) {
+        Map<String, List<TDRGElement>> groupedByDiagramId = groupElementsByDiagramId(model);
+
+        // Add all diagramIds as nodes
+        Graph<String> graph = new Graph<>();
+        graph.addNodes(new ArrayList<>(groupedByDiagramId.keySet()));
+
+        // Add edges between diagramIds
+        for (TDRGElement parentElement: findDRGElements(model)) {
+            String parentDiagramId = getDiagramId(parentElement);
+            List<DRGElementReference<? extends TDRGElement>> directChildren;
+            if (parentElement instanceof TBusinessKnowledgeModel bkm) {
+                TDecisionService decisionService = this.extension.referencedService(bkm);
+                directChildren = directDRGElements(decisionService);
+            } else {
+                directChildren = directDRGElements(parentElement);
+            }
+            for (DRGElementReference<? extends TDRGElement> reference : directChildren) {
+                TDRGElement childElement = reference.getElement();
+                if (childElement != null) {
+                    String childDiagramId = getDiagramId(childElement);
+                    if (!parentDiagramId.equals(childDiagramId)) {
+                        graph.addEdge(parentDiagramId, childDiagramId);
+                    }
+                }
+            }
+        }
+        return graph;
+    }
+
+    public Map<String, List<TDRGElement>> groupElementsByDiagramId(TDefinitions model) {
+        // Group all DRGElements by diagramId
+        Map<String, List<TDRGElement>> groupsByDiagramId = new LinkedHashMap<>();
+        for (TDRGElement element : model.getDrgElement()) {
+            String diagramId = getDiagramId(element);
+            if (StringUtils.isBlank(diagramId)) {
+                throw new SemanticErrorException("Missing diagramId attribute in element '%s' with id '%s' in model '%s'".formatted(element.getName(), element.getId(), model.getName()));
+            }
+            groupsByDiagramId.putIfAbsent(diagramId, new ArrayList<>());
+            groupsByDiagramId.get(diagramId).add(element);
+        }
+        return groupsByDiagramId;
+    }
+
+    public <T extends TNamedElement> Map<String, List<T>> groupElementsByDisplayName(List<T> elements) {
+        // Group all DRGElements by diagramId
+        Map<String, List<T>> groupsByDiagramId = new LinkedHashMap<>();
+        for (T element : elements) {
+            String displayName = displayName(element);
+            if (StringUtils.isBlank(displayName)) {
+                throw new SemanticErrorException("Missing display name in element '%s' with id '%s'".formatted(element.getName(), element.getId()));
+            }
+            groupsByDiagramId.putIfAbsent(displayName, new ArrayList<>());
+            groupsByDiagramId.get(displayName).add(element);
+        }
+        return groupsByDiagramId;
     }
 
     public SignavioExtension getExtension() {
@@ -171,7 +253,7 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
                 List<DRGElementReference<TInputData>> inputReferences = collectTransitiveInputDatas(childReference);
                 result.addAll(inputReferences);
             } else {
-                throw new DMNRuntimeException(String.format("Cannot find Decision for '%s' in parent '%s'", reference.getHref(), parent.getName()));
+                throw new SemanticErrorException("Cannot find Decision for '%s' in parent '%s'".formatted(reference.getHref(), parent.getName()));
             }
         }
         return result;
@@ -258,13 +340,11 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
                     result = elements.get(0);
                 } else {
                     List<TDRGElement> sameShapeIdElements = elements.stream().filter(e -> sameShapeId(e, shapeId)).toList();
-                    QName diagramQName = getDiagramIdQName();
-                    String newDiagramID = elements.stream().filter(e -> sameShapeId(e, shapeId)).map(e -> e.getOtherAttributes().get(diagramQName)).collect(Collectors.joining(", "));
                     if (sameShapeIdElements.size() == 1) {
-                        LOGGER.warn(String.format("Incorrect diagramId for test input with label '%s' diagramId='%s' shapeId='%s'. DiagramId should be '%s'", label, diagramId, shapeId, newDiagramID));
                         result = sameShapeIdElements.get(0);
                     } else {
-                        throw new DMNRuntimeException(String.format("Multiple DRGElements for label '%s' with diagramId='%s' shapeId='%s'. Diagram ID should be one of '%s'", label, diagramId, shapeId, newDiagramID));
+                        String diagramIds = sameShapeIdElements.stream().map(this::getDiagramId).collect(Collectors.joining(", "));
+                        throw new SemanticErrorException("Multiple DRGElements for label '%s' with diagramId='%s' shapeId='%s'. The models with duplicates are '%s'".formatted(label, diagramId, shapeId, diagramIds));
                     }
                 }
                 if (result != null) {
@@ -308,14 +388,14 @@ public class SignavioDMNModelRepository extends DMNModelRepository {
     }
 
     private String makeKey(String id) {
-        return String.format("%s::", id);
+        return "%s::".formatted(id);
     }
 
     private String makeKey(String diagramId, String shapeId) {
-        return String.format("%s:%s:", diagramId, shapeId);
+        return "%s:%s:".formatted(diagramId, shapeId);
     }
 
     private String makeKey(String label, String diagramId, String shapeId) {
-        return String.format("%s:%s:%s", label, diagramId, shapeId);
+        return "%s:%s:%s".formatted(label, diagramId, shapeId);
     }
 }

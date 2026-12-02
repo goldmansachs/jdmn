@@ -362,6 +362,26 @@ public class DMNModelRepository {
         return requirementsGraph;
     }
 
+    public <T> List<List<T>> partition(List<T> list, BiFunction<T, T, Boolean> isSameGroup) {
+        List<List<T>> result = new ArrayList<>();
+        for (T element : list) {
+            boolean found = false;
+            for (List<T> group : result) {
+                if (!group.isEmpty() && isSameGroup.apply(group.get(0), element)) {
+                    group.add(element);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                List<T> newGroup = new ArrayList<>();
+                newGroup.add(element);
+                result.add(newGroup);
+            }
+        }
+        return result;
+    }
+
     public TDefinitions getModel(TNamedElement element) {
         return this.elementToDefinitions.get(element);
     }

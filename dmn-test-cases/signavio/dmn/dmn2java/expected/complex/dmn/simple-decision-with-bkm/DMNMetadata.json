@@ -118,6 +118,7 @@
     }
   }, {
     "@kind" : "bkm",
+    "diagramId" : "2521256910f54d44b0a90fa88a1aa917",
     "id" : "id-74659018eb94601d9ccd8bcb2443688e",
     "javaOutputTypeName" : "java.lang.Number",
     "javaParameterName" : "bKM",
