@@ -243,7 +243,7 @@ public class Triples {
         return addTriple(triple);
     }
 
-    public Triple makeForExpression(List<Pair<Triple, String>> domainIterators, Triple body) {
+    public Triple makeForExpression(List<Pair<Triple, Triple>> domainIterators, Triple body) {
         Triple triple = new ForTriple(domainIterators, body);
         return addTriple(triple);
     }

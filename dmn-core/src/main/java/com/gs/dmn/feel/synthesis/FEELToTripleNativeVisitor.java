@@ -290,11 +290,12 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
 
         // Translate iterators
         List<Iterator> iterators = element.getIterators();
-        List<Pair<Triple, String>> domainIterators = new ArrayList<>();
+        List<Pair<Triple, Triple>> domainIterators = new ArrayList<>();
         for (Iterator it : iterators) {
             IteratorDomain expressionDomain = it.getDomain();
             Triple domain = (Triple) expressionDomain.accept(this, forContext);
-            domainIterators.add(new Pair<>(domain, it.getName()));
+            Triple itTriple = nameToNative(it.getName(), context);
+            domainIterators.add(new Pair<>(domain, itTriple));
         }
 
         // Translate body
@@ -550,7 +551,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         Triple source = (Triple) sourceExpression.accept(this, context);
         String member = element.getMember();
 
-        return makeNavigation(element, sourceType, source, member, nativeFriendlyVariableName(member), context);
+        return makeNavigation(element, sourceType, source, member, context);
     }
 
     @Override
@@ -795,7 +796,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
         throw new DMNRuntimeException("FEEL '" + (element == null ? null : element.getClass().getSimpleName()) + "' is not supported in this context");
     }
 
-    protected Triple makeNavigation(Expression element, Type sourceType, Triple source, String memberName, String memberVariableName, DMNContext context) {
+    protected Triple makeNavigation(Expression element, Type sourceType, Triple source, String memberName, DMNContext context) {
         if (sourceType instanceof ImportContextType importContextType) {
             // Try imported DRG element
             DRGElementReference<? extends TDRGElement> memberReference = importContextType.getMemberReference(memberName);
@@ -826,7 +827,7 @@ public class FEELToTripleNativeVisitor extends AbstractFEELToNativeVisitor<Objec
             String nativeType = this.dmnTransformer.toNativeType(memberType);
             return this.triples.makeContextAccessor(nativeType, source, memberName);
         } else if (sourceType instanceof ListType) {
-            Triple filter = makeNavigation(element, ((ListType) sourceType).getElementType(), triples.name(MAP_ITERATOR), memberName, memberVariableName, context);
+            Triple filter = makeNavigation(element, ((ListType) sourceType).getElementType(), triples.name(MAP_ITERATOR), memberName, context);
             return this.triples.makeCollectionMap(source, filter);
         } else if (sourceType instanceof DateType) {
             return this.triples.makeBuiltinFunctionInvocation(propertyFunctionName(memberName), source);

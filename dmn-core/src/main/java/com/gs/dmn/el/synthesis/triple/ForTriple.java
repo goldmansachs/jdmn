@@ -17,15 +17,15 @@ import com.gs.dmn.runtime.Pair;
 import java.util.List;
 
 public class ForTriple extends Triple {
-    private final List<Pair<Triple, String>> domainIterators;
+    private final List<Pair<Triple, Triple>> domainIterators;
     private final Triple body;
 
-    ForTriple(List<Pair<Triple, String>> domainIterators, Triple body) {
+    ForTriple(List<Pair<Triple, Triple>> domainIterators, Triple body) {
         this.domainIterators = domainIterators;
         this.body = body;
     }
 
-    List<Pair<Triple, String>> getDomainIterators() {
+    List<Pair<Triple, Triple>> getDomainIterators() {
         return domainIterators;
     }
 

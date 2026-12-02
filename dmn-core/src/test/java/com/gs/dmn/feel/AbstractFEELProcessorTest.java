@@ -994,6 +994,19 @@ public abstract class AbstractFEELProcessorTest<NUMBER, DATE, TIME, DATE_TIME, D
                 this.lib.rangeToList(b.getStart(), b.getEnd()).
                         stream().map(i -> i).collect(Collectors.toList()),
                 Arrays.asList(this.lib.number("2"), this.lib.number("3"), this.lib.number("4")));
+
+        // quoted identifiers
+        doExpressionTest(entries, "", "for 'It 1' in 1..2 return for 'It 2' in [2, 3] return 'It 1' + 'It 2'",
+                "ForExpression(Iterator(It 1 in RangeIteratorDomain(NumericLiteral(1), NumericLiteral(2))) -> ForExpression(Iterator(It 2 in ExpressionIteratorDomain(ListLiteral(NumericLiteral(2),NumericLiteral(3)))) -> Addition(+,Name(It 1),Name(It 2))))",
+                "ListType(ListType(number))",
+                "rangeToList(number(\"1\"), number(\"2\")).stream().map(it1 -> asList(number(\"2\"), number(\"3\")).stream().map(it2 -> numericAdd(it1, it2)).collect(Collectors.toList())).collect(Collectors.toList())",
+                this.lib.rangeToList(this.lib.number("1"), this.lib.number("2")).
+                        stream().map(it1 -> this.lib.asList(this.lib.number("2"), this.lib.number("3")).
+                                stream().map(it2 -> this.lib.numericAdd(it1, it2)).
+                                collect(Collectors.toList())).
+                        collect(Collectors.toList()),
+                Arrays.asList(Arrays.asList(this.lib.number("3"), this.lib.number("4")), Arrays.asList(this.lib.number("4"), this.lib.number("5"))));
+
     }
 
     @Test

@@ -267,9 +267,9 @@ public class TripleSerializerToString implements Visitor<Triples, String> {
     public String visit(ForTriple triple, Triples context) {
         String body = triple.getBody().accept(this, context);
         List<Pair<String, String>> domainIterators = new ArrayList<>();
-        for (Pair<Triple, String> itOpd : triple.getDomainIterators()) {
+        for (Pair<Triple, Triple> itOpd : triple.getDomainIterators()) {
             String it = itOpd.getLeft().accept(this, context);
-            String name = itOpd.getRight();
+            String name = itOpd.getRight().accept(this, context);
             domainIterators.add(new Pair<>(it, name));
         }
         return this.nativeFactory.makeForExpression(domainIterators, body);
