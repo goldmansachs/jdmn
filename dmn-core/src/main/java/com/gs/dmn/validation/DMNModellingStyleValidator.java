@@ -228,7 +228,11 @@ class DMNModellingStyleValidatorVisitor extends TraversalVisitor<ValidationConte
     @Override
     public DMNBaseElement visit(TInformationItem element, ValidationContext context) {
         if (element != null) {
-            validateName(element, context);
+            DMNBaseElement parent = element.getParent();
+            // Do not validate name for TBinding, it can be a qualified name with prefix
+            if (!(parent instanceof TBinding)) {
+                validateName(element, context);
+            }
         }
 
         return super.visit(element, context);

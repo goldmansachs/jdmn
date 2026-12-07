@@ -106,4 +106,40 @@
         <inputData href="http://test.example.com/model-f#ida"/>
         <inputDecision href="http://test.example.com/model-g#ide"/>
     </decisionService>
+
+    <decision name="contextWithInvalidVariableName">
+        <variable name="contextWithInvalidVariableName" typeRef="number"/>
+        <context>
+            <contextEntry>
+                <variable name="a bc .def" typeRef="number"/>
+                <literalExpression>
+                    <text>1</text>
+                </literalExpression>
+            </contextEntry>
+            <contextEntry>
+                <variable name="b" typeRef="number"/>
+                <literalExpression>
+                    <text>2</text>
+                </literalExpression>
+            </contextEntry>
+        </context>
+    </decision>
+
+    <decision name="invocationD">
+        <variable name="invocationD" typeRef="number"/>
+        <invocation>
+            <binding>
+                <parameter name="parameter"/>
+                <literalExpression>
+                    <text>1</text>
+                </literalExpression>
+            </binding>
+            <binding>
+                <parameter name="p_prefix.parameter"/>
+                <literalExpression>
+                    <text>2</text>
+                </literalExpression>
+            </binding>
+        </invocation>
+    </decision>
 </definitions>
