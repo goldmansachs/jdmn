@@ -100,7 +100,7 @@ public class ListParent extends com.gs.dmn.runtime.JavaTimeDMNBaseDecision<List<
                 // Apply child decisions
                 List<child.type.ChildPerson> listChild = ListParent.this.listChild.apply(context_);
 
-                return listChild.stream().map(x_ -> parent.type.ParentPerson.toParentPerson(x_)).collect(java.util.stream.Collectors.toList());
+                return ((listChild == null) ? null : listChild.stream().map(x_ -> parent.type.ParentPerson.toParentPerson(x_)).collect(java.util.stream.Collectors.toList()));
             }
         };
 }

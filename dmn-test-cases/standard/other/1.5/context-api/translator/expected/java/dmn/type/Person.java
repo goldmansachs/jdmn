@@ -16,7 +16,7 @@ public interface Person extends com.gs.dmn.runtime.DMNType {
             Object name = ((com.gs.dmn.runtime.Context)other).get("name");
             result_.setName((String)name);
             Object addresses = ((com.gs.dmn.runtime.Context)other).get("addresses");
-            result_.setAddresses((List<type.Address>)((java.util.List)addresses).stream().map(x_ -> type.Address.toAddress(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setAddresses((List<type.Address>)((((java.util.List)addresses) == null) ? null : ((java.util.List)addresses).stream().map(x_ -> type.Address.toAddress(x_)).collect(java.util.stream.Collectors.toList())));
             Object aliases = ((com.gs.dmn.runtime.Context)other).get("aliases");
             result_.setAliases((List<String>)aliases);
             return result_;

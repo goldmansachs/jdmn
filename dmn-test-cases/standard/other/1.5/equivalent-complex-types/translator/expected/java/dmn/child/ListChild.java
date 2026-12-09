@@ -90,7 +90,7 @@ public class ListChild extends com.gs.dmn.runtime.JavaTimeDMNBaseDecision<List<c
                 com.gs.dmn.runtime.external.ExternalFunctionExecutor externalExecutor_ = context_ != null ? context_.getExternalFunctionExecutor() : null;
                 com.gs.dmn.runtime.cache.Cache cache_ = context_ != null ? context_.getCache() : null;
 
-                return asList(new com.gs.dmn.runtime.Context().add("age", number("4")).add("name", "John").add("addresses", asList())).stream().map(x_ -> child.type.ChildPerson.toChildPerson(x_)).collect(java.util.stream.Collectors.toList());
+                return ((asList(new com.gs.dmn.runtime.Context().add("age", number("4")).add("name", "John").add("addresses", asList())) == null) ? null : asList(new com.gs.dmn.runtime.Context().add("age", number("4")).add("name", "John").add("addresses", asList())).stream().map(x_ -> child.type.ChildPerson.toChildPerson(x_)).collect(java.util.stream.Collectors.toList()));
             }
         };
 }

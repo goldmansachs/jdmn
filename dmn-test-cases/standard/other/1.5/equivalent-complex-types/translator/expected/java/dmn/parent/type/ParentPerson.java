@@ -18,7 +18,7 @@ public interface ParentPerson extends com.gs.dmn.runtime.DMNType {
             Object age = ((com.gs.dmn.runtime.Context)other).get("age");
             result_.setAge((java.lang.Number)age);
             Object addresses = ((com.gs.dmn.runtime.Context)other).get("addresses");
-            result_.setAddresses((List<parent.type.ParentAddress>)((java.util.List)addresses).stream().map(x_ -> parent.type.ParentAddress.toParentAddress(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setAddresses((List<parent.type.ParentAddress>)((((java.util.List)addresses) == null) ? null : ((java.util.List)addresses).stream().map(x_ -> parent.type.ParentAddress.toParentAddress(x_)).collect(java.util.stream.Collectors.toList())));
             return result_;
         } else if (other instanceof com.gs.dmn.runtime.DMNType) {
             return toParentPerson(((com.gs.dmn.runtime.DMNType)other).toContext());

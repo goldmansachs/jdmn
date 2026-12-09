@@ -18,7 +18,7 @@ public interface ChildPerson extends com.gs.dmn.runtime.DMNType {
             Object name = ((com.gs.dmn.runtime.Context)other).get("name");
             result_.setName((String)name);
             Object addresses = ((com.gs.dmn.runtime.Context)other).get("addresses");
-            result_.setAddresses((List<child.type.ChildAddress>)((java.util.List)addresses).stream().map(x_ -> child.type.ChildAddress.toChildAddress(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setAddresses((List<child.type.ChildAddress>)((((java.util.List)addresses) == null) ? null : ((java.util.List)addresses).stream().map(x_ -> child.type.ChildAddress.toChildAddress(x_)).collect(java.util.stream.Collectors.toList())));
             return result_;
         } else if (other instanceof com.gs.dmn.runtime.DMNType) {
             return toChildPerson(((com.gs.dmn.runtime.DMNType)other).toContext());

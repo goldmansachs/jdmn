@@ -14,7 +14,7 @@ public interface TestPeopleType extends com.gs.dmn.runtime.DMNType {
         } else if (other instanceof com.gs.dmn.runtime.Context) {
             TestPeopleTypeImpl result_ = new TestPeopleTypeImpl();
             Object testPersonType = ((com.gs.dmn.runtime.Context)other).get("testPersonType", "TestPersonType");
-            result_.setTestPersonType((List<type.TestPersonType>)((java.util.List)testPersonType).stream().map(x_ -> type.TestPersonType.toTestPersonType(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setTestPersonType((List<type.TestPersonType>)((((java.util.List)testPersonType) == null) ? null : ((java.util.List)testPersonType).stream().map(x_ -> type.TestPersonType.toTestPersonType(x_)).collect(java.util.stream.Collectors.toList())));
             return result_;
         } else if (other instanceof com.gs.dmn.runtime.DMNType) {
             return toTestPeopleType(((com.gs.dmn.runtime.DMNType)other).toContext());

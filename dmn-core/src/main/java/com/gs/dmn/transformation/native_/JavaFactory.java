@@ -475,7 +475,9 @@ public class JavaFactory implements NativeFactory {
 
     protected String convertToListOfItemDefinitionType(String nativeExpression, ItemDefinitionType elementType) {
         String elementConversion = convertToItemDefinitionType(MAP_ITERATOR, elementType);
-        return String.format("%s.stream().map(%s -> %s).collect(java.util.stream.Collectors.toList())", nativeExpression, MAP_ITERATOR, elementConversion);
+        String convertedList = String.format("%s.stream().map(%s -> %s).collect(java.util.stream.Collectors.toList())", nativeExpression, MAP_ITERATOR, elementConversion);
+        // Add test for nul
+        return "((%s == null) ? null : %s)".formatted(nativeExpression, convertedList);
     }
 
     @Override

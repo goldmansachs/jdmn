@@ -14,15 +14,15 @@ public interface TRankedProducts extends com.gs.dmn.runtime.DMNType {
         } else if (other instanceof com.gs.dmn.runtime.Context) {
             TRankedProductsImpl result_ = new TRankedProductsImpl();
             Object metricsTable = ((com.gs.dmn.runtime.Context)other).get("metricsTable");
-            result_.setMetricsTable((List<type.TMetric>)((java.util.List)metricsTable).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setMetricsTable((List<type.TMetric>)((((java.util.List)metricsTable) == null) ? null : ((java.util.List)metricsTable).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList())));
             Object rankByRate = ((com.gs.dmn.runtime.Context)other).get("rankByRate");
-            result_.setRankByRate((List<type.TMetric>)((java.util.List)rankByRate).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setRankByRate((List<type.TMetric>)((((java.util.List)rankByRate) == null) ? null : ((java.util.List)rankByRate).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList())));
             Object rankByDownPmt = ((com.gs.dmn.runtime.Context)other).get("rankByDownPmt");
-            result_.setRankByDownPmt((List<type.TMetric>)((java.util.List)rankByDownPmt).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setRankByDownPmt((List<type.TMetric>)((((java.util.List)rankByDownPmt) == null) ? null : ((java.util.List)rankByDownPmt).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList())));
             Object rankByMonthlyPmt = ((com.gs.dmn.runtime.Context)other).get("rankByMonthlyPmt");
-            result_.setRankByMonthlyPmt((List<type.TMetric>)((java.util.List)rankByMonthlyPmt).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setRankByMonthlyPmt((List<type.TMetric>)((((java.util.List)rankByMonthlyPmt) == null) ? null : ((java.util.List)rankByMonthlyPmt).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList())));
             Object rankByEquityPct = ((com.gs.dmn.runtime.Context)other).get("rankByEquityPct");
-            result_.setRankByEquityPct((List<type.TMetric>)((java.util.List)rankByEquityPct).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList()));
+            result_.setRankByEquityPct((List<type.TMetric>)((((java.util.List)rankByEquityPct) == null) ? null : ((java.util.List)rankByEquityPct).stream().map(x_ -> type.TMetric.toTMetric(x_)).collect(java.util.stream.Collectors.toList())));
             return result_;
         } else if (other instanceof com.gs.dmn.runtime.DMNType) {
             return toTRankedProducts(((com.gs.dmn.runtime.DMNType)other).toContext());
