@@ -14,12 +14,14 @@ package com.gs.dmn.tck;
 
 import com.gs.dmn.DRGElementReference;
 import com.gs.dmn.ast.*;
+import com.gs.dmn.tck.ast.ValueType;
 
-public class NodeInfo {
+public abstract class NodeInfo {
     protected static final String INPUT_TYPE = "inputData";
     protected static final String BKM_TYPE = "bkm";
     protected static final String DS_TYPE = "decisionService";
     protected static final String DECISION_TYPE = "decision";
+    protected static final String PARAMETER_TYPE = "parameter";
     protected static final String OTHER_TYPE = "other";
 
     public static String nodeTypeFrom(DRGElementReference<? extends TDRGElement> reference) {
@@ -40,16 +42,12 @@ public class NodeInfo {
 
     protected final String nodeType;
     protected final String nodeName;
-    protected final DRGElementReference<? extends TDRGElement> reference;
+    protected final ValueType value;
 
-    public NodeInfo(String nodeType, String nodeName, DRGElementReference<? extends TDRGElement> reference) {
+    public NodeInfo(String nodeType, String nodeName, ValueType value) {
         this.nodeType = nodeType;
         this.nodeName = nodeName;
-        this.reference = reference;
-    }
-
-    public String getModelName() {
-        return reference.getModelName();
+        this.value = value;
     }
 
     public String getNodeName() {
@@ -58,6 +56,10 @@ public class NodeInfo {
 
     public String getNodeType() {
         return nodeType;
+    }
+
+    public ValueType getValue() {
+        return value;
     }
 
     public boolean isInputData() {
@@ -76,7 +78,7 @@ public class NodeInfo {
         return DS_TYPE.equals(nodeType);
     }
 
-    public DRGElementReference<? extends TDRGElement> getReference() {
-        return reference;
+    public boolean isParameter() {
+        return PARAMETER_TYPE.equals(nodeType);
     }
 }

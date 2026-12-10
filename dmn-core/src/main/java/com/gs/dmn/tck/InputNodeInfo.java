@@ -12,19 +12,10 @@
  */
 package com.gs.dmn.tck;
 
-import com.gs.dmn.DRGElementReference;
-import com.gs.dmn.ast.TDRGElement;
 import com.gs.dmn.tck.ast.ValueType;
 
-public class InputNodeInfo extends NodeInfo {
-    private final ValueType value;
-
-    public InputNodeInfo(String nodeName, DRGElementReference<? extends TDRGElement> reference, ValueType value) {
-        super(nodeTypeFrom(reference), nodeName, reference);
-        this.value = value;
-    }
-
-    public ValueType getValue() {
-        return value;
+public abstract class InputNodeInfo extends NodeInfo {
+    public InputNodeInfo(String nodeType, String nodeName, ValueType value) {
+        super(nodeType, nodeName, value);
     }
 }

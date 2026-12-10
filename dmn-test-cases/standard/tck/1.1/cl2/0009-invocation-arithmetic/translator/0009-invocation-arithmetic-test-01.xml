@@ -73,4 +73,46 @@
 			</expected>
 		</resultNode>
 	</testCase>
+	<testCase id="004">
+		<inputNode name="p">
+			<value xsi:type="xsd:decimal">1</value>
+		</inputNode>
+		<inputNode name="r">
+			<value xsi:type="xsd:decimal">12</value>
+		</inputNode>
+		<inputNode name="n">
+			<value xsi:type="xsd:decimal">1</value>
+		</inputNode>
+		<resultNode name="PMT" type="bkm">
+			<expected>
+				<value xsi:type="xsd:decimal">2.0</value>
+			</expected>
+		</resultNode>
+	</testCase>
+	<testCase id="005">
+		<inputNode name="p">
+			<value xsi:type="xsd:decimal">1</value>
+		</inputNode>
+		<inputNode name="n">
+			<value xsi:type="xsd:decimal">1</value>
+		</inputNode>
+		<inputNode name="r">
+			<value xsi:type="xsd:decimal">12</value>
+		</inputNode>
+		<resultNode name="PMT" type="bkm">
+			<expected>
+				<value xsi:type="xsd:decimal">2.0</value>
+			</expected>
+		</resultNode>
+	</testCase>
+	<testCase id="006">
+		<inputNode name="r">
+			<value xsi:type="xsd:decimal">12</value>
+		</inputNode>
+		<resultNode name="PMT" type="bkm">
+			<expected>
+				<value xsi:nil="true"/>
+			</expected>
+		</resultNode>
+	</testCase>
 </testCases>

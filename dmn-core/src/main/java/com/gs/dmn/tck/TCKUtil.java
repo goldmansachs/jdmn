@@ -118,28 +118,42 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
     //
     // Translator - Input nodes
     //
-    public List<InputNodeInfo> extractInputNodeInfoList(TestCases testCases, TestCase testCase) {
+    public List<InputNodeInfo> extractInputNodeInfoList(TestCases testCases, TestCase testCase, TDRGElement resultElement) {
         List<InputNodeInfo> inputNodeInfos = new ArrayList<>();
         for (InputNode inputNode : testCase.getInputNode()) {
-            InputNodeInfo inputNodeInfo = extractInputNodeInfo(testCases, testCase, inputNode);
+            InputNodeInfo inputNodeInfo = extractInputNodeInfo(testCases, testCase, inputNode, resultElement);
             inputNodeInfos.add(inputNodeInfo);
         }
         return inputNodeInfos;
     }
 
-    public InputNodeInfo extractInputNodeInfo(TestCases testCases, TestCase testCase, InputNode inputNode) {
-        TDefinitions definitions = getRootModel(testCases);
-        String namespace = getNamespace(testCases, testCase, inputNode);
-        if (StringUtils.isBlank(namespace)) {
-            // Default namespace is the namespace of the root model
-            namespace = definitions.getNamespace();
-        }
-        DRGElementReference<? extends TDRGElement> reference = findDRGElement(definitions, namespace, inputNode.getName());
-        if (reference == null) {
+    public InputNodeInfo extractInputNodeInfo(TestCases testCases, TestCase testCase, InputNode inputNode, TDRGElement resultElement) {
+        if (resultElement instanceof TBusinessKnowledgeModel) {
+            // For BKM, the input node must be a formal parameter of the BKM
+            List<? extends Parameter> formalParameters = this.transformer.invocableFormalParameters(resultElement);
+            // Find parameter with the same name as the input node
+            for (Parameter parameter: formalParameters) {
+                if (parameter.getName().equals(inputNode.getName())) {
+                    return new ParameterInputNodeInfo(inputNode.getName(), parameter, inputNode);
+                }
+            }
+            // Report error
             TestLocation location = new TestLocation(testCases.getTestCasesName(), testCase.getId(), testCases.getModelName());
-            throw new SemanticErrorException(String.format("%s: Cannot find DRG element for InputNode '%s' in  namespace '%s'", location, inputNode.getName(), namespace));
+            throw new SemanticErrorException(String.format("%s: Cannot find parameter for InputNode '%s' in element '%s'", location, inputNode.getName(), resultElement.getName()));
+        } else {
+            TDefinitions definitions = getRootModel(testCases);
+            String namespace = getNamespace(testCases, testCase, inputNode);
+            if (StringUtils.isBlank(namespace)) {
+                // Default namespace is the namespace of the root model
+                namespace = definitions.getNamespace();
+            }
+            DRGElementReference<? extends TDRGElement> reference = findDRGElement(definitions, namespace, inputNode.getName());
+            if (reference == null) {
+                TestLocation location = new TestLocation(testCases.getTestCasesName(), testCase.getId(), testCases.getModelName());
+                throw new SemanticErrorException(String.format("%s: Cannot find DRG element for InputNode '%s' in  namespace '%s'", location, inputNode.getName(), namespace));
+            }
+            return new ReferenceInputNodeInfo(inputNode.getName(), reference, inputNode);
         }
-        return new InputNodeInfo(inputNode.getName(), reference, inputNode);
     }
 
     public boolean hasInputNodeInfo(DRGElementReference<TDecision> reference, List<InputNodeInfo> inputNodeInfoList) {
@@ -149,7 +163,7 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
     public InputNodeInfo findInputNodeInfo(DRGElementReference<TDecision> reference, List<InputNodeInfo> inputNodeInfoList) {
         for (InputNodeInfo inputNodeInfo : inputNodeInfoList) {
             if (inputNodeInfo.isDecision()) {
-                if (sameReference(reference, inputNodeInfo.getReference())) {
+                if (sameReference(reference, ((ReferenceInputNodeInfo) inputNodeInfo).getReference())) {
                     return inputNodeInfo;
                 }
             }
@@ -213,34 +227,58 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
     }
 
     public String inputDataVariableName(InputNodeInfo info) {
-        TDRGElement element = info.getReference().getElement();
-        if (element == null) {
-            throw new SemanticErrorException(String.format("Cannot find element '%s'", info.getNodeName()));
+        if (info instanceof ParameterInputNodeInfo parameterInfo) {
+            return this.transformer.nativeVariableName(parameterInfo.getParameter());
+        } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+            TDRGElement element = referenceInfo.getReference().getElement();
+            if (element == null) {
+                throw new SemanticErrorException(String.format("Cannot find element '%s'", info.getNodeName()));
+            } else {
+                return this.transformer.nativeVariableName(referenceInfo.getReference());
+            }
         } else {
-            return this.transformer.nativeVariableName(info.getReference());
+            throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
         }
     }
 
     public String applyContextKey(InputNodeInfo info) {
-        TDRGElement element = info.getReference().getElement();
-        if (element == null) {
-            throw new SemanticErrorException(String.format("Cannot find element '%s'", info.getNodeName()));
+        if (info instanceof ParameterInputNodeInfo parameterInfo) {
+            return this.transformer.applyContextKey(parameterInfo.getParameter());
+        } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+            TDRGElement element = referenceInfo.getReference().getElement();
+            if (element == null) {
+                throw new SemanticErrorException(String.format("Cannot find element '%s'", info.getNodeName()));
+            } else {
+                return this.transformer.applyContextKey(referenceInfo.getReference());
+            }
         } else {
-            return this.transformer.applyContextKey(info.getReference());
+            throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
         }
     }
 
     public String toNativeExpression(InputNodeInfo info) {
         Type inputType = toFEELType(info);
-        return this.tckValueTranslator.toNativeExpression(info.getValue(), inputType, info.getReference().getElement());
+        if (info instanceof ParameterInputNodeInfo) {
+            return this.tckValueTranslator.toNativeExpression(info.getValue(), inputType, null);
+        } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+            return this.tckValueTranslator.toNativeExpression(info.getValue(), inputType, referenceInfo.getReference().getElement());
+        } else {
+            throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
+        }
     }
 
     private Type toFEELType(InputNodeInfo info) {
-        try {
-            TDRGElement element = info.getReference().getElement();
-            return this.transformer.drgElementOutputFEELType(element);
-        } catch (Exception e) {
-            throw new SemanticErrorException(String.format("Cannot resolve FEEL type for node '%s'", info.getNodeName()), e);
+        if (info instanceof ParameterInputNodeInfo parameterInfo) {
+            return parameterInfo.getParameter().getType();
+        } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+            try {
+                TDRGElement element = referenceInfo.getReference().getElement();
+                return this.transformer.drgElementOutputFEELType(element);
+            } catch (Exception e) {
+                throw new SemanticErrorException(String.format("Cannot resolve FEEL type for node '%s'", info.getNodeName()), e);
+            }
+        } else {
+            throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
         }
     }
 
@@ -290,20 +328,18 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
 
     public String toNativeExpression(ResultNodeInfo info) {
         Type outputType = toFEELType(info);
-        return this.tckValueTranslator.toNativeExpression(info.getExpectedValue(), outputType, info.getReference().getElement());
+        return this.tckValueTranslator.toNativeExpression(info.getValue(), outputType, info.getReference().getElement());
     }
 
-    public String qualifiedNativeName(NodeInfo info) {
+    public String qualifiedNativeName(ResultNodeInfo info) {
         TDRGElement element = info.getReference().getElement();
         if (element == null) {
             throw new SemanticErrorException(String.format("Cannot find DRG Element for node '%s'", info.getNodeName()));
         }
-        if (info.isDecision()) {
+        if (info.isDecision() || info.isBKM() || info.isDS()) {
             String pkg = this.transformer.nativeModelPackageName(info.getModelName());
             String cls = this.transformer.drgElementClassName(element);
             return this.transformer.qualifiedNativeName(pkg, cls);
-        } else if (info.isBKM() || info.isDS()) {
-            return this.transformer.singletonInvocableInstance((TInvocable) element);
         } else {
             throw new SemanticErrorException(String.format("Not supported '%s' in '%s'", info.getNodeType(), info.getNodeName()));
         }
@@ -313,33 +349,19 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
         return this.transformer.qualifiedNativeName(reference);
     }
 
-    // For apply() for child elements in java
-    public String drgElementArgumentMockList(NodeInfo info) {
-        if (info.isDecision() || info.isBKM() || info.isDS()) {
-            int argSize = transformer.drgElementTypeSignature(info.getReference()).size() + 1;
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < argSize; i++) {
-                if (i > 0) {
-                    builder.append(", ");
-                }
-                builder.append("org.mockito.ArgumentMatchers.any()");
-            }
-            return builder.toString();
-        } else {
-            throw new SemanticErrorException(String.format("Not supported node type '%s'", info.getNodeType()));
-        }
-    }
-
-    // For apply() in kotlin and python
+    // For apply() calls
     public String drgElementArgumentList(NodeInfo info) {
         if (info.isDecision() || info.isBKM() || info.isDS()) {
-            return this.transformer.drgElementArgumentList(info.getReference());
-        } else {
-            throw new SemanticErrorException(String.format("Not supported node type '%s'", info.getNodeType()));
+            if (info instanceof ResultNodeInfo resultInfo) {
+                return this.transformer.drgElementArgumentList(resultInfo.getReference());
+            } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+                return this.transformer.drgElementArgumentList(referenceInfo.getReference());
+            }
         }
+        throw new SemanticErrorException(String.format("Not supported node type '%s'", info.getNodeType()));
     }
 
-    public String drgElementArgumentListApplyContext(NodeInfo info) {
+    public String drgElementArgumentListApplyContext(ResultNodeInfo info) {
         if (info.isDecision() || info.isBKM() || info.isDS()) {
             return String.format("%s, %s", this.inputVariableName(), this.executionContextVariableName());
         } else {
@@ -458,12 +480,24 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
     }
 
     public boolean isCached(InputNodeInfo info) {
-        String cacheKey = this.transformer.cacheKey(info.getReference().getElement());
-        return this.transformer.isCached(cacheKey);
+        if (info instanceof ParameterInputNodeInfo) {
+            return false;
+        } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+            String cacheKey = this.transformer.cacheKey(referenceInfo.getReference().getElement());
+            return this.transformer.isCached(cacheKey);
+        } else {
+            throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
+        }
     }
 
     public String cacheKey(InputNodeInfo info) {
-        return this.transformer.cacheKey(info.getReference().getElement());
+        if (info instanceof ParameterInputNodeInfo parameterInfo) {
+            return parameterInfo.getNodeName();
+        } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+            return this.transformer.cacheKey(referenceInfo.getReference().getElement());
+        } else {
+            throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
+        }
     }
 
     //
@@ -476,10 +510,10 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
         if (element == null) {
             throw new SemanticErrorException(String.format("Cannot find DRG elements for node '%s'", info.getNodeName()));
         } else if (element instanceof TDecision) {
-            Map<QualifiedName, Object> informationRequirements = makeInputs(testCases, testCase);
+            Map<QualifiedName, Object> informationRequirements = makeInputs(testCases, testCase, element);
             return interpreter.evaluateDecision(reference.getNamespace(), reference.getElementName(), EvaluationContext.makeDecisionEvaluationContext(element, informationRequirements));
         } else if (element instanceof TInvocable) {
-            Map<QualifiedName, Object> informationRequirements = makeInputs(testCases, testCase);
+            Map<QualifiedName, Object> informationRequirements = makeInputs(testCases, testCase, element);
             List<Object> arguments = makeArgs(element, informationRequirements);
             EvaluationContext functionContext = EvaluationContext.makeFunctionInvocationContext(element, arguments, this.transformer.makeGlobalContext(element));
             return interpreter.evaluateInvocable(reference.getNamespace(), reference.getElementName(), functionContext);
@@ -490,19 +524,25 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
 
     public Object expectedValue(TestCases testCases, TestCase testCase, ResultNode resultNode) {
         ResultNodeInfo info = extractResultNodeInfo(testCases, testCase, resultNode);
-        return this.tckValueInterpreter.makeValue(info.getExpectedValue());
+        return this.tckValueInterpreter.makeValue(info.getValue());
     }
 
-    private Map<QualifiedName, Object> makeInputs(TestCases testCases, TestCase testCase) {
+    private Map<QualifiedName, Object> makeInputs(TestCases testCases, TestCase testCase, TDRGElement resultElement) {
         Map<QualifiedName, Object> inputs = new LinkedHashMap<>();
         List<InputNode> inputNode = testCase.getInputNode();
         for (InputNode input: inputNode) {
             String simpleName = input.getName();
             try {
-                InputNodeInfo info = extractInputNodeInfo(testCases, testCase, input);
+                InputNodeInfo info = extractInputNodeInfo(testCases, testCase, input, resultElement);
                 Object value = this.tckValueInterpreter.makeValue(info.getValue());
-                DRGElementReference<? extends TDRGElement> reference = info.getReference();
-                inputs.put(QualifiedName.toQualifiedName(reference.getNamespace(), reference.getElementName()), value);
+                if (info instanceof ParameterInputNodeInfo parameterInfo) {
+                    inputs.put(QualifiedName.toQualifiedName(null, parameterInfo.getParameter().getName()), value);
+                } else if (info instanceof ReferenceInputNodeInfo referenceInfo) {
+                    DRGElementReference<? extends TDRGElement> reference = referenceInfo.getReference();
+                    inputs.put(QualifiedName.toQualifiedName(reference.getNamespace(), reference.getElementName()), value);
+                } else {
+                    throw new SemanticErrorException(String.format("Not supported input node type '%s'", info.getNodeType()));
+                }
             } catch (Exception e) {
                 String errorMessage = String.format("Cannot extract inputs for inputNode '%s'", simpleName);
                 TestLocation testLocation = new TestLocation(testCases.getTestCasesName(), testCase.getId(), testCases.getModelName());
@@ -594,6 +634,10 @@ public class TCKUtil<NUMBER, DATE, TIME, DATE_TIME, DURATION> {
 
     public String singletonDecisionInstance(String decisionQName) {
         return this.transformer.singletonDecisionInstance(decisionQName);
+    }
+
+    public String singletonInvocableInstance(String invocableQName) {
+        return this.singletonDecisionInstance(invocableQName);
     }
 
     //

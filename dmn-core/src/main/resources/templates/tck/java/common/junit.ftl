@@ -43,10 +43,11 @@ public class ${testClassName} extends ${decisionBaseClass}<Object> {
 
     <#list testCases.testCase>
         <#items as tc>
-            <#assign inputNodeInfoList = tckUtil.extractInputNodeInfoList(testCases, tc)/>
             <#list tc.resultNode>
                 <#items as rn>
                     <#assign resultInfo = tckUtil.extractResultNodeInfo(testCases, tc, rn)/>
+                    <#assign resultElement = resultInfo.reference.element/>
+                    <#assign inputNodeInfoList = tckUtil.extractInputNodeInfoList(testCases, tc, resultElement)/>
     @org.junit.jupiter.api.Test
     @${tckUtil.testAnnotationTestCaseName()}(id = "${tckUtil.escapeInString(tc.id)}", resultNode = "${tckUtil.escapeInString(rn.name)}")
     public void testCase${tckUtil.testCaseId(tc)}_${rn?index + 1}() {
@@ -80,6 +81,8 @@ public class ${testClassName} extends ${decisionBaseClass}<Object> {
             <#assign inputValue = tckUtil.toNativeExpression(inputInfo)/>
             <#if inputInfo.isInputData()>
         ${inputVariableType} ${inputVariableName} = ${inputValue};
+            <#elseif inputInfo.isParameter()>
+        ${inputVariableType} ${inputVariableName} = ${inputValue};
             <#elseif inputInfo.isDecision()>
                 <#if resultInfo.isDS() || resultInfo.isBKM()>
         ${inputVariableType} ${inputVariableName} = ${inputValue};
@@ -89,7 +92,6 @@ public class ${testClassName} extends ${decisionBaseClass}<Object> {
     </#list>
         <@addMissingApplyArguments inputNodeInfoList resultInfo/>
 
-    <#assign drgElement = resultInfo.reference.element/>
     <#assign inputContextClassName = tckUtil.contextClassName()/>
     <#assign inputContextVariableName = tckUtil.inputVariableName()/>
         // Initialize input context
@@ -99,6 +101,8 @@ public class ${testClassName} extends ${decisionBaseClass}<Object> {
             <#assign displayName = tckUtil.applyContextKey(inputInfo)/>
             <#assign memberVariableName = tckUtil.inputDataVariableName(inputInfo)/>
             <#if inputInfo.isInputData()>
+        ${inputContextVariableName}.${tckUtil.contextSetter(displayName, memberVariableName)};
+            <#elseif inputInfo.isParameter()>
         ${inputContextVariableName}.${tckUtil.contextSetter(displayName, memberVariableName)};
             <#elseif inputInfo.isDecision()>
                 <#if resultInfo.isDS() || resultInfo.isBKM()>
@@ -127,7 +131,7 @@ public class ${testClassName} extends ${decisionBaseClass}<Object> {
                 </#if>
             </#if>
         <#elseif resultInfo.isDS() || resultInfo.isBKM()>
-        checkValues(${expectedValue}, ${elementQName}.applyContext(${parentArgList}));
+        checkValues(${expectedValue}, ${tckUtil.singletonInvocableInstance(elementQName)}.applyContext(${parentArgList}));
         </#if>
 </#macro>
 

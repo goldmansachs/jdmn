@@ -24,10 +24,11 @@ class ${testClassName} : ${decisionBaseClass}<Object>() {
 <#macro addTestCases>
     <#list testCases.testCase>
         <#items as tc>
-            <#assign inputNodeInfoList = tckUtil.extractInputNodeInfoList(testCases, tc)/>
             <#list tc.resultNode>
                 <#items as rn>
                     <#assign resultInfo = tckUtil.extractResultNodeInfo(testCases, tc, rn)/>
+                    <#assign resultElement = resultInfo.reference.element/>
+                    <#assign inputNodeInfoList = tckUtil.extractInputNodeInfoList(testCases, tc, resultElement)/>
     @org.junit.jupiter.api.Test
     fun testCase${tc.id}_${rn?index + 1}() {
         <@initializeApplyArguments inputNodeInfoList resultInfo/>
@@ -67,7 +68,11 @@ class ${testClassName} : ${decisionBaseClass}<Object>() {
         <#assign elementQName = tckUtil.qualifiedNativeName(resultInfo)>
         <#assign expectedValue = tckUtil.toNativeExpression(resultInfo)>
         <#assign parentArgList = tckUtil.drgElementArgumentList(resultInfo)>
+        <#if resultInfo.isDecision()>
         checkValues(${expectedValue}, ${tckUtil.defaultConstructor(elementQName)}.apply(${parentArgList}))
+        <#elseif resultInfo.isDS() || resultInfo.isBKM()>
+        checkValues(${expectedValue}, ${tckUtil.singletonInvocableInstance(elementQName)}.apply(${parentArgList}))
+        </#if>
 </#macro>
 
 <#macro addMissingApplyArguments inputNodeInfoList resultInfo>

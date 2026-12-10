@@ -61,6 +61,61 @@ public class _0009InvocationArithmeticTest01Test extends com.gs.dmn.runtime.Java
         checkValues(number("2961.03377700389"), new MonthlyPayment().applyContext(input_, context_));
     }
 
+    @org.junit.jupiter.api.Test
+    @com.gs.dmn.runtime.annotation.TestCase(id = "004", resultNode = "PMT")
+    public void testCase004_1() {
+        // Initialize inputs
+        java.lang.Number p = number("1");
+        java.lang.Number r = number("12");
+        java.lang.Number n = number("1");
+
+        // Initialize input context
+        com.gs.dmn.runtime.Context input_ = new com.gs.dmn.runtime.Context();
+        input_.add("p", p);
+        input_.add("r", r);
+        input_.add("n", n);
+
+        // Check 'PMT'
+        com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
+        checkValues(number("2.0"), PMT.instance().applyContext(input_, context_));
+    }
+
+    @org.junit.jupiter.api.Test
+    @com.gs.dmn.runtime.annotation.TestCase(id = "005", resultNode = "PMT")
+    public void testCase005_1() {
+        // Initialize inputs
+        java.lang.Number p = number("1");
+        java.lang.Number n = number("1");
+        java.lang.Number r = number("12");
+
+        // Initialize input context
+        com.gs.dmn.runtime.Context input_ = new com.gs.dmn.runtime.Context();
+        input_.add("p", p);
+        input_.add("n", n);
+        input_.add("r", r);
+
+        // Check 'PMT'
+        com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
+        checkValues(number("2.0"), PMT.instance().applyContext(input_, context_));
+    }
+
+    @org.junit.jupiter.api.Test
+    @com.gs.dmn.runtime.annotation.TestCase(id = "006", resultNode = "PMT")
+    public void testCase006_1() {
+        // Initialize inputs
+        java.lang.Number r = number("12");
+        java.lang.Number p = null;
+        java.lang.Number n = null;
+
+        // Initialize input context
+        com.gs.dmn.runtime.Context input_ = new com.gs.dmn.runtime.Context();
+        input_.add("r", r);
+
+        // Check 'PMT'
+        com.gs.dmn.runtime.ExecutionContext context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().withEventListener(listener).build();
+        checkValues(null, PMT.instance().applyContext(input_, context_));
+    }
+
     private void checkValues(Object expected, Object actual) {
         com.gs.dmn.runtime.Assert.assertEquals(expected, actual);
     }

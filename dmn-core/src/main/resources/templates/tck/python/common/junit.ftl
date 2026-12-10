@@ -50,10 +50,11 @@ class ${testClassName}(unittest.TestCase, ${decisionBaseClass}):
 <#macro addTestCases>
     <#list testCases.testCase>
         <#items as tc>
-            <#assign inputNodeInfoList = tckUtil.extractInputNodeInfoList(testCases, tc)/>
             <#list tc.resultNode>
                 <#items as rn>
                     <#assign resultInfo = tckUtil.extractResultNodeInfo(testCases, tc, rn)/>
+                    <#assign resultElement = resultInfo.reference.element/>
+                    <#assign inputNodeInfoList = tckUtil.extractInputNodeInfoList(testCases, tc, resultElement)/>
     def testCase${tckUtil.testCaseId(tc)}_${rn?index + 1}(self):
         <@initializeApplyArguments inputNodeInfoList resultInfo/>
 
@@ -103,7 +104,7 @@ class ${testClassName}(unittest.TestCase, ${decisionBaseClass}):
         self.checkValues(${expectedValue}, ${tckUtil.defaultConstructor(elementQName)}.apply(${parentArgList}))
            </#if>
         <#elseif resultInfo.isDS() || resultInfo.isBKM()>
-        self.checkValues(${expectedValue}, ${elementQName}.apply(${parentArgList}))
+        self.checkValues(${expectedValue}, ${tckUtil.singletonDecisionInstance(elementQName)}.apply(${parentArgList}))
         </#if>
 </#macro>
 

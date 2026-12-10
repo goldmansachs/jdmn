@@ -40,6 +40,45 @@ class _0009InvocationArithmeticTest01Test : com.gs.dmn.runtime.JavaTimeDMNBaseDe
         checkValues(number("2961.03377700389"), MonthlyPayment().apply(loan, fee, context_))
     }
 
+    @org.junit.jupiter.api.Test
+    fun testCase004_1() {
+        val context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().build()
+        val cache_ = context_.getCache()
+        // Initialize arguments
+        val p: kotlin.Number? = number("1")
+        val r: kotlin.Number? = number("12")
+        val n: kotlin.Number? = number("1")
+
+        // Check 'PMT'
+        checkValues(number("2.0"), PMT.instance().apply(p, r, n, context_))
+    }
+
+    @org.junit.jupiter.api.Test
+    fun testCase005_1() {
+        val context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().build()
+        val cache_ = context_.getCache()
+        // Initialize arguments
+        val p: kotlin.Number? = number("1")
+        val n: kotlin.Number? = number("1")
+        val r: kotlin.Number? = number("12")
+
+        // Check 'PMT'
+        checkValues(number("2.0"), PMT.instance().apply(p, r, n, context_))
+    }
+
+    @org.junit.jupiter.api.Test
+    fun testCase006_1() {
+        val context_ = com.gs.dmn.runtime.ExecutionContextBuilder.executionContext().build()
+        val cache_ = context_.getCache()
+        // Initialize arguments
+        val r: kotlin.Number? = number("12")
+        val p: kotlin.Number? = null
+        val n: kotlin.Number? = null
+
+        // Check 'PMT'
+        checkValues(null, PMT.instance().apply(p, r, n, context_))
+    }
+
     private fun checkValues(expected: Any?, actual: Any?) {
         com.gs.dmn.runtime.Assert.assertEquals(expected, actual)
     }

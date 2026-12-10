@@ -17,14 +17,18 @@ import com.gs.dmn.ast.TDRGElement;
 import com.gs.dmn.tck.ast.ValueType;
 
 public class ResultNodeInfo extends NodeInfo {
-    private final ValueType expectedValue;
+    private final DRGElementReference<? extends TDRGElement> reference;
 
     public ResultNodeInfo(String nodeName, DRGElementReference<? extends TDRGElement> reference, ValueType expectedValue) {
-        super(nodeTypeFrom(reference), nodeName, reference);
-        this.expectedValue = expectedValue;
+        super(nodeTypeFrom(reference), nodeName, expectedValue);
+        this.reference = reference;
     }
 
-    public ValueType getExpectedValue() {
-        return expectedValue;
+    public DRGElementReference<? extends TDRGElement> getReference() {
+        return reference;
+    }
+
+    public String getModelName() {
+        return reference.getModelName();
     }
 }
