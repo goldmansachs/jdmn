@@ -181,7 +181,7 @@ public class TemporalDateTimeLib extends BaseDateTimeLib implements DateTimeLib<
         }
 
         if (from instanceof LocalDate) {
-            return ((LocalDate) from).atStartOfDay(UTC);
+            return ((LocalDate) from).atStartOfDay(ZoneOffset.UTC);
         } else if (from instanceof LocalDateTime) {
             return ((LocalDateTime) from).atZone(UTC);
         } else if (from instanceof OffsetDateTime) {
