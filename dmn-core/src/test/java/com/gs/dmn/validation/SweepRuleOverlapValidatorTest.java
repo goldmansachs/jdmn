@@ -65,6 +65,7 @@ public class SweepRuleOverlapValidatorTest extends AbstractValidatorTest {
     @Test
     public void testValidateWhenRelationalOperators() {
         List<String> expectedErrors = Arrays.asList(
+                "[ERROR] (namespace = 'https://kiegroup.org/dmn/_DCAF9EC7-124D-4025-8AA2-22A64C80DD9B', modelName = 'loan-grade-with-relational-operators', modelId = '_4B769E4A-A615-4556-BEB2-E79C7770A1D7', elementName = 'Loan Grade', elementId = '_FAF682B2-D00A-469A-8B7D-932154DA95E0'): Decision table rules '[1, 5]' overlap in decision 'Loan Grade'",
                 "[ERROR] (namespace = 'https://kiegroup.org/dmn/_DCAF9EC7-124D-4025-8AA2-22A64C80DD9B', modelName = 'loan-grade-with-relational-operators', modelId = '_4B769E4A-A615-4556-BEB2-E79C7770A1D7', elementName = 'Loan Grade', elementId = '_FAF682B2-D00A-469A-8B7D-932154DA95E0'): Decision table rules '[1, 3]' overlap in decision 'Loan Grade'",
                 "[ERROR] (namespace = 'https://kiegroup.org/dmn/_DCAF9EC7-124D-4025-8AA2-22A64C80DD9B', modelName = 'loan-grade-with-relational-operators', modelId = '_4B769E4A-A615-4556-BEB2-E79C7770A1D7', elementName = 'Loan Grade', elementId = '_FAF682B2-D00A-469A-8B7D-932154DA95E0'): Decision table rules '[3, 4]' overlap in decision 'Loan Grade'"
         );
@@ -102,6 +103,14 @@ public class SweepRuleOverlapValidatorTest extends AbstractValidatorTest {
     public void testValidateWhenEnumerationMissing() {
         List<String> expectedErrors = Collections.emptyList();
         validateSimpleValidator(validator, resource("dmn/input/1.3/loan-grade-with-enumeration-missing.dmn"), expectedErrors);
+    }
+
+    @Test
+    public void testValidateWhenIntervalsTouch() {
+        List<String> expectedErrors = Collections.singletonList(
+                "[ERROR] (namespace = 'touching-intervals', modelName = 'touching-intervals', modelId = 'touching-intervals', elementName = 'Shared Value', elementId = 'shared-value'): Decision table rules '[1, 2]' overlap in decision 'Shared Value'"
+        );
+        validateSimpleValidator(validator, resource("dmn/input/1.3/touching-intervals.dmn"), expectedErrors);
     }
 
     @Test
