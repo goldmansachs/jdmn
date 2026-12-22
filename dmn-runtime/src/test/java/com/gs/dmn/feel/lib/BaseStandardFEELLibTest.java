@@ -19,10 +19,7 @@ import com.gs.dmn.runtime.LambdaExpression;
 import com.gs.dmn.runtime.Range;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -582,6 +579,12 @@ public abstract class BaseStandardFEELLibTest<NUMBER, DATE, TIME, DATE_TIME, DUR
         assertEquals("\uD83D\uDC0Ebar", getLib().substring("foo\ud83d\udc0ebar\uD83D\uDE00", makeNumber("4"), makeNumber("4")));
 
         assertEquals("ab", getLib().substring("\uD83D\uDC0Eab", makeNumber("2")));
+
+        // negative start index
+        assertEquals("bar", getLib().substring("foobar", makeNumber("-3")));
+        assertEquals("\uD83D\uDE00", getLib().substring("foo\ud83d\udc0ebar\uD83D\uDE00", makeNumber("-1")));
+        assertEquals("r", getLib().substring("foo\ud83d\udc0ebar\uD83D\uDE00", makeNumber("-2"), makeNumber("1")));
+        assertEquals("\ud83d\udc0eb", getLib().substring("foo\ud83d\udc0ebar\uD83D\uDE00", makeNumber("-5"), makeNumber("2")));
     }
 
     @Test
