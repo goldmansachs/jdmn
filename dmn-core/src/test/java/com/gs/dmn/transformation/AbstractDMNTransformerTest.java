@@ -21,6 +21,7 @@ import com.gs.dmn.validation.NopDMNValidator;
 import java.io.File;
 import java.net.URI;
 import java.nio.file.Files;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -40,7 +41,7 @@ public abstract class AbstractDMNTransformerTest<NUMBER, DATE, TIME, DATE_TIME, 
     @SafeVarargs
     protected final void doSingleModelTest(String dmnFileName, Pair<String, String>... extraInputParameters) throws Exception {
         String inputFilePath = getInputPath() + "/" + dmnFileName + this.inputParameters.getDmnFileExtension();
-        String expectedOutputPath = getExpectedPath() + "/" + friendlyFolderName(dmnFileName.toLowerCase());
+        String expectedOutputPath = getExpectedPath() + "/" + friendlyFolderName(dmnFileName.toLowerCase(Locale.ROOT));
         URI resource = resource(inputFilePath);
         doTest(resource.getPath(), expectedOutputPath, extraInputParameters);
     }

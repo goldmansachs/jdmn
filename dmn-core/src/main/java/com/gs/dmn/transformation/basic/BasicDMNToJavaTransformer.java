@@ -2088,7 +2088,7 @@ public class BasicDMNToJavaTransformer implements BasicDMNToNativeTransformer<DM
                 skippedPrevious = true;
             }
         }
-        String newName = result.toString().toLowerCase();
+        String newName = result.toString().toLowerCase(Locale.ROOT);
         if (newName.isEmpty()) {
             return newName;
         } else {

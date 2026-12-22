@@ -29,10 +29,7 @@ import com.gs.dmn.validation.DMNValidator;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class DMNToLambdaTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATION, TEST> extends AbstractDMNToNativeTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATION, TEST> {
     public DMNToLambdaTransformer(
@@ -174,7 +171,7 @@ public class DMNToLambdaTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATION, TES
         if (!Character.isLetter(name.charAt(0))) {
             name = "F" + name;
         }
-        return name.toLowerCase();
+        return name.toLowerCase(Locale.ROOT);
     }
 
     public String lambdaName(String modelName, BasicDMNToJavaTransformer transformer) {
@@ -201,7 +198,7 @@ public class DMNToLambdaTransformer<NUMBER, DATE, TIME, DATE_TIME, DURATION, TES
         if (!Character.isLetter(result.charAt(0))) {
             result = "F" + result;
         }
-        return "apply/" + result.toLowerCase();
+        return "apply/" + result.toLowerCase(Locale.ROOT);
     }
 
     @Override

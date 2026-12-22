@@ -44,10 +44,7 @@ import org.w3c.dom.Node;
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import java.io.*;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.gs.dmn.serialization.DMNVersion.DMN_11;
@@ -375,7 +372,7 @@ public class RDFToDMNTransformer extends AbstractFileTransformer {
     }
 
     private String makeItemDefinitionId(Relation relation) {
-        return String.format("item-definition-%s-%s", relation.getTitle().toLowerCase(), relation.getRelationId());
+        return String.format("item-definition-%s-%s", relation.getTitle().toLowerCase(Locale.ROOT), relation.getRelationId());
     }
 
     private String makeItemDefinitionName(Element resource) {

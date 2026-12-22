@@ -14,6 +14,8 @@ package com.gs.dmn;
 
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Locale;
+
 public class NameUtils {
     public static boolean isSimpleNameStart(int codePoint) {
         return Character.isJavaIdentifierStart(codePoint);
@@ -83,6 +85,6 @@ public class NameUtils {
         return input
                 .replaceAll("([a-z\\d])([A-Z])", "$1-$2")
                 .replaceAll("([A-Z]+)([A-Z][a-z])", "$1-$2")
-                .toLowerCase();
+                .toLowerCase(Locale.ROOT);
     }
 }

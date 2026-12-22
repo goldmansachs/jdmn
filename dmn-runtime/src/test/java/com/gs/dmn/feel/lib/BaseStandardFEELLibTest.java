@@ -619,10 +619,38 @@ public abstract class BaseStandardFEELLibTest<NUMBER, DATE, TIME, DATE_TIME, DUR
     }
 
     @Test
+    public void testUpperCaseWithLocale() {
+        Locale defaultLocale = Locale.getDefault();
+        try {
+            // Set the default locale to Turkish to test locale-specific uppercasing
+            Locale.setDefault(new Locale("tr", "TR"));
+
+            assertEquals("IDENTIFIER", getLib().upperCase("identifier"));
+        } finally {
+            // Restore the original default locale
+            Locale.setDefault(defaultLocale);
+        }
+    }
+
+    @Test
     public void testLowerCase() {
         assertNull(getLib().lowerCase(null));
 
         assertEquals("abc4", getLib().lowerCase("aBc4"));
+    }
+
+    @Test
+    public void testLowerCaseWithLocale() {
+        Locale defaultLocale = Locale.getDefault();
+        try {
+            // Set the default locale to Turkish to test locale-specific lowercasing
+            Locale.setDefault(new Locale("tr", "TR"));
+
+            assertEquals("title", getLib().lowerCase("TITLE"));
+        } finally {
+            // Restore the original default locale
+            Locale.setDefault(defaultLocale);
+        }
     }
 
     @Test

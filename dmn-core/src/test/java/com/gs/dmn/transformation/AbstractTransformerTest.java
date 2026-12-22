@@ -20,6 +20,8 @@ import com.gs.dmn.transformation.lazy.LazyEvaluationDetector;
 import com.gs.dmn.transformation.template.TemplateProvider;
 import com.gs.dmn.validation.DMNValidator;
 
+import java.util.Locale;
+
 public abstract class AbstractTransformerTest<NUMBER, DATE, TIME, DATE_TIME, DURATION, TEST> extends AbstractFileTransformerTest {
     protected String friendlyFolderName(String name) {
         StringBuilder result = new StringBuilder();
@@ -31,7 +33,7 @@ public abstract class AbstractTransformerTest<NUMBER, DATE, TIME, DATE_TIME, DUR
                 result.append("-");
             }
         }
-        return result.toString().toLowerCase();
+        return result.toString().toLowerCase(Locale.ROOT);
     }
 
     protected abstract DMNDialectDefinition<NUMBER, DATE, TIME, DATE_TIME, DURATION, TEST> makeDialectDefinition();
