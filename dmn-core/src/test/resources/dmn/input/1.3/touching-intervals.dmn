@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="touching-intervals" name="touching-intervals" namespace="touching-intervals">
+  <inputData id="amount" name="Amount">
+    <variable name="Amount" typeRef="number"/>
+  </inputData>
+  <decision id="no-gap" name="No Gap">
+    <variable name="No Gap" typeRef="number"/>
+    <informationRequirement id="no-gap-requirement"><requiredInput href="#amount"/></informationRequirement>
+    <decisionTable id="no-gap-table" hitPolicy="UNIQUE">
+      <input id="no-gap-input"><inputExpression typeRef="number"><text>Amount</text></inputExpression></input>
+      <output id="no-gap-output"/>
+      <rule id="no-gap-1">
+        <inputEntry id="no-gap-1-in"><text>&lt; 5</text></inputEntry>
+        <outputEntry id="no-gap-1-out"><text>1</text></outputEntry>
+      </rule>
+      <rule id="no-gap-2">
+        <inputEntry id="no-gap-2-in"><text>[5..9)</text></inputEntry>
+        <outputEntry id="no-gap-2-out"><text>2</text></outputEntry>
+      </rule>
+      <rule id="no-gap-3">
+        <inputEntry id="no-gap-3-in"><text>&gt;= 9</text></inputEntry>
+        <outputEntry id="no-gap-3-out"><text>3</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="shared-value" name="Shared Value">
+    <variable name="Shared Value" typeRef="number"/>
+    <informationRequirement id="shared-value-requirement"><requiredInput href="#amount"/></informationRequirement>
+    <decisionTable id="shared-value-table" hitPolicy="UNIQUE">
+      <input id="shared-value-input"><inputExpression typeRef="number"><text>Amount</text></inputExpression></input>
+      <output id="shared-value-output"/>
+      <rule id="shared-value-1">
+        <inputEntry id="shared-value-1-in"><text>&lt;= 5</text></inputEntry>
+        <outputEntry id="shared-value-1-out"><text>1</text></outputEntry>
+      </rule>
+      <rule id="shared-value-2">
+        <inputEntry id="shared-value-2-in"><text>&gt;= 5</text></inputEntry>
+        <outputEntry id="shared-value-2-out"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

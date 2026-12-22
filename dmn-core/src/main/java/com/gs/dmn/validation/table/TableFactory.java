@@ -74,6 +74,17 @@ public class TableFactory {
         throw new IllegalArgumentException(String.format("Unexpected interval type for bounds '%s' or '%s'", lastBound, currentBound));
     }
 
+    // Interval between the lowest and the highest bound in the column
+    public Interval makeColumnInterval(int columnIndex, Table table) {
+        Input input = table.getInput(columnIndex);
+        if (input.isNumberType()) {
+            Bound lowerBound = table.getLowerBoundForColumn(columnIndex);
+            Bound upperBound = table.getUpperBoundForColumn(columnIndex);
+            return new NumericInterval(-1, columnIndex, input, lowerBound.isIncluded(), lowerBound.getValue(), upperBound.isIncluded(), upperBound.getValue());
+        }
+        return new EnumerationInterval(-1, columnIndex, input);
+    }
+
     private Double makeBoundValue(boolean isLower, Bound bound) {
         if (bound == null || bound.getValue() == null) {
             return  isLower ? MINUS_INFINITY : PLUS_INFINITY;
@@ -190,15 +201,7 @@ public class TableFactory {
             Double startValue = makeBoundValue(repository, element, decisionTable, columnIndex, start);
             Double endValue = makeBoundValue(repository, element, decisionTable, columnIndex, end);
             if (startValue != null && endValue != null) {
-                boolean openEnd = astRange.isOpenEnd();
-                boolean openStart = astRange.isOpenStart();
-                if (openStart) {
-                    startValue = startValue + Bound.DELTA;
-                }
-                if (openEnd) {
-                    endValue = endValue - Bound.DELTA;
-                }
-                return new NumericInterval(ruleIndex, columnIndex, input, true, startValue, true, endValue);
+                return new NumericInterval(ruleIndex, columnIndex, input, !astRange.isOpenStart(), startValue, !astRange.isOpenEnd(), endValue);
             }
         }
         return null;
@@ -214,11 +217,11 @@ public class TableFactory {
             if (operator == null) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, value, true, value);
             } else if ("<".equals(operator)) {
-                return new NumericInterval(ruleIndex, columnIndex, input, true, Bound.MINUS_INFINITY, false, value - Bound.DELTA);
+                return new NumericInterval(ruleIndex, columnIndex, input, true, Bound.MINUS_INFINITY, false, value);
             } else if ("<=".equals(operator)) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, Bound.MINUS_INFINITY, true, value);
             } else if (">".equals(operator)) {
-                return new NumericInterval(ruleIndex, columnIndex, input, false, value + Bound.DELTA, true, Bound.PLUS_INFINITY);
+                return new NumericInterval(ruleIndex, columnIndex, input, false, value, true, Bound.PLUS_INFINITY);
             } else if (">=".equals(operator)) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, value, true, Bound.PLUS_INFINITY);
             }

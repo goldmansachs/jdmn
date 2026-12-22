@@ -23,7 +23,6 @@ public class Bound {
     static final Double ONE = 1.0D;
     public static final Double MINUS_INFINITY = -Double.MAX_VALUE;
     public static final Double PLUS_INFINITY = Double.MAX_VALUE;
-    static final Double DELTA = 0.00001D;
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.#");
 
     public static Comparator<Bound> COMPARATOR = (o1, o2) -> {
@@ -41,14 +40,8 @@ public class Bound {
             } else if (o2.value == null) {
                 return -1;
             } else {
-                double diff = o1.compareValue() - o2.compareValue();
-                if (diff < 0) {
-                    return -1;
-                } else if (diff > 0) {
-                    return 1;
-                } else {
-                    return 0;
-                }
+                int result = Double.compare(o1.value.doubleValue(), o2.value.doubleValue());
+                return result != 0 ? result : Integer.compare(o1.orderAtSameValue(), o2.orderAtSameValue());
             }
         }
     };
@@ -152,13 +145,12 @@ public class Bound {
         }
     }
 
-    private double compareValue() {
-        if (isIncluded) {
-            return this.value.doubleValue();
-        } else if (isLowerBound) {
-            return this.value.doubleValue() + DELTA;
+    // Order of bounds with the same value v: v) [v v] (v
+    private int orderAtSameValue() {
+        if (isLowerBound) {
+            return isIncluded ? 1 : 3;
         } else {
-            return this.value.doubleValue() - DELTA;
+            return isIncluded ? 2 : 0;
         }
     }
 }
