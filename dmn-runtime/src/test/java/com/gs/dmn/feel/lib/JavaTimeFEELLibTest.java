@@ -306,7 +306,7 @@ public class JavaTimeFEELLibTest extends BaseStandardFEELLibTest<Number, LocalDa
     public void testToDateTime() {
         super.testToDateTime();
 
-        assertEqualsDateTime("2016-08-01T00:00:00@UTC", getLib().toDateTime(makeDate("2016-08-01")));
+        assertEqualsDateTime("2016-08-01T00:00:00Z", getLib().toDateTime(makeDate("2016-08-01")));
         assertEqualsDateTime("2016-08-01T12:00:00Z", getLib().toDateTime(makeDateAndTime("2016-08-01T12:00:00Z")));
     }
 

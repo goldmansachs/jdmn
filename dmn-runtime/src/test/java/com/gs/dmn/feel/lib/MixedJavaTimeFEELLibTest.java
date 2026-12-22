@@ -183,7 +183,7 @@ public class MixedJavaTimeFEELLibTest extends BaseStandardFEELLibTest<BigDecimal
         //
         // conversion from string
         //
-        assertEqualsDateTime("2016-08-01T00:00:00@UTC", getLib().dateAndTime("2016-08-01"));
+        assertEqualsDateTime("2016-08-01T00:00:00Z", getLib().dateAndTime("2016-08-01"));
 
         // missing Z
         assertEqualsDateTime("-2016-01-30T09:05:00Z", getLib().dateAndTime("-2016-01-30T09:05:00"));
@@ -298,7 +298,7 @@ public class MixedJavaTimeFEELLibTest extends BaseStandardFEELLibTest<BigDecimal
     public void testToDateTime() {
         super.testToDateTime();
 
-        assertEqualsDateTime("2016-08-01T00:00:00@UTC", getLib().toDateTime(makeDate("2016-08-01")));
+        assertEqualsDateTime("2016-08-01T00:00:00Z", getLib().toDateTime(makeDate("2016-08-01")));
         assertEqualsDateTime("2016-08-01T12:00:00Z", getLib().toDateTime(makeDateAndTime("2016-08-01T12:00:00Z")));
     }
 

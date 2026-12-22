@@ -12,8 +12,8 @@
  */
 package com.gs.dmn.feel.lib.type;
 
-import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 public abstract class BaseType {
-    public static final ZoneId UTC = ZoneId.of("UTC");
+    public static final ZoneOffset UTC = ZoneOffset.UTC;
 }

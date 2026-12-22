@@ -241,7 +241,7 @@ class AssertTest {
             ZonedDateTime zdt2 = ZonedDateTime.of(2026, 6, 16, 15, 30, 0, 0, ZoneOffset.UTC);
             Assert.assertEquals(zdt1, zdt2);
         });
-        assertEquals("expected: <2026-06-16T14:30Z[UTC]> but was: <2026-06-16T15:30Z[UTC]>", assertionError.getMessage());
+        assertEquals("expected: <2026-06-16T14:30Z> but was: <2026-06-16T15:30Z>", assertionError.getMessage());
     }
 
     @Test
