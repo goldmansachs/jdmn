@@ -192,13 +192,7 @@ public class TableFactory {
             if (startValue != null && endValue != null) {
                 boolean openEnd = astRange.isOpenEnd();
                 boolean openStart = astRange.isOpenStart();
-                if (openStart) {
-                    startValue = startValue + Bound.DELTA;
-                }
-                if (openEnd) {
-                    endValue = endValue - Bound.DELTA;
-                }
-                return new NumericInterval(ruleIndex, columnIndex, input, true, startValue, true, endValue);
+                return new NumericInterval(ruleIndex, columnIndex, input, !openStart, startValue, !openEnd, endValue);
             }
         }
         return null;
@@ -214,11 +208,11 @@ public class TableFactory {
             if (operator == null) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, value, true, value);
             } else if ("<".equals(operator)) {
-                return new NumericInterval(ruleIndex, columnIndex, input, true, Bound.MINUS_INFINITY, false, value - Bound.DELTA);
+                return new NumericInterval(ruleIndex, columnIndex, input, true, Bound.MINUS_INFINITY, false, value);
             } else if ("<=".equals(operator)) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, Bound.MINUS_INFINITY, true, value);
             } else if (">".equals(operator)) {
-                return new NumericInterval(ruleIndex, columnIndex, input, false, value + Bound.DELTA, true, Bound.PLUS_INFINITY);
+                return new NumericInterval(ruleIndex, columnIndex, input, false, value, true, Bound.PLUS_INFINITY);
             } else if (">=".equals(operator)) {
                 return new NumericInterval(ruleIndex, columnIndex, input, true, value, true, Bound.PLUS_INFINITY);
             }
