@@ -156,14 +156,19 @@ public class SweepMissingRuleValidator extends SweepValidator {
                 }
                 if (missingInterval != null) {
                     missingIntervals.putMissingInterval(columnIndex, missingInterval);
+                    // The gap applies to all the values in the remaining columns
+                    int lastColumnIndex = totalNumberOfColumns - 1;
+                    for (int j = columnIndex + 1; j <= lastColumnIndex; j++) {
+                        missingIntervals.putMissingInterval(j, factory.makeColumnInterval(j, table));
+                    }
                     if (merge) {
-                        missingRuleList.addOrMerge(columnIndex, totalNumberOfColumns, missingIntervals);
+                        missingRuleList.addOrMerge(lastColumnIndex, totalNumberOfColumns, missingIntervals);
                     } else {
-                        missingRuleList.add(columnIndex, totalNumberOfColumns, missingIntervals);
+                        missingRuleList.add(lastColumnIndex, totalNumberOfColumns, missingIntervals);
                     }
                 }
 
-                if (!lxi.isEmpty() && !Bound.areAdjacent(lastBound, currentBound)) {
+                if (!lxi.isEmpty() && Bound.COMPARATOR.compare(lastBound, currentBound) != 0 && !Bound.areAdjacent(lastBound, currentBound)) {
                     missingInterval = factory.makeInterval(columnIndex, lastBound, currentBound, table);
                     missingIntervals.putMissingInterval(columnIndex, missingInterval);
                     findMissingRules(lxi, columnIndex + 1, totalNumberOfColumns, missingIntervals, missingRuleList, table);

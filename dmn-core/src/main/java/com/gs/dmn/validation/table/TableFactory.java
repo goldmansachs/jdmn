@@ -74,6 +74,17 @@ public class TableFactory {
         throw new IllegalArgumentException(String.format("Unexpected interval type for bounds '%s' or '%s'", lastBound, currentBound));
     }
 
+    // Interval between the lowest and the highest bound in the column
+    public Interval makeColumnInterval(int columnIndex, Table table) {
+        Input input = table.getInput(columnIndex);
+        if (input.isNumberType()) {
+            Bound lowerBound = table.getLowerBoundForColumn(columnIndex);
+            Bound upperBound = table.getUpperBoundForColumn(columnIndex);
+            return new NumericInterval(-1, columnIndex, input, lowerBound.isIncluded(), lowerBound.getValue(), upperBound.isIncluded(), upperBound.getValue());
+        }
+        return new EnumerationInterval(-1, columnIndex, input);
+    }
+
     private Double makeBoundValue(boolean isLower, Bound bound) {
         if (bound == null || bound.getValue() == null) {
             return  isLower ? MINUS_INFINITY : PLUS_INFINITY;
