@@ -3,6 +3,9 @@
   <inputData id="amount" name="Amount">
     <variable name="Amount" typeRef="number"/>
   </inputData>
+  <inputData id="rate" name="Rate">
+    <variable name="Rate" typeRef="number"/>
+  </inputData>
   <decision id="no-gap" name="No Gap">
     <variable name="No Gap" typeRef="number"/>
     <informationRequirement id="no-gap-requirement"><requiredInput href="#amount"/></informationRequirement>
@@ -36,6 +39,31 @@
       <rule id="shared-value-2">
         <inputEntry id="shared-value-2-in"><text>&gt;= 5</text></inputEntry>
         <outputEntry id="shared-value-2-out"><text>2</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="same-end" name="Same End">
+    <variable name="Same End" typeRef="number"/>
+    <informationRequirement id="same-end-requirement-1"><requiredInput href="#amount"/></informationRequirement>
+    <informationRequirement id="same-end-requirement-2"><requiredInput href="#rate"/></informationRequirement>
+    <decisionTable id="same-end-table" hitPolicy="UNIQUE">
+      <input id="same-end-input-1"><inputExpression typeRef="number"><text>Amount</text></inputExpression></input>
+      <input id="same-end-input-2"><inputExpression typeRef="number"><text>Rate</text></inputExpression></input>
+      <output id="same-end-output"/>
+      <rule id="same-end-1">
+        <inputEntry id="same-end-1-in-1"><text>&lt; 5</text></inputEntry>
+        <inputEntry id="same-end-1-in-2"><text>&lt; 3</text></inputEntry>
+        <outputEntry id="same-end-1-out"><text>1</text></outputEntry>
+      </rule>
+      <rule id="same-end-2">
+        <inputEntry id="same-end-2-in-1"><text>&lt; 5</text></inputEntry>
+        <inputEntry id="same-end-2-in-2"><text>&gt;= 3</text></inputEntry>
+        <outputEntry id="same-end-2-out"><text>2</text></outputEntry>
+      </rule>
+      <rule id="same-end-3">
+        <inputEntry id="same-end-3-in-1"><text>&gt;= 5</text></inputEntry>
+        <inputEntry id="same-end-3-in-2"><text>-</text></inputEntry>
+        <outputEntry id="same-end-3-out"><text>3</text></outputEntry>
       </rule>
     </decisionTable>
   </decision>
